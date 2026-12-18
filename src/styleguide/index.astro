@@ -3398,7 +3398,11 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           duas vezes, e a cópia fica fora da árvore de acessibilidade, com texto alternativo vazio.
           Sem rolagem lateral (<code>overflow: clip</code>, que não cria área de rolagem). Movimento
           só em <code>transform</code>: CSS puro com
-          <code>animation-timeline: view()</code>; sem esse suporte, o script escreve
+          <code>animation-timeline: view()</code>, sempre em longhands (<code>animation-name</code>,
+          <code>-timing-function</code>, <code>-fill-mode</code>, <code>-timeline</code>): com o
+          shorthand <code>animation</code>, o minificador do build junta a timeline nele, o
+          navegador descarta a regra e o ticker fica parado no site publicado (corrigido na etapa
+          8); sem esse suporte, o script escreve
           <code>--ticker-p</code> num requestAnimationFrame com listener passivo, só com o ticker na
           tela. Movimento reduzido (D60): parado. As telas não ampliam (andam). As imagens são lazy
           e passam a eager com o ticker a uma tela de distância; cada Lottie toca só quando aparece
@@ -3637,10 +3641,16 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           Segue o ponteiro com o atraso de <code>--lens-follow</code>; sem ponteiro (toque, mouse
           fora), passeia sozinha, uma volta a cada <code>--lens-tour</code>. Clique: cresce{' '}
           <code>--lens-zoom</code> enquanto o botão está apertado; toque: vai até o dedo e fica
-          aumentada por <code>--lens-hold</code>. Só dois transforms por quadro, em pixel inteiro;
-          pausa fora da tela e com a aba escondida. Sem JavaScript e com movimento reduzido (D60),
-          não existe. Decorativa: <code>aria-hidden</code>, nada focável. Passe o mouse e clique na
-          caixa abaixo.
+          aumentada por <code>--lens-hold</code>. Arrasto no toque (etapa 8): o dedo que pousa na
+          lente a leva junto, sem atraso e sem zoom, a partir do ponto em que pegou, sempre inteira
+          dentro do anfitrião (com a legenda); ao soltar, ela fica parada ali e volta a passear
+          quando o anfitrião sai da tela, num toque fora dela ou com o mouse. Só a lente tem
+          <code>touch-action: none</code> (<code>[data-lens-drag]</code>, posto pelo script): o
+          gesto que começa fora dela rola a página. Pointer Events, com{' '}
+          <code>setPointerCapture</code> no anfitrião. Só dois transforms por quadro, em pixel
+          inteiro; pausa fora da tela e com a aba escondida. Sem JavaScript e com movimento reduzido
+          (D60), não existe. Decorativa: <code>aria-hidden</code>, nada focável. Passe o mouse e
+          clique na caixa abaixo.
         </p>
         <div class="sg-lens-demo" data-lens-demo>
           <div class="sg-lens-demo__inner">

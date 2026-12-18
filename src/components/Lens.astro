@@ -38,7 +38,8 @@
 // com transform.
 //
 // Movimento (src/scripts/lens.ts): segue o ponteiro, passeia sozinha quando não
-// há ponteiro (toque, mouse fora), cresce no clique ou toque. Só transform e
+// há ponteiro (toque, mouse fora), cresce no clique ou toque e, no toque, pode
+// ser arrastada com o dedo (só ela tem touch-action: none). Só transform e
 // opacity mudam por quadro. Sem JavaScript e com movimento reduzido (D60), a
 // lente não existe (hidden). Decorativa: aria-hidden, nada focável.
 interface Props {
@@ -143,6 +144,15 @@ const refractId = `lens-refract-${Math.random().toString(36).slice(2, 8)}`;
     inline-size: var(--lens-width);
     block-size: var(--lens-height);
     will-change: transform;
+  }
+
+  /* Arrasto pelo toque (src/scripts/lens.ts, com o script rodando): só a lente
+   * recebe o ponteiro e só nela o navegador não rola a página (touch-action:
+   * none); fora dela, a foto rola como sempre. Com mouse, nada muda: o evento
+   * sobe ao anfitrião, que já recorta a lente (overflow: hidden). */
+  .lens[data-lens-drag] .lens__move {
+    pointer-events: auto;
+    touch-action: none;
   }
 
   /* Camadas do vidro, de baixo para cima:

@@ -11,6 +11,14 @@
  *     assume quando entra, e ela volta a passear com o atraso de --lens-glide.
  *   - Clique (enquanto o botão está apertado) ou toque (por --lens-hold, com a
  *     lente indo até o dedo): realce e zoom de --lens-zoom.
+ *   - Toque que começa na lente e arrasta: a lente vai junto com o dedo, sem
+ *     atraso e sem zoom, presa no ponto em que foi pega (não pula para o
+ *     centro do dedo) e sempre inteira dentro do anfitrião (com a legenda).
+ *     Ao soltar, fica parada ali; volta a passear quando o anfitrião sai da
+ *     tela, com um toque fora dela ou com o mouse. Só a lente tem
+ *     touch-action: none (Lens.astro, [data-lens-drag]): um gesto que começa
+ *     fora dela rola a página como sempre. Pointer Events, com
+ *     setPointerCapture no anfitrião (o dedo pode sair da foto).
  *
  * Desempenho: listeners passivos; um requestAnimationFrame por quadro, que só
  * escreve dois transforms (a janela e a vista, em pixel inteiro, para o texto
@@ -48,7 +56,7 @@ export interface LensHandle {
   destroy(): void;
 }
 
-type Mode = 'auto' | 'pointer' | 'hold';
+type Mode = 'auto' | 'pointer' | 'hold' | 'drag' | 'parked';
 
 const TAP_DISTANCE = 12; // px: até aqui, um toque não é arrasto
 const TAP_TIME = 400; // ms: até aqui, um toque não é toque longo
@@ -102,6 +110,9 @@ export function setupLens(
   let downX = 0;
   let downY = 0;
   let lastWritten = '';
+  let dragId: number | null = null; // o dedo que arrasta a lente
+  let grabX = 0; // do dedo ao centro da lente, no momento em que ela foi pega
+  let grabY = 0;
 
   const readTokens = () => {
     const style = getComputedStyle(lens);
@@ -132,6 +143,17 @@ export function setupLens(
     return [
       hostW / 2 + ax * 0.9 * Math.sin(t),
       (hostH - captionBelow) / 2 + ay * 0.8 * Math.sin(t * 1.618 + Math.PI / 3),
+    ];
+  };
+
+  /** Centro da lente preso no anfitrião, com a lente (e a legenda) inteira dentro. */
+  const inside = (cx: number, cy: number): [number, number] => {
+    const halfW = Math.max(lensW, captionW) / 2;
+    const minY = lensH / 2;
+    const maxY = hostH - lensH / 2 - captionBelow;
+    return [
+      halfW * 2 >= hostW ? hostW / 2 : Math.min(hostW - halfW, Math.max(halfW, cx)),
+      maxY <= minY ? hostH / 2 : Math.min(maxY, Math.max(minY, cy)),
     ];
   };
 
@@ -175,6 +197,13 @@ export function setupLens(
       tau = glide;
     } else if (mode === 'pointer') {
       [targetX, targetY] = toHost();
+    } else if (mode === 'drag') {
+      // O dedo leva a lente sem atraso (um quadro), inteira dentro do anfitrião.
+      const [hx, hy] = toHost();
+      [targetX, targetY] = inside(hx + grabX, hy + grabY);
+      tau = 1;
+    } else if (mode === 'parked') {
+      [targetX, targetY] = inside(targetX, targetY);
     }
     targetX = Math.min(hostW, Math.max(0, targetX));
     targetY = Math.min(hostH, Math.max(0, targetY));
@@ -191,7 +220,9 @@ export function setupLens(
 
     // Parado sobre o ponteiro imóvel: o laço dorme até o próximo movimento.
     const settled =
-      mode === 'pointer' && Math.abs(targetX - x) < 0.5 && Math.abs(targetY - y) < 0.5;
+      (mode === 'pointer' || mode === 'drag' || mode === 'parked') &&
+      Math.abs(targetX - x) < 0.5 &&
+      Math.abs(targetY - y) < 0.5;
     if (!settled) request();
     else last = 0;
   };
@@ -226,7 +257,18 @@ export function setupLens(
   const hovers = (event: PointerEvent) =>
     event.pointerType === 'mouse' || event.pointerType === 'pen';
 
+  const endDrag = () => {
+    if (dragId === null) return;
+    if (host.hasPointerCapture(dragId)) host.releasePointerCapture(dragId);
+    dragId = null;
+  };
+
   const onMove = (event: PointerEvent) => {
+    if (event.pointerId === dragId) {
+      fromEvent(event);
+      request();
+      return;
+    }
     if (!hovers(event)) return;
     fromEvent(event);
     mode = 'pointer';
@@ -252,6 +294,21 @@ export function setupLens(
     downAt = event.timeStamp;
     downX = event.clientX;
     downY = event.clientY;
+    // Toque na lente: começa o arrasto (fora dela, o gesto é da página).
+    if (dragId !== null || Number.isNaN(x) || !move.contains(event.target as Node)) return;
+    fromEvent(event);
+    const [hx, hy] = toHost();
+    grabX = x - hx;
+    grabY = y - hy;
+    dragId = event.pointerId;
+    try {
+      host.setPointerCapture(dragId);
+    } catch {
+      // Ponteiro já solto: o pointerup chega em seguida.
+    }
+    mode = 'drag';
+    setZoom(false);
+    request();
   };
 
   const onUp = (event: PointerEvent) => {
@@ -263,6 +320,16 @@ export function setupLens(
     const tap =
       event.timeStamp - downAt < TAP_TIME &&
       Math.hypot(event.clientX - downX, event.clientY - downY) < TAP_DISTANCE;
+    if (event.pointerId === dragId) {
+      endDrag();
+      if (!tap) {
+        // Solta onde o dedo deixou: parada até sair da tela (ou outro toque).
+        [targetX, targetY] = inside(x, y);
+        mode = 'parked';
+        request();
+        return;
+      }
+    }
     if (!tap) return;
     fromEvent(event);
     [targetX, targetY] = toHost();
@@ -272,7 +339,13 @@ export function setupLens(
     request();
   };
 
-  const onCancel = () => {
+  const onCancel = (event: PointerEvent) => {
+    if (event.pointerId === dragId) {
+      endDrag();
+      [targetX, targetY] = inside(x, y);
+      mode = 'parked';
+      request();
+    }
     if (mode !== 'hold') setZoom(false);
   };
 
@@ -323,6 +396,8 @@ export function setupLens(
 
   const intersection = new IntersectionObserver(([entry]) => {
     visible = entry?.isIntersecting ?? false;
+    // Parada pelo dedo: fora da tela, volta a passear (desliza até o passeio ao voltar).
+    if (!visible && mode === 'parked') mode = 'auto';
     sync();
   });
   intersection.observe(host);
@@ -339,6 +414,8 @@ export function setupLens(
     if (destroyed) return;
     started = true;
     lens.hidden = reduce.matches;
+    // Só agora a lente recebe o toque (touch-action: none nela; Lens.astro).
+    lens.toggleAttribute('data-lens-drag', true);
     // Um quadro depois de existir, para o fade de entrada (opacity) rodar.
     window.requestAnimationFrame(() => {
       if (!destroyed) lens.dataset.state = 'on';
@@ -364,7 +441,9 @@ export function setupLens(
       host.removeEventListener('pointerup', onUp);
       host.removeEventListener('pointercancel', onCancel);
       window.removeEventListener('scroll', onScroll);
+      endDrag();
       lens.hidden = true;
+      lens.removeAttribute('data-lens-drag');
       delete lens.dataset.state;
     },
   };

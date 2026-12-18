@@ -213,9 +213,15 @@ const widthsFor = (width: number) => [...[320, 480].filter((w) => w < width), Ma
       );
     }
 
+    /* Longhands, como no CaseIndex: com o shorthand, o minificador do build
+     * junta a timeline nele (animation: linear both ticker-move view()), o
+     * navegador descarta a declaração inteira por ser inválida e o ticker
+     * fica parado no site publicado (no dev, sem minificar, andava). */
     @supports (animation-timeline: view()) {
       .ticker__track {
-        animation: ticker-move linear both;
+        animation-name: ticker-move;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: cover 0% cover 100%;
       }
