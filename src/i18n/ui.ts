@@ -72,6 +72,11 @@ const pt = {
   'viewer.zoomOut': 'Diminuir o zoom',
   'viewer.fit': 'Ajustar à tela',
   'viewer.close': 'Fechar a imagem ampliada',
+  // Pedido do Nathan (etapa 8): as filas de telas (CaseTicker, CaseStrip) também
+  // rolam de lado com o dedo, o trackpad, o mouse e as setas. {n} e {total}: a linha.
+  'case.ticker.row': 'Fila de telas, rolável para o lado com as setas',
+  'case.ticker.rowOf': 'Fila {n} de {total}, rolável para o lado com as setas',
+  'case.strip.row': 'Faixa de telas, rolável para o lado com as setas',
   'about.tags': 'Setores e competências',
   'footer.contact': 'Contato',
   'footer.linkedin': 'LinkedIn',
@@ -130,6 +135,9 @@ const en: Record<UIKey, string> = {
   'viewer.zoomOut': 'Zoom out',
   'viewer.fit': 'Fit to screen',
   'viewer.close': 'Close the enlarged image',
+  'case.ticker.row': 'Row of screens, scrolls sideways with the arrow keys',
+  'case.ticker.rowOf': 'Row {n} of {total}, scrolls sideways with the arrow keys',
+  'case.strip.row': 'Strip of screens, scrolls sideways with the arrow keys',
   'about.tags': 'Sectors and skills',
   'footer.contact': 'Contact',
   'footer.linkedin': 'LinkedIn',

@@ -36,6 +36,16 @@
 // Movimento reduzido (D60), ou sem JavaScript e sem o suporte: nada preso, uma
 // faixa com rolagem lateral própria (com encaixe em cada tela).
 //
+// Rolagem lateral (pedido do Nathan, etapa 8): a faixa também anda de lado
+// com o dedo, o trackpad, arrastando com o mouse e pelas setas (a faixa é
+// focável, com nome em PT/EN). Presa, quem move a faixa é o scroll da página
+// (1px para cada 1px), então o script converte o gesto lateral em scroll da
+// página, no mesmo sentido do dedo e só dentro do trecho preso: a faixa segue
+// o dedo, para na primeira e na última tela e nunca mostra vão (uma fonte só
+// para a posição). O swipe vertical segue nativo (touch-action: pan-y nas
+// telas). Sem prender (movimento reduzido, sem script), a faixa já é uma
+// rolagem lateral nativa.
+//
 // Telas: imagens lazy, que passam a eager com a faixa a uma tela de distância
 // (as que estão fora da tela não carregariam antes de entrar); Lotties pelo
 // CaseLottie, com a faixa como escopo do "perto" (data-lottie-scope): cada um
@@ -44,6 +54,7 @@ import CasePicture from './CasePicture.astro';
 import type { CaseTickerItem } from '../data/cases/types';
 import CaseLottie from './CaseLottie.astro';
 import { lottieInfo } from '../data/lottie';
+import { getLocale, useTranslations } from '../i18n/ui';
 
 interface Props {
   label: string;
@@ -51,6 +62,7 @@ interface Props {
 }
 
 const { label, items } = Astro.props;
+const t = useTranslations(getLocale(Astro.currentLocale));
 if (items.length < 2) throw new Error(`Faixa "${label}": 2 telas ou mais.`);
 
 /** Largura / altura de cada tela. */
@@ -84,7 +96,13 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
   data-case-strip
   data-lottie-scope
 >
-  <div class="case-strip__stage" data-case-strip-stage>
+  <div
+    class="case-strip__stage"
+    tabindex="0"
+    role="group"
+    aria-label={t('case.strip.row')}
+    data-case-strip-stage
+  >
     <ul class="case-strip__track" role="list">
       {items.map((item) => {
         const { width, height } = sizeOf(item);
@@ -169,6 +187,29 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
     padding-block-end: var(--space-16);
   }
 
+  /* Foco: o contorno vai em cada tela (na borda da faixa, ele sumiria sobre
+   * as telas claras; presa, a caixa tem a altura da tela). Sem prender, a
+   * rolagem ganha em cima o espaço do contorno e o devolve na margem. */
+  .case-strip__stage {
+    --strip-focus-room: calc(var(--focus-width) + var(--focus-offset));
+
+    margin-block-start: calc(var(--strip-focus-room) * -1);
+    padding-block-start: var(--strip-focus-room);
+  }
+
+  .case-strip__stage:focus-visible {
+    outline: none;
+  }
+
+  .case-strip__stage:focus-visible .case-strip__item {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .case-strip__item :global(img) {
+    -webkit-user-drag: none;
+  }
+
   .case-strip__track {
     display: flex;
     gap: var(--grid-gap);
@@ -214,6 +255,9 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
 
       .case-strip__track {
         pointer-events: auto;
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
       }
 
       .case-strip__stage {
@@ -222,6 +266,7 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
         display: grid;
         align-content: center;
         block-size: var(--screen-height);
+        margin-block-start: 0;
         padding-block: var(--header-height) 0;
         overflow: visible;
         scroll-snap-type: none;
@@ -236,6 +281,15 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
         animation-timeline: --case-strip;
         animation-range: contain 0% contain 100%;
       }
+
+      /* Presa: arrastar com o mouse (src/scripts/case-strip.ts). */
+      .case-strip[data-strip-drag] .case-strip__track {
+        cursor: grab;
+      }
+
+      .case-strip[data-strip-dragging] .case-strip__track {
+        cursor: grabbing;
+      }
     }
 
     /* Presa, com o script (sem animation-timeline). */
@@ -249,6 +303,9 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
 
     .case-strip[data-strip-js] .case-strip__track {
       pointer-events: auto;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .case-strip[data-strip-js] .case-strip__stage {
@@ -257,9 +314,19 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
       display: grid;
       align-content: center;
       block-size: var(--screen-height);
+      margin-block-start: 0;
       padding-block: var(--header-height) 0;
       overflow: visible;
       scroll-snap-type: none;
+    }
+
+    /* Presa: arrastar com o mouse (src/scripts/case-strip.ts). */
+    .case-strip[data-strip-js][data-strip-drag] .case-strip__track {
+      cursor: grab;
+    }
+
+    .case-strip[data-strip-js][data-strip-dragging] .case-strip__track {
+      cursor: grabbing;
     }
 
     .case-strip[data-strip-js] .case-strip__track {

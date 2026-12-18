@@ -281,12 +281,14 @@ export function setupCaseLotties(root: ParentNode = document): void {
   }
 }
 
-window.addEventListener(
+// Na captura do document: conta também a rolagem lateral das filas do ticker
+// (o scroll de um elemento não sobe até a janela).
+document.addEventListener(
   'scroll',
   () => {
     lastScroll = performance.now();
   },
-  { passive: true },
+  { passive: true, capture: true },
 );
 
 document.addEventListener('visibilitychange', () => {

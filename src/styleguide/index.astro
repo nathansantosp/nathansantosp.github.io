@@ -3394,19 +3394,30 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           desktop), sem placa. Cada tela tem a largura de uma coluna do grid (uma e meia no celular,
           para as duas linhas caberem juntas na tela), com o gap do grid entre elas: do tablet em
           diante, em repouso, a primeira linha começa alinhada às colunas. Cada linha anda metade
-          das telas enquanto o ticker atravessa a tela, do pé ao topo. Loop visual: a linha aparece
-          duas vezes, e a cópia fica fora da árvore de acessibilidade, com texto alternativo vazio.
-          Sem rolagem lateral (<code>overflow: clip</code>, que não cria área de rolagem). Movimento
-          só em <code>transform</code>: CSS puro com
-          <code>animation-timeline: view()</code>, sempre em longhands (<code>animation-name</code>,
-          <code>-timing-function</code>, <code>-fill-mode</code>, <code>-timeline</code>): com o
-          shorthand <code>animation</code>, o minificador do build junta a timeline nele, o
-          navegador descarta a regra e o ticker fica parado no site publicado (corrigido na etapa
-          8); sem esse suporte, o script escreve
+          das telas enquanto o ticker atravessa a tela, do pé ao topo. Rolagem lateral (pedido do
+          Nathan, etapa 8): cada linha também rola de lado com o dedo, o trackpad (ou shift + roda),
+          arrastando com o mouse e pelas setas (uma tela por vez); a linha é focável, com nome em
+          PT/EN, e o foco contorna cada tela. A linha é um contêiner com
+          <code>overflow-x: auto</code> (barra oculta, <code>overscroll-behavior-x: contain</code>,
+          sem encaixe), e o deslocamento à mão soma ao do scroll: dentro dele, uma pista com
+          <code>overflow: clip</code> da largura que a linha cobre sempre (as telas menos o quanto
+          ela anda) tira o <code>transform</code> da área de rolagem, então o alcance não muda com a
+          linha andando e nunca aparece vão. O swipe vertical sobre a linha segue rolando a página,
+          sem rolagem lateral da página. O script começa a linha uma volta adiante (o mesmo quadro)
+          e, quando a rolagem para (<code>scrollend</code>), volta uma volta inteira se ela chegou
+          perto de uma ponta, sem salto: a fila não acaba. Loop visual: a linha se repete 2 + (8 + o
+          quanto anda) / telas vezes (a janela, o quanto anda e uma volta para cada lado), e as
+          cópias ficam fora da árvore de acessibilidade, com texto alternativo vazio. Movimento só
+          em <code>transform</code>: CSS puro com a view-timeline nomeada do ticker (
+          <code>--ticker</code>; o <code>view()</code> da linha leria o contêiner lateral, não a
+          página), sempre em longhands (<code>animation-name</code>,<code>-timing-function</code>,{' '}
+          <code>-fill-mode</code>, <code>-timeline</code>): com o shorthand <code>animation</code>,
+          o minificador do build junta a timeline nele, o navegador descarta a regra e o ticker fica
+          parado no site publicado (corrigido na etapa 8); sem esse suporte, o script escreve
           <code>--ticker-p</code> num requestAnimationFrame com listener passivo, só com o ticker na
-          tela. Movimento reduzido (D60): parado. As telas não ampliam (andam). As imagens são lazy
-          e passam a eager com o ticker a uma tela de distância; cada Lottie toca só quando aparece
-          na janela do ticker.
+          tela. Movimento reduzido (D60): parado, e a rolagem lateral vira o jeito de ver as telas.
+          As telas não ampliam (andam). As imagens são lazy e passam a eager com o ticker a uma tela
+          de distância; cada Lottie toca só quando aparece na janela do ticker.
         </p>
         <p class="text-small text-secondary">Uma linha, 4 telas (uma animada): role a página</p>
         <div class="sg-case-nav">
@@ -3445,8 +3456,15 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           passivo, só com a faixa na tela. A seção corta o que sai pelas laterais (
           <code>overflow-x: clip</code>), sem rolagem lateral da página. Movimento reduzido, ou sem
           JavaScript e sem o suporte: nada preso, uma faixa com rolagem lateral própria e encaixe em
-          cada tela. Imagens lazy, que passam a eager a uma tela de distância; cada Lottie só é
-          montado quando aparece.
+          cada tela. Rolagem lateral (pedido do Nathan, etapa 8): presa, a faixa também anda de lado
+          com o dedo, o trackpad (ou shift + roda), arrastando com o mouse e pelas setas (uma tela
+          por vez; a faixa é focável, com nome em PT/EN, e o foco contorna cada tela). Como quem
+          move a faixa é o scroll da página, o script converte o gesto lateral em scroll da página,
+          no sentido do dedo e só dentro do trecho preso: a faixa segue o dedo (com inércia ao
+          soltar), para na primeira e na última tela e nunca mostra vão. O swipe vertical segue
+          nativo (<code>touch-action: pan-y</code> nas telas); a roda lateral usa listener passivo.
+          Imagens lazy, que passam a eager a uma tela de distância; cada Lottie só é montado quando
+          aparece.
         </p>
         <p class="text-small text-secondary">6 telas (uma animada): role a página</p>
         <div class="sg-case-nav">

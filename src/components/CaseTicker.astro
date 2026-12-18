@@ -16,17 +16,34 @@
 // ticker atravessa a tela (do pé ao topo), então a velocidade é a do scroll,
 // mais ou menos.
 //
-// Loop visual: a linha se repete até somar 10 telas, no mínimo duas vezes
-// (com a tela estreitada até a metade da coluna, menos que isso deixaria um
-// vão no fim da linha); as cópias ficam fora da árvore de acessibilidade
-// (aria-hidden), com texto alternativo vazio (D50).
-// Sem rolagem lateral: a janela corta com overflow: clip (que não cria área de
-// rolagem, então a animation-timeline view() segue lendo o scroll da página).
+// Rolagem lateral (pedido do Nathan, etapa 8): cada linha também rola de lado
+// com o dedo, o trackpad (ou shift + roda), arrastando com o mouse e pelas
+// setas (a linha é focável, com nome em PT/EN). A linha é um contêiner com
+// overflow-x: auto (barra oculta, overscroll-behavior-x: contain), e o
+// deslocamento à mão soma ao do scroll da página: dentro dele, uma pista
+// (.ticker__lane) com overflow: clip, da largura que a linha cobre sempre
+// (as telas menos o quanto ela anda), em volta da linha que anda (transform).
+// O clip da pista tira o transform da área de rolagem, então o alcance da
+// rolagem não muda enquanto a linha anda, e nunca aparece vão no fim. O swipe
+// na vertical sobre a linha segue rolando a página (a linha não rola na
+// vertical). O script começa a linha uma volta adiante (o mesmo quadro, já
+// que as cópias são iguais), para dar para rolar para os dois lados, e,
+// quando a rolagem para, volta uma volta inteira se ela chegou perto de uma
+// ponta (sem salto visível): a fila parece não ter fim.
 //
-// Movimento: CSS puro onde há animation-timeline (view()), só transform. Sem
-// esse suporte, o script escreve --ticker-p (0 a 1) num requestAnimationFrame
-// com listener passivo, só com o ticker na tela. Movimento reduzido (D60):
-// parado. Sem JavaScript e sem suporte: parado.
+// Loop visual: a linha se repete o bastante para a janela (até 8 telas, com a
+// tela estreitada até a metade da coluna), o quanto ela anda e uma volta para
+// cada lado: 2 + (8 + o quanto anda) / telas, arredondado para cima. As cópias
+// ficam fora da árvore de acessibilidade (aria-hidden), com texto alternativo
+// vazio (D50). Sem rolagem lateral da página: a linha corta o que sai dela.
+//
+// Movimento: CSS puro onde há animation-timeline, só transform, com a
+// view-timeline nomeada do ticker (--ticker: o view() da linha leria o
+// contêiner de rolagem lateral, não a página). Sem esse suporte, o script
+// escreve --ticker-p (0 a 1) num requestAnimationFrame com listener passivo,
+// só com o ticker na tela. Movimento reduzido (D60): parado, e a rolagem
+// lateral vira o jeito de ver as telas. Sem JavaScript e sem suporte: parado,
+// e a linha rola de lado a partir do começo.
 //
 // Imagens: lazy, mas o script passa todas para eager quando o ticker chega a
 // uma tela de distância (a que está fora da janela dele não carregaria sozinha
@@ -36,6 +53,7 @@ import CasePicture from './CasePicture.astro';
 import type { CaseTickerItem } from '../data/cases/types';
 import CaseLottie from './CaseLottie.astro';
 import { lottieInfo } from '../data/lottie';
+import { getLocale, useTranslations } from '../i18n/ui';
 
 interface Props {
   label: string;
@@ -43,6 +61,13 @@ interface Props {
 }
 
 const { label, rows } = Astro.props;
+const t = useTranslations(getLocale(Astro.currentLocale));
+const rowLabel = (r: number) =>
+  rows.length === 1
+    ? t('case.ticker.row')
+    : t('case.ticker.rowOf')
+        .replace('{n}', String(r + 1))
+        .replace('{total}', String(rows.length));
 
 for (const row of rows) {
   if (row.length < 3) throw new Error(`Ticker "${label}": 3 telas ou mais por linha.`);
@@ -70,8 +95,13 @@ const ratio = Math.max(
     return info.height / info.width;
   }),
 );
-/** Dez telas por linha, no mínimo, cobrem a janela com a tela na metade da coluna. */
-const copiesFor = (row: CaseTickerItem[]) => Math.max(2, Math.ceil(10 / row.length));
+/** Quantas telas a linha anda: metade dela, arredondada para cima. */
+const shiftFor = (row: CaseTickerItem[]) => Math.ceil(row.length / 2);
+/**
+ * Cópias: a janela (até 8 telas, com a tela na metade da coluna), o quanto a
+ * linha anda e uma volta para cada lado da rolagem lateral.
+ */
+const copiesFor = (row: CaseTickerItem[]) => 2 + Math.ceil((8 + shiftFor(row)) / row.length);
 
 const widthsFor = (width: number) => [...[320, 480].filter((w) => w < width), Math.min(width, 640)];
 ---
@@ -87,32 +117,43 @@ const widthsFor = (width: number) => [...[320, 480].filter((w) => w < width), Ma
   {rows.map((row, r) => (
     <div
       class:list={['ticker__row', { 'ticker__row--reverse': r === 1 }]}
-      style={`--ticker-shift: ${Math.ceil(row.length / 2)}`}
+      style={`--ticker-shift: ${shiftFor(row)}; --ticker-count: ${copiesFor(row) * row.length}`}
     >
-      <ul class="ticker__track" role="list">
-        {Array.from({ length: copiesFor(row) }, () => row)
-          .flat()
-          .map((item, i) => {
-            const copy = i >= row.length;
-            return (
-              <li class="ticker__item" aria-hidden={copy ? 'true' : undefined}>
-                {item.type === 'image' ? (
-                  <CasePicture
-                    src={item.src}
-                    alt={copy ? '' : item.alt}
-                    widths={widthsFor(item.src.width)}
-                    fallbackWidth={Math.min(item.src.width, 640)}
-                    sizes={SIZES}
-                    loading="lazy"
-                    class="ticker__img"
-                  />
-                ) : (
-                  <CaseLottie src={item.src} label={item.label} hidden={copy} />
-                )}
-              </li>
-            );
-          })}
-      </ul>
+      <div
+        class="ticker__scroller"
+        tabindex="0"
+        role="group"
+        aria-label={rowLabel(r)}
+        data-ticker-scroller
+        data-ticker-period={row.length}
+      >
+        <div class="ticker__lane">
+          <ul class="ticker__track" role="list">
+            {Array.from({ length: copiesFor(row) }, () => row)
+              .flat()
+              .map((item, i) => {
+                const copy = i >= row.length;
+                return (
+                  <li class="ticker__item" aria-hidden={copy ? 'true' : undefined}>
+                    {item.type === 'image' ? (
+                      <CasePicture
+                        src={item.src}
+                        alt={copy ? '' : item.alt}
+                        widths={widthsFor(item.src.width)}
+                        fallbackWidth={Math.min(item.src.width, 640)}
+                        sizes={SIZES}
+                        loading="lazy"
+                        class="ticker__img"
+                      />
+                    ) : (
+                      <CaseLottie src={item.src} label={item.label} hidden={copy} />
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      </div>
     </div>
   ))}
 </div>
@@ -126,9 +167,13 @@ const widthsFor = (width: number) => [...[320, 480].filter((w) => w < width), Ma
 <style>
   .ticker {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     row-gap: var(--grid-gap);
     container-type: inline-size;
-    overflow: clip;
+    /* A linha que anda lê a página por esta timeline (não pelo view() dela, que
+     * acharia o contêiner de rolagem lateral em volta). */
+    view-timeline-name: --ticker;
+    view-timeline-axis: block;
   }
 
   /* A largura de uma tela: uma coluna do corpo (4 do tablet em diante, as 2 a
@@ -160,6 +205,67 @@ const widthsFor = (width: number) => [...[320, 480].filter((w) => w < width), Ma
     --ticker-travel: calc(var(--ticker-shift) * (var(--ticker-item) + var(--grid-gap)));
     --ticker-from: 0px;
     --ticker-to: calc(var(--ticker-travel) * -1);
+  }
+
+  /* A rolagem lateral (pedido do Nathan): só na horizontal; o swipe vertical
+   * segue para a página. Sem barra e sem encaixe (o encaixe brigaria com a
+   * linha andando). */
+  .ticker__scroller {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .ticker__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Com o script: arrastar com o mouse (src/scripts/case-ticker.ts). */
+  .ticker__scroller[data-ticker-drag] {
+    cursor: grab;
+  }
+
+  .ticker__scroller[data-ticker-dragging] {
+    cursor: grabbing;
+  }
+
+  /* Foco: o contorno vai em cada tela (na borda da linha, ele sumiria sobre
+   * as telas claras). A pista ganha em cima e embaixo o espaço do contorno, e
+   * a linha devolve esse espaço na margem (o tamanho não muda). */
+  .ticker__scroller {
+    --ticker-focus-room: calc(var(--focus-width) + var(--focus-offset));
+
+    margin-block: calc(var(--ticker-focus-room) * -1);
+  }
+
+  .ticker__scroller:focus-visible {
+    outline: none;
+  }
+
+  .ticker__scroller:focus-visible .ticker__item {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .ticker__item :global(img) {
+    -webkit-user-drag: none;
+  }
+
+  /* A pista: a largura que a linha cobre sempre, em qualquer ponto do
+   * movimento (todas as telas menos o quanto ela anda). O clip tira o
+   * transform da área de rolagem: o alcance não muda com a linha andando, e a
+   * rolagem nunca mostra um vão no fim. */
+  .ticker__lane {
+    inline-size: calc(
+      var(--ticker-count) * (var(--ticker-item) + var(--grid-gap)) - var(--grid-gap) -
+        var(--ticker-travel)
+    );
+    padding-block: var(--ticker-focus-room);
+    overflow: clip;
   }
 
   .ticker__row--reverse {
@@ -222,7 +328,7 @@ const widthsFor = (width: number) => [...[320, 480].filter((w) => w < width), Ma
         animation-name: ticker-move;
         animation-timing-function: linear;
         animation-fill-mode: both;
-        animation-timeline: view();
+        animation-timeline: --ticker;
         animation-range: cover 0% cover 100%;
       }
     }
