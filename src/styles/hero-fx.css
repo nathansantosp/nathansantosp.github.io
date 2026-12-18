@@ -1,0 +1,216 @@
+/*
+ * Efeito do hero (D125, D136, D141, D143, D153), reaproveitado na 404 (D245).
+ * A raiz é a seção com data-hero-fx (Hero.astro e src/pages/404.astro): o
+ * halftone que segue o ponteiro (src/scripts/hero-halftone.ts), a cópia em
+ * spec com a caixa e a etiqueta azul de cada elemento (src/scripts/hero-spec.ts)
+ * e a lupa em olho de peixe (src/scripts/hero-loupe.ts). O que é só de uma das
+ * páginas (o grid oculto do hero, o texto transparente da cópia, a etiqueta do
+ * local alinhada pelo fim) fica no componente dela. Os elementos criados pelos
+ * scripts não têm o atributo de escopo do Astro: por isso este arquivo é global.
+ */
+
+[data-hero-fx] {
+  /* O que passa da tela é cortado: nunca gera rolagem lateral. */
+  overflow: clip;
+}
+
+/* ── Halftone (D143; src/scripts/hero-halftone.ts) ──────────────────────
+ * No mesmo nível do fundo de grid e antes dele: abaixo das linhas e do texto
+ * (D144: sem fundo sólido, os pontos passam por trás das letras). A área de
+ * pontos, desenhada uma vez num canvas (a imagem vem do script), anda só por
+ * transform, presa à grade: os pontos não deslizam, só crescem e somem.
+ * Aparece com o spec; com movimento reduzido, parada desde o começo. */
+[data-hero-fx] .hero-halftone {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-grid-bg);
+  /* A cópia do grid dentro da área mede a seção: 100cqw × 100cqh. */
+  container-type: size;
+  overflow: clip;
+  pointer-events: none;
+  /* O script lê a cor dos pontos daqui (o canvas não entende var()). */
+  color: var(--color-hero-halftone);
+}
+
+[data-hero-fx] .hero-halftone__spot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--hero-halftone-spot) * 2);
+  block-size: calc(var(--hero-halftone-spot) * 2);
+  background-image: var(--hero-halftone-image, none);
+  background-size: 100% 100%;
+  opacity: 0;
+  transition: opacity var(--hero-halftone-glide) var(--ease-standard);
+  will-change: transform;
+}
+
+[data-hero-fx][data-spec-active] .hero-halftone__spot {
+  opacity: 1;
+}
+
+/* As linhas dentro da área: a mesma máscara radial dos pontos (somem até a
+ * borda), e a opacidade (o crossfade) é a da área. A cópia do grid, do tamanho
+ * da seção, anda ao contrário da área (só transform, pelo script): as linhas
+ * ficam paradas no lugar delas. D155: mais visíveis que o grid das outras
+ * seções (--color-grid-line-spec no lugar do --color-grid-line). */
+[data-hero-fx] .hero-halftone__grid {
+  --color-grid-line: var(--color-grid-line-spec);
+
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  /* A máscara só conta pelo alfa. */
+  -webkit-mask-image: radial-gradient(closest-side, var(--color-bg), transparent);
+  mask-image: radial-gradient(closest-side, var(--color-bg), transparent);
+}
+
+[data-hero-fx] .hero-halftone__page {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 100cqw;
+  block-size: 100cqh;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-fx] .hero-halftone__spot {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* ── Spec (D125, D136; src/scripts/hero-spec.ts) ────────────────────────
+ * A cópia do grid da seção, sobre o original, como num canvas de design: a
+ * caixa de cada elemento com a borda azul e, acima dela, a etiqueta azul
+ * (.spec-label) com a especificação lida do código. O texto da cópia é
+ * transparente (D154; a regra fica em cada página): o do original fica sempre
+ * a 100%. O nome do estilo de cada elemento vem do --spec-name. */
+[data-hero-fx] .hero-inspect {
+  position: relative;
+}
+
+[data-hero-fx] .hero-inspect__hug {
+  display: inline-block;
+}
+
+[data-hero-fx] .hero-inspect__box {
+  position: relative;
+  outline: var(--line-width) solid var(--color-outline-box);
+}
+
+[data-hero-fx] .hero-inspect__label {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-4));
+  inset-inline-start: 0;
+}
+
+/* A cópia em spec, sobre a seção normal, no mesmo lugar e tamanho. */
+[data-hero-fx] .hero-spec-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-hero-spec);
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* O script marca a caixa em spec (data-spec-on): ela e a etiqueta aparecem num
+ * fade (a lupa desenha as dela com a mesma opacidade). O texto não muda (D154).
+ * Sem nenhuma marcada (movimento reduzido), a seção normal. */
+[data-hero-fx] [data-spec-part] {
+  transition: opacity var(--hero-spec-fade) var(--ease-standard);
+}
+
+[data-hero-fx] [data-spec-part='spec'] {
+  opacity: 0;
+}
+
+[data-hero-fx] [data-spec-part='spec'][data-spec-on] {
+  opacity: 1;
+}
+
+/* ── Lupa (D136; src/scripts/hero-loupe.ts) ─────────────────────────────
+ * A raiz cobre a seção e é o container de tamanho: a cópia dos pontos dentro
+ * da janela mede 100cqw por 100cqh, o tamanho da seção. A janela é o círculo
+ * da lupa, com duas camadas (D146, D148, D153): os pontos, com o zoom sutil;
+ * e, por cima, um canvas com as linhas do grid, o texto e o spec em vetor, no
+ * olho de peixe. A máscara radial mostra o círculo com a borda esfumada (os
+ * últimos 15% do raio, onde o zoom já é 1). O script escreve transform e
+ * redesenha o canvas. */
+[data-hero-fx] .hero-loupe {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-hero-loupe);
+  container-type: size;
+  overflow: clip;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity var(--hero-loupe-fade) var(--ease-standard);
+}
+
+[data-hero-fx] .hero-loupe[data-state='on'] {
+  opacity: 1;
+}
+
+/* Aquecimento (warm() no script): desenhada uma vez, invisível na prática
+ * (1% sobre a mesma imagem), para o primeiro hover não montar as camadas. */
+[data-hero-fx] .hero-loupe[data-state='warm'] {
+  opacity: 0.01;
+  transition: none;
+}
+
+[data-hero-fx] .hero-loupe__window {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--hero-loupe-radius) * 2);
+  block-size: calc(var(--hero-loupe-radius) * 2);
+  overflow: hidden;
+  /* A máscara só conta pelo alfa. */
+  -webkit-mask-image: radial-gradient(closest-side, var(--color-bg) 85%, transparent);
+  mask-image: radial-gradient(closest-side, var(--color-bg) 85%, transparent);
+  will-change: transform;
+}
+
+/* A cópia dos pontos, sobre a cor da seção. */
+[data-hero-fx] .hero-loupe__content {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 100cqw;
+  block-size: 100cqh;
+  background-color: var(--color-bg);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* O canvas cobre a janela, na densidade da tela. As linhas do grid na lupa, a
+ * 100% (D139): o script lê a cor daqui (o canvas não entende var()); a do
+ * texto e a do spec, dos próprios elementos. */
+[data-hero-fx] .hero-loupe__canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--color-grid-line-loupe);
+}
+
+/* Links e controles dentro da seção (data-fx-skip): acima da lupa, sempre
+ * nítidos e clicáveis (a lupa só desenha o texto, sem sublinhado nem ícone),
+ * e fora da cópia em spec (o script os tira dela). */
+[data-hero-fx] [data-fx-skip] {
+  position: relative;
+  z-index: calc(var(--layer-hero-loupe) + 1);
+}
+
+/* Movimento reduzido (D60): o script para e tira o spec na hora; a camada spec
+ * e a lupa somem também pelo CSS. */
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-fx] :is(.hero-spec-layer, .hero-loupe) {
+    display: none;
+  }
+}

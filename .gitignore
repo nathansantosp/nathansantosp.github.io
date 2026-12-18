@@ -1,0 +1,20 @@
+# dependências
+node_modules/
+
+# build e cache do Astro
+dist/
+.astro/
+
+# variáveis de ambiente (o site não usa nenhuma, mas nunca entram no git)
+.env
+.env.*
+
+# configuração local do Claude Code (os agentes do projeto ficam na pasta-raiz, fora deste repositório)
+.claude/
+
+# sistema
+.DS_Store
+Thumbs.db
+
+# logs
+npm-debug.log*

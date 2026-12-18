@@ -1,0 +1,46 @@
+---
+// Rótulo de seção (D58): "01 · Sobre". Small, peso 600, 0,08em e caixa alta
+// (.text-label). O número e o ponto vêm separados do nome, em terciário (D102).
+// D135: é o título da seção (h2); o número e o ponto ficam fora do nome
+// acessível, que é só o nome da seção ("Cases", "Sobre").
+// Sem número, só o nome. (As linhas de resumo do case não usam mais o rótulo
+// visível: D163, CaseRow.)
+interface Props {
+  number?: string;
+  /** Para o aria-labelledby da seção. */
+  id?: string;
+}
+
+const { number, id } = Astro.props;
+---
+
+<h2 class="text-label section-label grid-bg-text" id={id} data-grid-edge>
+  {number && (
+    <>
+      <span class="section-label__number" aria-hidden="true">
+        {number}
+      </span>
+      <span class="section-label__separator" aria-hidden="true">
+        ·
+      </span>
+    </>
+  )}
+  <span>
+    <slot />
+  </span>
+</h2>
+
+<style>
+  /* D105: abraça o texto, com fundo sólido atrás (.grid-bg-text) e as linhas do
+   * fundo de grid acima e abaixo (data-grid-edge). */
+  .section-label {
+    display: flex;
+    inline-size: fit-content;
+    gap: var(--space-8);
+  }
+
+  .section-label__number,
+  .section-label__separator {
+    color: var(--color-text-tertiary);
+  }
+</style>

@@ -1,0 +1,300 @@
+---
+// Índice fixo do case (D162, D163; referência: helloimfeijo.com/design-vision).
+// Só no desktop de 5 colunas: a coluna 1, presa abaixo do header fixo
+// (position: sticky em --case-index-top), do Impacto até o fim do case (antes
+// da navegação entre cases e do rodapé). O conteúdo do Impacto em diante fica
+// nas colunas 2 a 5. No tablet e no celular, não aparece.
+//
+// Itens (D186, D187): "00 Introdução" (Impacto, Contexto e desafio e Ficha
+// técnica num item só) e as seções 01 a 06, cada uma com um nome curto, de 1
+// ou 2 palavras, diferente do título dela (indexLabel, nos dados do case).
+// Cada item é um link para a âncora (que desconta o header: scroll-margin). O
+// item ativo tem o número claro e uma linha vertical de progresso ao lado, e o
+// nome dele vai a 0% (D186): o nome aparece só acima da lista, em tamanho
+// maior (D174: --text-h6, 23px, com lugar para 2 linhas (pedido do Nathan,
+// eram 3), para a lista não pular quando o nome muda; encostado embaixo desse
+// lugar; decorativo, aria-hidden: o item ativo já tem aria-current e segue com
+// o nome no leitor de tela). Os outros, apagados. O topo da nav fica no topo do
+// conteúdo do Impacto (sem deslocamento).
+//
+// O script (src/scripts/case-index.ts) acha o item ativo pelo
+// IntersectionObserver (nada medido no scroll): a última seção cujo topo passou
+// de --case-index-line da altura da tela. Rolagem suave no clique, só sem
+// movimento reduzido. Sem JavaScript, os links funcionam como âncoras, nada
+// fica apagado e o nome de cima não aparece.
+//
+// Linha de progresso (sugestão, D175): um trilho de --line-width à esquerda
+// da lista inteira; no item ativo, a linha enche de cima para baixo enquanto a
+// seção dele passa por --case-index-line (CSS animation-timeline com a
+// view-timeline da seção: view-timeline-name no CaseRow e no CaseSection, e o
+// timeline-scope no corpo do case, Case.astro). Sem esse suporte ou com
+// movimento reduzido, a linha do item ativo aparece cheia.
+//
+// Some (sugestão, 5c): enquanto uma mídia na largura toda do grid
+// ([data-case-index-hide]: o vídeo por scroll, CaseScrub) passa pela altura do
+// índice, ele sai num fade (--duration-medium) e volta depois; o item ativo
+// segue o mesmo. Com o foco dentro dele, fica. O painel do vídeo fica numa
+// camada acima do índice (--layer-case-scrub): o fade acontece por baixo dele.
+// As faixas presas (CaseStrip) ficam nas colunas 2 a 5 do desktop e não
+// passam pelo índice: ele fica.
+//
+// Fundo de grid: o índice fica numa camada por cima das seções (cada uma com o
+// próprio GridBackground), sem fundo próprio; só a lista tem o fundo sólido
+// (.grid-bg-text), e as linhas passam por trás dela, como atrás dos textos.
+// A camada não recebe o ponteiro (só a lista), e a coluna 1 do corpo fica
+// vazia no desktop.
+//
+// Uso: último filho do corpo do case (position: relative), que vai do Impacto
+// ao fim do case.
+import { getLocale, useTranslations } from '../i18n/ui';
+
+export interface CaseIndexItem {
+  /** id da âncora (a seção ou o título dela). */
+  id: string;
+  label: string;
+  /** "00" na introdução (D187), "01" a "06" nas seções. */
+  number?: string;
+  /** Nome da view-timeline da seção, para a linha de progresso. */
+  timeline: string;
+}
+
+interface Props {
+  items: CaseIndexItem[];
+  /**
+   * Só para o styleguide: um exemplo parado, com o item desta posição ativo
+   * (como o script deixaria) e sem o script.
+   */
+  preview?: number;
+}
+
+const { items, preview } = Astro.props;
+const previewed = preview === undefined ? undefined : items[preview];
+const t = useTranslations(getLocale(Astro.currentLocale));
+---
+
+<div class="case-index">
+  <div class="grid case-index__grid">
+    <nav
+      class="case-index__nav grid-bg-text"
+      aria-label={t('case.index')}
+      data-case-index={previewed ? undefined : ''}
+      data-ready={previewed ? '' : undefined}
+    >
+      <p class="case-index__current text-h6" aria-hidden="true">
+        <span data-case-index-current>{(previewed ?? items[0])?.label}</span>
+      </p>
+      <ol class="case-index__list">
+        {items.map((item) => (
+          <li>
+            <a
+              class="case-index__link text-small"
+              href={`#${item.id}`}
+              aria-current={item === previewed ? 'location' : undefined}
+              data-case-index-link
+            >
+              <span class="case-index__number" aria-hidden="true">
+                {item.number}
+              </span>
+              <span class="case-index__label">{item.label}</span>
+              <span
+                class="case-index__bar"
+                aria-hidden="true"
+                style={`animation-timeline: ${item.timeline}`}
+              />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<script>
+  import { setupCaseIndex } from '../scripts/case-index';
+
+  const nav = document.querySelector<HTMLElement>('[data-case-index]');
+  if (nav) setupCaseIndex(nav);
+</script>
+
+<style>
+  .case-index {
+    display: none;
+  }
+
+  @media (min-width: 75rem) {
+    /* A camada cobre o corpo do case inteiro; o .grid dela, também. */
+    .case-index {
+      position: absolute;
+      inset: 0;
+      z-index: var(--layer-case-index);
+      display: block;
+      pointer-events: none;
+    }
+
+    .case-index__grid {
+      block-size: 100%;
+    }
+
+    /* Começa na altura do conteúdo do Impacto e para antes do respiro do fim. */
+    .case-index__nav {
+      position: sticky;
+      inset-block-start: var(--case-index-top);
+      grid-column: 1;
+      align-self: start;
+      display: grid;
+      row-gap: var(--space-24);
+      max-block-size: calc(var(--screen-height) - var(--case-index-top) - var(--space-24));
+      margin-block: var(--case-block-space);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      pointer-events: auto;
+    }
+  }
+
+  /* Some enquanto uma mídia na largura toda passa por ele (o script marca
+   * data-hidden); com o foco dentro, fica. */
+  .case-index__nav {
+    transition:
+      opacity var(--duration-medium) var(--ease-standard),
+      visibility 0s linear 0s;
+  }
+
+  .case-index__nav[data-hidden]:not(:focus-within) {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-medium) var(--ease-standard),
+      visibility 0s linear var(--duration-medium);
+  }
+
+  /* Nome da seção ativa: 2 linhas reservadas (pedido do Nathan), o texto
+   * encostado embaixo (e cortado com reticências se passar de 2). */
+  .case-index__current {
+    display: grid;
+    align-content: end;
+    block-size: calc(var(--text-h6-leading) * 2);
+    margin: 0;
+  }
+
+  .case-index__current > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    text-wrap: balance;
+  }
+
+  .case-index__nav:not([data-ready]) .case-index__current {
+    visibility: hidden;
+  }
+
+  .case-index__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cada item: o número numa coluna estreita e o nome; o trilho à esquerda.
+   * Sem espaço entre os itens, o trilho é uma linha só. */
+  .case-index__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--space-24) minmax(0, 1fr);
+    column-gap: var(--space-8);
+    padding-block: var(--space-8);
+    padding-inline-start: var(--space-16);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: color var(--duration-short) var(--ease-standard);
+  }
+
+  /* O contorno de foco por dentro: a lista rola (overflow) e cortaria o de fora. */
+  .case-index__link:focus-visible {
+    outline-offset: calc(var(--focus-width) * -1);
+  }
+
+  .case-index__link::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--line-width);
+    background: var(--color-line);
+  }
+
+  .case-index__number {
+    color: var(--color-text-tertiary);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--duration-short) var(--ease-standard);
+  }
+
+  .case-index__label {
+    text-wrap: pretty;
+    transition: opacity var(--duration-short) var(--ease-standard);
+  }
+
+  /* Com o script: os itens apagados, o ativo claro; hover clareia. */
+  .case-index__nav[data-ready] .case-index__link {
+    color: var(--color-text-tertiary);
+  }
+
+  .case-index__nav[data-ready] .case-index__link:hover,
+  .case-index__nav[data-ready] .case-index__link[aria-current] {
+    color: var(--color-text);
+  }
+
+  .case-index__nav[data-ready] .case-index__link[aria-current] .case-index__number {
+    color: var(--color-text-secondary);
+  }
+
+  /* D186: o nome do item ativo some da lista; fica só no nome de cima. */
+  .case-index__nav[data-ready] .case-index__link[aria-current] .case-index__label {
+    opacity: 0;
+  }
+
+  /* A linha de progresso, sobre o trilho. Cheia no item ativo; com animação
+   * por scroll, enche junto com a leitura da seção (abaixo). */
+  .case-index__bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--line-width);
+    background: var(--color-text);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  .case-index__link[aria-current] .case-index__bar {
+    transform: scaleY(1);
+  }
+
+  .case-index__nav[data-ready] .case-index__link:not([aria-current]) .case-index__bar {
+    opacity: 0;
+  }
+
+  /* Longhands (o minificador juntaria a timeline no shorthand); a timeline de
+   * cada item vem no style dele. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .case-index__bar {
+        animation-name: case-index-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+
+  @keyframes case-index-progress {
+    from {
+      transform: scaleY(0);
+    }
+
+    to {
+      transform: scaleY(1);
+    }
+  }
+</style>

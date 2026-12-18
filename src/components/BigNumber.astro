@@ -1,0 +1,118 @@
+---
+// Big number (D48): número em display-m e texto descritivo menor abaixo. O
+// número entra de baixo para cima quando chega na tela (IntersectionObserver),
+// só com transform e opacity. Sem JavaScript ou com movimento reduzido, ele já
+// aparece pronto. O display-m usa cqi: precisa de um .grid em volta.
+// size="s" (sugestão, 5c): o mesmo, em display-s, um passo abaixo (a lista em
+// destaque de uma seção de case, como "O gatilho" do Klubi).
+// enter={false} (pedido do Nathan, 5c): sem a entrada própria, para quando o
+// bloco em volta entra inteiro (as caixas de "O gatilho", com data-reveal).
+//
+// Fundo de grid (pedido do Nathan): o bloco (valor e legenda) tem o fundo
+// sólido da página (.grid-bg-text, D105), e nenhuma linha horizontal do fundo
+// de grid atravessa o texto. Dentro de uma caixa de outra cor, o contêiner
+// troca o --grid-bg-backdrop (as caixas de "O gatilho", CaseSection).
+// gridEdge (D236): o bloco marca as bordas de cima e de baixo como linhas do
+// fundo de grid (data-grid-edge), como nos big numbers do Impacto do case.
+interface Props {
+  /** O número, como "3x+" ou "1MI+"; em partes (D206), uma por linha. */
+  value: string | string[];
+  /** Posição entre vários big numbers que entram juntos: atrasa a entrada. */
+  index?: number;
+  /** Tamanho do número: display-m (padrão) ou display-s, um passo abaixo. */
+  size?: 'm' | 's';
+  /** Entrada própria ao chegar na tela. Padrão: true. */
+  enter?: boolean;
+  /** Bordas de cima e de baixo como linhas do fundo de grid. Padrão: false. */
+  gridEdge?: boolean;
+}
+
+const { value, index = 0, size = 'm', enter = true, gridEdge = false } = Astro.props;
+const lines = Array.isArray(value) ? value : [value];
+---
+
+<div
+  class="big-number grid-bg-text"
+  data-bignumber={enter ? '' : undefined}
+  style={enter ? `--index: ${index}` : undefined}
+  data-grid-edge={gridEdge ? '' : undefined}
+>
+  <span class:list={[`display-${size}`, 'big-number__value']}>
+    {lines.map((line, i) => (
+      <>
+        {i > 0 && <br />}
+        {line}
+      </>
+    ))}
+  </span>
+  <p class="big-number__label text-secondary">
+    <slot />
+  </p>
+</div>
+
+<script>
+  // Cada big number entra uma vez. O evento bignumber:replay é só para a
+  // demonstração do styleguide: volta ao estado inicial e entra de novo.
+  const items = document.querySelectorAll<HTMLElement>('[data-bignumber]');
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-in');
+        observer.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.4 },
+  );
+
+  for (const item of items) {
+    observer.observe(item);
+    item.addEventListener('bignumber:replay', () => {
+      item.classList.add('is-reset'); // volta ao estado inicial sem transição
+      item.classList.remove('is-in');
+      void item.offsetWidth;
+      item.classList.remove('is-reset');
+      observer.observe(item);
+    });
+  }
+</script>
+
+<style>
+  .big-number {
+    display: grid;
+    gap: var(--space-8);
+    align-content: start;
+  }
+
+  /* O estado inicial só existe com JavaScript e sem movimento reduzido. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-bignumber] .big-number__value {
+      opacity: 0;
+      translate: 0 var(--enter-distance);
+      transition:
+        opacity var(--enter-duration) var(--ease-enter),
+        translate var(--enter-duration) var(--ease-enter);
+      transition-delay: calc(var(--enter-stagger) * var(--index));
+    }
+
+    [data-bignumber] .big-number__label {
+      opacity: 0;
+      transition: opacity var(--enter-duration) var(--ease-enter);
+      transition-delay: calc(var(--enter-stagger) * var(--index) + var(--duration-short));
+    }
+
+    .big-number.is-reset .big-number__value,
+    .big-number.is-reset .big-number__label {
+      transition: none;
+    }
+
+    .big-number.is-in .big-number__value {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    .big-number.is-in .big-number__label {
+      opacity: 1;
+    }
+  }
+</style>

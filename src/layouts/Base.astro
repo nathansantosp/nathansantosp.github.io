@@ -1,0 +1,149 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import ScrollTop from '../components/ScrollTop.astro';
+import {
+  defaultLocale,
+  getLocale,
+  htmlLang,
+  LANG_STORAGE_KEY,
+  localePath,
+  locales,
+  stripLocale,
+  withBase,
+  withoutBase,
+  type Locale,
+} from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Idiomas em que esta página existe. Os links alternates só apontam para eles. Padrão: todos. */
+  alternates?: readonly Locale[];
+  /** Página fora da busca (como o styleguide local): sem canonical e sem alternates. */
+  noindex?: boolean;
+  /**
+   * Prévia de link (D41): a imagem de compartilhamento (caminho em public/, sem a
+   * base) e o texto alternativo dela. Sem ela, a página não declara og:image.
+   */
+  image?: { src: string; alt: string; width: number; height: number };
+  /** Tipo da página no Open Graph: 'article' nos cases. */
+  ogType?: 'website' | 'article';
+  /**
+   * D240: redirecionamento da primeira visita, só na home em PT. Navegador em
+   * inglês (o primeiro idioma da lista começa com "en") e nenhuma escolha
+   * guardada no PT/EN (localStorage, LangToggle) → /en/, com a busca e o #
+   * da URL. Um script pequeno no começo do <head>, antes de pintar: sem flash
+   * da página em PT. Robôs de busca ficam (o PT continua indexável). Sem
+   * JavaScript, ou com o localStorage bloqueado, nada acontece.
+   */
+  langRedirect?: boolean;
+  /** Dados estruturados (JSON-LD), um objeto por <script>. Sem telefone nem e-mail. */
+  structuredData?: readonly Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  alternates = locales,
+  noindex = false,
+  image,
+  ogType = 'website',
+  langRedirect = false,
+  structuredData = [],
+} = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const path = stripLocale(withoutBase(Astro.url.pathname));
+const urlFor = (l: Locale) => new URL(withBase(localePath(l, path)), Astro.site);
+const showAlternates = !noindex && alternates.length > 1;
+const ogLocale = { pt: 'pt_BR', en: 'en_US' } as const;
+const redirectTarget = withBase(localePath('en', '/'));
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    {langRedirect && <script
+      is:inline
+      define:vars={{ target: redirectTarget, key: LANG_STORAGE_KEY }}
+    >
+      try {
+        var nav = navigator;
+        var first = (nav.languages && nav.languages[0]) || nav.language || '';
+        if (
+          !localStorage.getItem(key) &&
+          /^en(-|$)/i.test(first) &&
+          !/bot|crawl|spider|slurp|lighthouse/i.test(nav.userAgent)
+        ) {
+          location.replace(target + location.search + location.hash);
+        }
+      } catch (error) {}
+    </script>}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {/* Scripts da página que rodam antes de pintar (a 404 decide o idioma aqui). */}
+    <slot name="head" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={urlFor(locale)} />
+    )}
+    {showAlternates &&
+      alternates.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={urlFor(l)} />)}
+    {showAlternates && alternates.includes(defaultLocale) && (
+      <link rel="alternate" hreflang="x-default" href={urlFor(defaultLocale)} />
+    )}
+    {!noindex && (
+      <>
+        <meta property="og:type" content={ogType} />
+        <meta property="og:site_name" content="Nathan Santos" />
+        <meta property="og:locale" content={ogLocale[locale]} />
+        {showAlternates &&
+          alternates
+            .filter((l) => l !== locale)
+            .map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+        <meta property="og:url" content={urlFor(locale)} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        {image && (
+          <>
+            <meta property="og:image" content={new URL(withBase(image.src), Astro.site)} />
+            <meta property="og:image:width" content={String(image.width)} />
+            <meta property="og:image:height" content={String(image.height)} />
+            <meta property="og:image:alt" content={image.alt} />
+            <meta name="twitter:image" content={new URL(withBase(image.src), Astro.site)} />
+            <meta name="twitter:image:alt" content={image.alt} />
+          </>
+        )}
+      </>
+    )}
+    {!noindex &&
+      structuredData.map((data) => (
+        <script type="application/ld+json" set:html={JSON.stringify(data)} />
+      ))}
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <Font
+      cssVariable="--font-titillium"
+      preload={[
+        { weight: 400, style: 'normal' },
+        { weight: 700, style: 'normal' },
+      ]}
+    />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <slot />
+    {/* D189: voltar ao topo, em todas as páginas (só abaixo de 75rem). */}
+    <ScrollTop />
+  </body>
+</html>

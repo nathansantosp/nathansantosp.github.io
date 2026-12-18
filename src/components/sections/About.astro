@@ -1,0 +1,318 @@
+---
+// Sobre, como na presentation (D73, D77): a chamada nas colunas 1 e 2 (sticky até o
+// pé da foto), a foto em 3:5 nas colunas 3 e 4 e o texto pessoal, em 3 parágrafos,
+// na coluna 5. As tags ficam nas colunas 4 e 5, por cima da foto, com o pé no pé
+// dela. O "10+" é o
+// display-xxl (D68). A ordem do HTML é a de leitura do celular: rótulo, chamada,
+// foto, texto, tags; no desktop o grid posiciona cada bloco.
+//
+// Raio-x da foto (4c-2, D19, D109; src/scripts/photo-xray.ts): fora da lente, a
+// foto em P/B (.xray-mono, --xray-photo-filter), também sem JavaScript e com movimento
+// reduzido; dentro da lente de vidro (Lens, opaca), a foto colorida em halftone.
+// O fundo da foto (#04080B a #0B0E14, mais escuro que o #111111) fica no
+// --color-bg pelo mix-blend-mode: lighten: o que é mais escuro que o fundo da
+// página vira o fundo da página, e a borda da foto some.
+import CasePicture from '../CasePicture.astro';
+import photo from '../../assets/fotos/nathan-04-preta-meio-corpo.webp';
+import { about as aboutText } from '../../data/home';
+import { getLocale, useTranslations } from '../../i18n/ui';
+import GridBackground from '../GridBackground.astro';
+import Lens from '../Lens.astro';
+import SectionLabel from '../SectionLabel.astro';
+import Tag from '../Tag.astro';
+import '../../styles/xray.css';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const about = aboutText[locale];
+---
+
+<section class="about grid-bg-host" id="sobre" aria-labelledby="about-title">
+  <GridBackground />
+  <div class="grid about__grid">
+    <SectionLabel number="02" id="about-title">
+      {t('nav.about')}
+    </SectionLabel>
+    <h3 class="about__title" data-grid-sticky>
+      <span class="display-xxl about__number text-outline grid-bg-text" data-grid-edge>
+        10+
+      </span>{' '}
+      <span class="about__lead grid-bg-text" data-grid-edge>
+        {about.lead}
+      </span>
+    </h3>
+    <div class="about__photo" data-grid-edge data-photo-xray>
+      <CasePicture
+        class="about__image xray-mono"
+        src={photo}
+        alt={about.photoAlt}
+        widths={[480, 720, 960, 1280]}
+        fallbackWidth={1280}
+        sizes="(min-width: 75rem) 38vw, (min-width: 48rem) 45vw, 100vw"
+      />
+      <Lens xray caption={about.xrayName} />
+    </div>
+    <div class="about__text text-secondary">
+      <div class="about__paragraphs" data-grid-sticky data-grid-edge>
+        {about.paragraphs.map((paragraph) => (
+          <p class="grid-bg-text">{paragraph}</p>
+        ))}
+      </div>
+    </div>
+    <ul class="about__tags" aria-label={t('about.tags')}>
+      {about.tags.map((tag, index) => (
+        <>
+          {/* Quebra de linha antes de Traveltech, para as duas fileiras ficarem com
+           * 4 tags cada nas telas largas (ajuste da 4a). Só visual. */}
+          {index === 4 && <li class="about__tags-break" aria-hidden="true" />}
+          <li>
+            <Tag kind={tag.kind}>{tag.label}</Tag>
+          </li>
+        </>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { setupPhotoXray } from '../../scripts/photo-xray';
+
+  const photo = document.querySelector<HTMLElement>('[data-photo-xray]');
+  if (photo) setupPhotoXray(photo);
+</script>
+
+<style>
+  /* D111: o Sobre vem depois da timeline, sem cortina (a chamada fica antes dos
+   * cases). Fundo opaco, como as outras seções. O respiro de cima e de baixo é
+   * maior que o dos cases (ajuste da 4a). */
+  .about {
+    background: var(--color-bg);
+  }
+
+  .about__grid {
+    row-gap: var(--space-32);
+    padding-block: var(--space-128);
+  }
+
+  .about__grid > :global(.section-label),
+  .about__title,
+  .about__photo,
+  .about__text,
+  .about__tags {
+    grid-column: 1 / -1;
+  }
+
+  /* Chamada principal: o primeiro texto a ser lido. O "10+" fica sozinho numa
+   * linha e o resto da frase vem abaixo dele (o h3, D135, é um bloco; o "10+" e a
+   * frase são spans em bloco). */
+  .about__title {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    row-gap: var(--space-16);
+    font-size: var(--text-h4-size);
+    line-height: var(--text-h4-leading);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--text-h4-tracking);
+    text-wrap: pretty;
+  }
+
+  /* D105: o "10+" e a frase abraçam o texto, com fundo sólido atrás. D131: o
+   * contorno (D126) na espessura dos números de display. */
+  .about__number {
+    --text-outline-width: var(--display-stroke-width);
+
+    display: block;
+    inline-size: fit-content;
+    margin-inline-start: var(--display-xxl-offset);
+  }
+
+  .about__lead {
+    display: block;
+    inline-size: fit-content;
+  }
+
+  /* O fundo é o da página (e não a superfície): com o lighten da foto, o fundo
+   * dela, mais escuro, vira o da página (D19, observação do PLANO). A camada
+   * isolada faz o blend só com este fundo, sem o grid de fundo por trás. */
+  .about__photo {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--color-bg);
+    border-radius: var(--radius-small);
+  }
+
+  /* O <picture> do CasePicture não entra no layout: a imagem fica como filha direta. */
+  .about__photo :global(picture) {
+    display: contents;
+  }
+
+  .about__photo :global(.about__image) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .about__paragraphs {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-16);
+  }
+
+  .about__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    padding: 0;
+    list-style: none;
+  }
+
+  .about__tags-break {
+    display: none;
+  }
+
+  /* A partir de 1440px, as colunas 4 e 5 cabem mais de 4 tags por linha; a
+   * quebra força 4 em cada fileira. Abaixo disso, o wrap natural já divide. */
+  @media (min-width: 90rem) {
+    /* A linha da quebra tem altura 0, mas ganharia o row-gap dos dois lados:
+     * aqui o espaço entre as fileiras vem só da margem da primeira. */
+    .about__tags {
+      row-gap: 0;
+    }
+
+    .about__tags-break {
+      display: block;
+      flex-basis: 100%;
+      block-size: 0;
+    }
+
+    .about__tags li:nth-child(-n + 4) {
+      margin-block-end: var(--space-8);
+    }
+  }
+
+  /* Tablet: a frase ao lado do "10+" desce um passo, para o h5 (D73). */
+  @media (min-width: 48rem) {
+    .about__title {
+      font-size: var(--text-h5-size);
+      line-height: var(--text-h5-leading);
+      letter-spacing: var(--text-h5-tracking);
+      grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+      align-items: end;
+    }
+
+    .about__number {
+      grid-column: 1 / span 2;
+    }
+
+    .about__lead {
+      grid-column: 3 / -1;
+    }
+
+    .about__photo {
+      grid-column: 1 / span 2;
+    }
+
+    .about__text {
+      grid-column: 3 / -1;
+    }
+  }
+
+  /* Desktop (D73, D77): o "10+" e a frase nas colunas 1 e 2, a foto em 3:5 nas
+   * colunas 3 e 4 e o texto na coluna 5. Duas linhas no grid: a do rótulo e a do
+   * resto, e a foto ocupa as duas, então a altura vem da foto e não do texto. A
+   * chamada é sticky dentro da 2ª linha: acompanha o scroll abaixo do header e para
+   * no pé da foto. As tags ficam nas colunas 4 e 5, por cima da foto, com o pé no
+   * pé dela; a coluna 5 é do texto, que acaba antes delas (conferido na parte 4a). */
+  @media (min-width: 75rem) {
+    .about__grid {
+      /* Rótulo, área do texto e tags. O texto começa no topo e é sticky dentro da
+       * 2ª linha: para 24px (o row-gap) antes das tags, que ficam no pé da foto. */
+      grid-template-rows: auto 1fr auto;
+      row-gap: var(--space-24);
+      padding-block: var(--space-160);
+    }
+
+    .about__grid > :global(.section-label) {
+      grid-column: 1 / span 2;
+      grid-row: 1;
+    }
+
+    .about__title {
+      display: block;
+      position: sticky;
+      inset-block-start: var(--sticky-top);
+      grid-column: 1 / span 2;
+      grid-row: 2 / -1;
+      align-self: start;
+      font-size: var(--text-h4-size);
+      line-height: var(--text-h4-leading);
+      letter-spacing: var(--text-h4-tracking);
+    }
+
+    .about__number {
+      margin-block-end: var(--space-24);
+    }
+
+    .about__photo {
+      position: relative;
+      grid-column: 3 / span 2;
+      grid-row: 1 / -1;
+      align-self: start;
+      aspect-ratio: var(--about-photo-ratio);
+    }
+
+    .about__photo :global(.about__image) {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* A coluna 5 é estreita: até 1439px o texto desce para small (14px) com
+     * entrelinha de 20px, para acabar antes das tags (conferido de 1200 a 1439px);
+     * a partir de 1440px volta ao p. */
+    .about__text {
+      grid-column: 5;
+      grid-row: 2;
+      align-self: stretch;
+      font-size: var(--text-small-size);
+      line-height: var(--space-20);
+    }
+
+    /* O sticky fica no bloco de dentro: a área (.about__text) ocupa a 2ª linha
+     * inteira e é ela que limita o scroll, então o texto para 24px antes das tags.
+     * A área é um grid de uma célula (D105): a sombra que o fundo de grid põe ao
+     * lado do texto preso (data-grid-sticky) fica na mesma célula e anda igual. */
+    .about__text {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    }
+
+    .about__paragraphs {
+      position: sticky;
+      inset-block-start: var(--sticky-top);
+      grid-area: 1 / 1;
+      align-self: start;
+    }
+
+    .about__tags {
+      position: relative;
+      z-index: 1;
+      grid-column: 4 / -1;
+      grid-row: 3;
+      align-self: end;
+      /* Um respiro do pé da foto, no mesmo valor do gap entre as tags. */
+      margin-block-end: var(--space-8);
+    }
+  }
+
+  @media (min-width: 90rem) {
+    .about__text {
+      font-size: var(--text-p-size);
+      line-height: var(--text-p-leading);
+    }
+  }
+</style>

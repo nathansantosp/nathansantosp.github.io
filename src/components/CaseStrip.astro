@@ -1,0 +1,279 @@
+---
+// Faixa de telas presa (sugestão, 5c; item 'strip' da seção do case;
+// src/scripts/case-strip.ts). Referência de comportamento: as seções "Lançar,
+// medir, melhorar" e "O app também na vitrine" do portfólio atual.
+//
+// As telas lado a lado, com o gap do grid. No desktop (pedido do Nathan), nas
+// colunas 2 a 5, ao lado do índice do case, que fica na tela: a primeira tela
+// entra alinhada à esquerda da coluna 2 e a última termina alinhada à direita
+// da coluna 5. No tablet e no celular (sem índice), na largura toda do grid.
+// Quando a faixa chega ao topo, ela fica presa (position: sticky, numa caixa
+// da altura da tela) e o scroll da página a move na horizontal, 1px para cada
+// 1px de scroll, até a última tela ficar alinhada à direita; só então a página
+// segue. O que sai pela direita é cortado na borda da tela pela seção
+// (overflow-x: clip, que não cria área de rolagem); pela esquerda, no desktop,
+// na borda da coluna 2 (clip-path), sem passar por baixo do índice.
+//
+// Espaço (pedido do Nathan): presa, a faixa centra as telas na caixa da altura
+// da tela, abaixo do header, e sobra um vão acima e abaixo delas
+// (--strip-gap, 24px ou mais: mais quando manda a largura). As margens da faixa
+// descontam esse vão e o header, então o espaço visível entre o texto e as
+// telas, e entre as telas e a seção seguinte, é o mesmo das outras seções. A
+// caixa presa não recebe o ponteiro (só as telas): ela passa por cima do fim
+// do texto.
+//
+// Altura das telas: a maior que cabe abaixo do header, com --space-24 de
+// respiro em cima e embaixo, desde que caibam --case-strip-fit telas na
+// largura da faixa (3,5 no desktop, nas colunas 2 a 5; 2,5 no tablet e 1,2 no
+// celular, na largura do grid): quando a altura deixaria menos telas, manda a
+// largura. Tudo em CSS (cqi do .grid em volta e --screen-height): sem medir
+// nada no script.
+//
+// Movimento: CSS puro onde há animation-timeline (a view-timeline da faixa,
+// no trecho em que ela cobre a tela), só transform. Sem esse suporte, o script
+// prende a faixa (data-strip-js) e escreve --strip-p (0 a 1) num
+// requestAnimationFrame, com listener passivo, só com a faixa na tela.
+// Movimento reduzido (D60), ou sem JavaScript e sem o suporte: nada preso, uma
+// faixa com rolagem lateral própria (com encaixe em cada tela).
+//
+// Telas: imagens lazy, que passam a eager com a faixa a uma tela de distância
+// (as que estão fora da tela não carregariam antes de entrar); Lotties pelo
+// CaseLottie, com a faixa como escopo do "perto" (data-lottie-scope): cada um
+// só é montado quando aparece na tela e toca só visível. Não ampliam (andam).
+import CasePicture from './CasePicture.astro';
+import type { CaseTickerItem } from '../data/cases/types';
+import CaseLottie from './CaseLottie.astro';
+import { lottieInfo } from '../data/lottie';
+
+interface Props {
+  label: string;
+  items: CaseTickerItem[];
+}
+
+const { label, items } = Astro.props;
+if (items.length < 2) throw new Error(`Faixa "${label}": 2 telas ou mais.`);
+
+/** Largura / altura de cada tela. */
+const sizeOf = (item: CaseTickerItem) => {
+  if (item.type === 'image') return { width: item.src.width, height: item.src.height };
+  const info = lottieInfo(item.src);
+  return { width: info.width, height: info.height };
+};
+/** A proporção mais alta (altura / largura): a altura das telas cabe na janela. */
+const ratio = Math.max(...items.map((item) => sizeOf(item).height / sizeOf(item).width));
+
+/*
+ * sizes: a largura de uma tela, no máximo a altura da janela menos o header
+ * dividida pela proporção; 480px cobre até 1920 × 1200. Com a largura no
+ * limite: ~(as colunas 2 a 5) / 3,5 − 1 gap no desktop, (100vw − as margens)
+ * / 2,5 − 1 gap no tablet, / 1,2 − 1 gap no celular.
+ */
+const SIZES = [
+  '(min-width: 75rem) min(30rem, calc(23vw - 70px))',
+  '(min-width: 48rem) min(30rem, calc(40vw - 44px))',
+  'calc(83vw - 50px)',
+].join(', ');
+const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width), width];
+---
+
+<div
+  class="case-strip"
+  role="group"
+  aria-label={label}
+  style={`--strip-count: ${items.length}; --strip-ratio: ${ratio.toFixed(4)}`}
+  data-case-strip
+  data-lottie-scope
+>
+  <div class="case-strip__stage" data-case-strip-stage>
+    <ul class="case-strip__track" role="list">
+      {items.map((item) => {
+        const { width, height } = sizeOf(item);
+        return (
+          <li class="case-strip__item" style={`aspect-ratio: ${width} / ${height}`}>
+            {item.type === 'image' ? (
+              <CasePicture
+                src={item.src}
+                alt={item.alt}
+                widths={widthsFor(Math.min(item.src.width, 960))}
+                fallbackWidth={Math.min(item.src.width, 960)}
+                sizes={SIZES}
+                loading="lazy"
+                class="case-strip__img"
+              />
+            ) : (
+              <CaseLottie src={item.src} label={item.label} />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { setupCaseStrips } from '../scripts/case-strip';
+
+  setupCaseStrips();
+</script>
+
+<style>
+  /* As contas usam o cqi do .grid em volta (a largura dele, sem as margens). */
+  .case-strip {
+    /* A largura da faixa: a do grid; no desktop, as colunas 2 a 5 (abaixo). */
+    --strip-width: 100cqi;
+    /* A maior altura que cabe abaixo do header, com o respiro. */
+    --strip-height: calc(var(--screen-height) - var(--header-height) - 2 * var(--space-24));
+    /* A largura de uma tela: a da altura acima, ou a que deixa ao menos
+     * --case-strip-fit telas, com os gaps entre elas, na largura da faixa
+     * (cada tela com um gap: a faixa / fit − gap; sobra um pouco mais que a
+     * fração, nunca menos). */
+    --strip-item: min(
+      var(--strip-height) / var(--strip-ratio),
+      var(--strip-width) / var(--case-strip-fit) - var(--grid-gap)
+    );
+    /* Quanto a faixa anda: do começo alinhado à esquerda dela ao fim alinhado
+     * à direita. */
+    --strip-travel: max(
+      0px,
+      var(--strip-count) * (var(--strip-item) + var(--grid-gap)) - var(--grid-gap) -
+        var(--strip-width)
+    );
+    /* Presa: o vão acima e abaixo das telas, na caixa da altura da tela abaixo
+     * do header (as telas centradas). */
+    --strip-gap: calc(
+      (var(--screen-height) - var(--header-height) - var(--strip-item) * var(--strip-ratio)) / 2
+    );
+
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  /* Desktop: nas colunas 2 a 5 (4 colunas e 3 gaps do grid de 5), cortada na
+   * borda esquerda da coluna 2; pela direita, na borda da tela (a seção). */
+  @media (min-width: 75rem) {
+    .case-strip {
+      --strip-width: calc(80cqi - var(--grid-gap) / 5);
+
+      grid-column: 2 / -1;
+      clip-path: inset(-100vh -100vw -100vh 0);
+    }
+  }
+
+  /* Sem prender (movimento reduzido, ou sem script e sem o suporte): rolagem
+   * lateral própria, com encaixe em cada tela. */
+  .case-strip__stage {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-block-end: var(--space-16);
+  }
+
+  .case-strip__track {
+    display: flex;
+    gap: var(--grid-gap);
+    inline-size: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-strip__item {
+    flex: 0 0 var(--strip-item);
+    inline-size: var(--strip-item);
+    overflow: clip;
+    border-radius: var(--radius-small);
+    scroll-snap-align: start;
+  }
+
+  .case-strip__item :global(picture),
+  .case-strip__item :global(.case-strip__img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* Na faixa, o Lottie ocupa a tela inteira, como as imagens. */
+  .case-strip__item :global(.lottie) {
+    max-inline-size: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Presa, com a animação por scroll do CSS. */
+    @supports (animation-timeline: view()) {
+      .case-strip {
+        /* O vão das telas e o header saem das margens (CaseSection usa
+         * --strip-lead na margem de cima). */
+        --strip-lead: calc(var(--header-height) + var(--strip-gap));
+
+        block-size: calc(var(--screen-height) + var(--strip-travel));
+        margin-block-end: calc(var(--strip-gap) * -1);
+        view-timeline-name: --case-strip;
+        pointer-events: none;
+      }
+
+      .case-strip__track {
+        pointer-events: auto;
+      }
+
+      .case-strip__stage {
+        position: sticky;
+        inset-block-start: 0;
+        display: grid;
+        align-content: center;
+        block-size: var(--screen-height);
+        padding-block: var(--header-height) 0;
+        overflow: visible;
+        scroll-snap-type: none;
+      }
+
+      /* Longhands (o minificador juntaria a timeline no shorthand). */
+      .case-strip__track {
+        animation-name: case-strip-move;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --case-strip;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+
+    /* Presa, com o script (sem animation-timeline). */
+    .case-strip[data-strip-js] {
+      --strip-lead: calc(var(--header-height) + var(--strip-gap));
+
+      block-size: calc(var(--screen-height) + var(--strip-travel));
+      margin-block-end: calc(var(--strip-gap) * -1);
+      pointer-events: none;
+    }
+
+    .case-strip[data-strip-js] .case-strip__track {
+      pointer-events: auto;
+    }
+
+    .case-strip[data-strip-js] .case-strip__stage {
+      position: sticky;
+      inset-block-start: 0;
+      display: grid;
+      align-content: center;
+      block-size: var(--screen-height);
+      padding-block: var(--header-height) 0;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .case-strip[data-strip-js] .case-strip__track {
+      transform: translate3d(calc(var(--strip-travel) * var(--strip-p, 0) * -1), 0, 0);
+    }
+  }
+
+  @keyframes case-strip-move {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+
+    to {
+      transform: translate3d(calc(var(--strip-travel) * -1), 0, 0);
+    }
+  }
+</style>

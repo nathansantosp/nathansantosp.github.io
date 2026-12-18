@@ -1,0 +1,76 @@
+---
+// Seta em SVG com currentColor. Tamanho em em: acompanha o texto em volta.
+// A direção é um giro estático do desenho, sem movimento. "up-right" (↗) tem
+// desenho próprio e é a seta de todo link que sai do site (D76); "up-left" (↖) é
+// o mesmo desenho espelhado, a seta de voltar à página inicial (404).
+// "name" troca o desenho: a seta (padrão), "download" (D78), "close" (D78),
+// "compare" (‹ ›, o pegador do slider de comparação das capas, D122) e os do
+// visualizador de imagem (D173): "plus" e "minus" (zoom) e "fit" (os quatro
+// cantos: ajustar à tela), no mesmo traço, na mesma grade de 24 e no mesmo
+// tamanho. Só a seta gira.
+interface Props {
+  name?: 'arrow' | 'download' | 'close' | 'compare' | 'plus' | 'minus' | 'fit';
+  direction?: 'right' | 'up' | 'down' | 'left' | 'up-right' | 'up-left';
+  /** Nome acessível. Sem ele, o ícone é decorativo. */
+  label?: string;
+}
+
+const { name = 'arrow', direction = 'right', label } = Astro.props;
+const arrowDirection = name === 'arrow' ? direction : undefined;
+---
+
+<svg
+  class:list={['icon', arrowDirection && `icon--${arrowDirection}`]}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {name === 'download' ? (
+    <path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path>
+  ) : name === 'close' ? (
+    <path d="M6 6l12 12M18 6L6 18"></path>
+  ) : name === 'compare' ? (
+    <path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path>
+  ) : name === 'plus' ? (
+    <path d="M12 5v14M5 12h14"></path>
+  ) : name === 'minus' ? (
+    <path d="M5 12h14"></path>
+  ) : name === 'fit' ? (
+    <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>
+  ) : direction === 'up-right' || direction === 'up-left' ? (
+    <path d="M6 18L18 6M8 6h10v10"></path>
+  ) : (
+    <path d="M4 12h16M13 5l7 7-7 7"></path>
+  )}
+</svg>
+
+<style>
+  .icon {
+    inline-size: var(--icon-size);
+    block-size: var(--icon-size);
+    flex: none;
+  }
+
+  .icon--up {
+    rotate: -90deg;
+  }
+
+  .icon--down {
+    rotate: 90deg;
+  }
+
+  .icon--left {
+    rotate: 180deg;
+  }
+
+  .icon--up-left {
+    scale: -1 1;
+  }
+</style>

@@ -1,0 +1,112 @@
+---
+// Animação Lottie da página de case (etapa 5c; src/scripts/case-lottie.ts).
+// Usada pelo CaseMedia (item 'lottie') e pelo CaseTicker (telas animadas).
+//
+// O espaço já vem reservado (aspect-ratio da animação; nada pula ao carregar),
+// na largura disponível até a largura máxima (maxWidth, padrão a displayWidth
+// do manifesto de mídia), centrado. Por baixo, o poster: o quadro estático em
+// WebP (D60), que aparece sem JavaScript, com movimento reduzido (a animação
+// nem baixa) e até o primeiro quadro da animação ser desenhado. Sem poster
+// (os Lotties do app novo sem MP4 de origem), o espaço fica vazio até a
+// animação chegar.
+//
+// scrub (5c, CaseScrub.astro): não toca; o quadro acompanha o scroll
+// (src/scripts/case-scrub.ts).
+//
+// Nome acessível: role="img" com o label. As cópias do ticker (hidden) ficam
+// fora da árvore de acessibilidade, sem nome.
+import { getImage } from 'astro:assets';
+import { lottieInfo } from '../data/lottie';
+import { withBase } from '../i18n/ui';
+
+interface Props {
+  /** Caminho do data.json em public/, sem a base. */
+  src: string;
+  label: string;
+  /** Largura máxima em px; padrão: a displayWidth do manifesto. */
+  maxWidth?: number;
+  /** Cópia do ticker: sem nome, fora da árvore de acessibilidade. */
+  hidden?: boolean;
+  /** Primeira tela (o destaque): poster sem lazy, com fetchpriority alto. */
+  priority?: boolean;
+  /** Vídeo por scroll: não toca sozinha; o quadro vem do scroll (case-scrub.ts). */
+  scrub?: boolean;
+}
+
+const { src, label, maxWidth, hidden = false, priority = false, scrub = false } = Astro.props;
+const info = lottieInfo(src);
+const max = maxWidth ?? info.displayWidth;
+const poster = info.poster
+  ? await getImage({
+      src: info.poster,
+      format: 'webp',
+      width: Math.min(info.poster.width, max * 2),
+    })
+  : undefined;
+const style = `--lottie-ratio: ${info.width} / ${info.height}; --lottie-max: ${max / 16}rem`;
+---
+
+<div
+  class="lottie"
+  style={style}
+  data-lottie={withBase(src)}
+  data-lottie-still={info.still}
+  data-lottie-poster={poster ? '' : undefined}
+  data-lottie-scrub={scrub ? '' : undefined}
+  role={hidden ? undefined : 'img'}
+  aria-label={hidden ? undefined : label}
+  aria-hidden={hidden ? 'true' : undefined}
+>
+  {poster && (
+    <img
+      class="lottie__poster"
+      src={poster.src}
+      alt=""
+      width={info.width}
+      height={info.height}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+      decoding="async"
+      data-lottie-poster-img
+    />
+  )}
+  <div class="lottie__stage" data-lottie-stage></div>
+</div>
+
+<script>
+  import { setupCaseLotties } from '../scripts/case-lottie';
+
+  setupCaseLotties();
+</script>
+
+<style>
+  .lottie {
+    position: relative;
+    inline-size: 100%;
+    max-inline-size: var(--lottie-max);
+    margin-inline: auto;
+    aspect-ratio: var(--lottie-ratio);
+  }
+
+  .lottie__poster,
+  .lottie__stage {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .lottie__poster {
+    display: block;
+    object-fit: contain;
+  }
+
+  /* O primeiro quadro desenhado: o poster sai (corte seco, sem piscar). */
+  .lottie[data-lottie-ready] .lottie__poster {
+    visibility: hidden;
+  }
+
+  .lottie__stage :global(svg) {
+    display: block;
+  }
+</style>

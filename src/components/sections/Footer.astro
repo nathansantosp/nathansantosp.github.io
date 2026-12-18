@@ -1,0 +1,96 @@
+---
+// Rodapé: a frase de conclusão de um lado; do outro, LinkedIn, e-mail (D52) e
+// o currículo em PDF (D29, link de texto abaixo do LinkedIn: D75). Nunca mostra telefone (D7). O link do PDF não tem
+// prefetch: o arquivo é pesado e só baixa no clique. É um <a download> que, com
+// JavaScript e leitor de PDF no navegador, abre a prévia (ResumeModal, D78).
+// D112: o rodapé é sólido, sem o fundo de grid; as linhas das seções de cima
+// terminam na divisa com ele.
+import { footer as footerText } from '../../data/home';
+import { getLocale, useTranslations, withBase } from '../../i18n/ui';
+import EmailCopy from '../EmailCopy.astro';
+import TextLink from '../TextLink.astro';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const footer = footerText[locale];
+// O PDF do idioma da página (D29).
+const resumeHref = withBase(footer.resume);
+const statementLines = footer.statementLines.map((line) => {
+  const [before = '', emphasis = '', after = ''] = line.split(/\[|\]/);
+  return { before, emphasis, after };
+});
+---
+
+<footer class="footer">
+  <div class="grid footer__grid">
+    <p class="footer__statement text-secondary">
+      {statementLines.map(({ before, emphasis, after }, index) => (
+        <>
+          {index > 0 && <br />}
+          {before}
+          {emphasis && <em>{emphasis}</em>}
+          {after}
+        </>
+      ))}
+    </p>
+    <ul class="footer__links" aria-label={t('footer.contact')}>
+      <li>
+        <TextLink href={footer.linkedin} external arrow>
+          {t('footer.linkedin')}
+        </TextLink>
+      </li>
+      <li>
+        <TextLink href={resumeHref} arrow download data-resume-open data-astro-prefetch="false">
+          {t('footer.resume')}
+        </TextLink>
+      </li>
+      <li>
+        <EmailCopy />
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  /* D112: fundo sólido, o da página, sem o fundo de grid. */
+  .footer {
+    background: var(--color-bg);
+  }
+
+  .footer__grid {
+    row-gap: var(--space-48);
+    padding-block: var(--space-160);
+  }
+
+  .footer__statement,
+  .footer__links {
+    grid-column: 1 / -1;
+  }
+
+  .footer__statement {
+    justify-self: start;
+  }
+
+  .footer__links {
+    display: grid;
+    justify-items: start;
+    align-content: end;
+    gap: var(--space-16);
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 75rem) {
+    .footer__grid {
+      padding-block: var(--space-200);
+    }
+
+    .footer__statement {
+      grid-column: 1 / span 3;
+    }
+
+    .footer__links {
+      grid-column: 4 / -1;
+    }
+  }
+</style>

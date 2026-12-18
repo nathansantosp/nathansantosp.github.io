@@ -1,0 +1,234 @@
+---
+// Ticker de telas da página de case (etapa 5c, D50; src/scripts/case-ticker.ts).
+// Uma ou duas linhas de telas (imagem ou Lottie) que andam de lado com o
+// scroll da página e param quando ele para; com duas, a segunda anda para o
+// outro lado. Item do CaseMedia (type 'ticker'): ocupa a largura do corpo.
+//
+// Grid: cada tela tem a largura de uma coluna do grid (uma e meia no celular,
+// para as duas linhas caberem juntas na tela), com o gap do grid entre elas.
+// Altura: o ticker inteiro (todas as linhas) cabe na janela abaixo do header;
+// quando a coluna deixaria a tela alta demais (as duas linhas a 1440 e 1920px,
+// por exemplo), a tela fica mais estreita que a coluna, até a metade dela.
+// Do tablet em diante, em repouso, a primeira linha começa alinhada às
+// colunas; no fim do trecho, a segunda (com as telas na largura da coluna).
+// Cada linha anda
+// --ticker-shift telas (metade da linha, arredondada para cima) enquanto o
+// ticker atravessa a tela (do pé ao topo), então a velocidade é a do scroll,
+// mais ou menos.
+//
+// Loop visual: a linha se repete até somar 10 telas, no mínimo duas vezes
+// (com a tela estreitada até a metade da coluna, menos que isso deixaria um
+// vão no fim da linha); as cópias ficam fora da árvore de acessibilidade
+// (aria-hidden), com texto alternativo vazio (D50).
+// Sem rolagem lateral: a janela corta com overflow: clip (que não cria área de
+// rolagem, então a animation-timeline view() segue lendo o scroll da página).
+//
+// Movimento: CSS puro onde há animation-timeline (view()), só transform. Sem
+// esse suporte, o script escreve --ticker-p (0 a 1) num requestAnimationFrame
+// com listener passivo, só com o ticker na tela. Movimento reduzido (D60):
+// parado. Sem JavaScript e sem suporte: parado.
+//
+// Imagens: lazy, mas o script passa todas para eager quando o ticker chega a
+// uma tela de distância (a que está fora da janela dele não carregaria sozinha
+// antes de entrar). Lotties: CaseLottie, com o ticker como escopo do "perto"
+// (data-lottie-scope); cada um toca só quando aparece na janela.
+import CasePicture from './CasePicture.astro';
+import type { CaseTickerItem } from '../data/cases/types';
+import CaseLottie from './CaseLottie.astro';
+import { lottieInfo } from '../data/lottie';
+
+interface Props {
+  label: string;
+  rows: CaseTickerItem[][];
+}
+
+const { label, rows } = Astro.props;
+
+for (const row of rows) {
+  if (row.length < 3) throw new Error(`Ticker "${label}": 3 telas ou mais por linha.`);
+}
+
+/*
+ * sizes: a largura de uma coluna (D14; a mesma conta do CaseMedia), duas mais
+ * o gap no celular. Acima de 1920px, a coluna para em 326px.
+ */
+const SIZES = [
+  '(min-width: 120rem) 327px',
+  '(min-width: 75rem) calc(20vw - 57px)',
+  '(min-width: 48rem) calc(25vw - 30px)',
+  'calc(50vw - 28px)',
+].join(', ');
+
+/*
+ * A proporção mais alta entre as telas (altura / largura), para a conta da
+ * altura máxima no CSS, e quantas vezes cada linha aparece (ver o loop).
+ */
+const ratio = Math.max(
+  ...rows.flat().map((item) => {
+    if (item.type === 'image') return item.src.height / item.src.width;
+    const info = lottieInfo(item.src);
+    return info.height / info.width;
+  }),
+);
+/** Dez telas por linha, no mínimo, cobrem a janela com a tela na metade da coluna. */
+const copiesFor = (row: CaseTickerItem[]) => Math.max(2, Math.ceil(10 / row.length));
+
+const widthsFor = (width: number) => [...[320, 480].filter((w) => w < width), Math.min(width, 640)];
+---
+
+<div
+  class="ticker"
+  role="group"
+  aria-label={label}
+  style={`--ticker-rows: ${rows.length}; --ticker-ratio: ${ratio.toFixed(4)}`}
+  data-ticker
+  data-lottie-scope
+>
+  {rows.map((row, r) => (
+    <div
+      class:list={['ticker__row', { 'ticker__row--reverse': r === 1 }]}
+      style={`--ticker-shift: ${Math.ceil(row.length / 2)}`}
+    >
+      <ul class="ticker__track" role="list">
+        {Array.from({ length: copiesFor(row) }, () => row)
+          .flat()
+          .map((item, i) => {
+            const copy = i >= row.length;
+            return (
+              <li class="ticker__item" aria-hidden={copy ? 'true' : undefined}>
+                {item.type === 'image' ? (
+                  <CasePicture
+                    src={item.src}
+                    alt={copy ? '' : item.alt}
+                    widths={widthsFor(item.src.width)}
+                    fallbackWidth={Math.min(item.src.width, 640)}
+                    sizes={SIZES}
+                    loading="lazy"
+                    class="ticker__img"
+                  />
+                ) : (
+                  <CaseLottie src={item.src} label={item.label} hidden={copy} />
+                )}
+              </li>
+            );
+          })}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { setupCaseTickers } from '../scripts/case-ticker';
+
+  setupCaseTickers();
+</script>
+
+<style>
+  .ticker {
+    display: grid;
+    row-gap: var(--grid-gap);
+    container-type: inline-size;
+    overflow: clip;
+  }
+
+  /* A largura de uma tela: uma coluna do corpo (4 do tablet em diante, as 2 a
+   * 5 no desktop); no celular (3 colunas), uma coluna e meia, para as duas
+   * linhas caberem juntas na tela (com duas colunas, cada linha teria ~480px
+   * de altura a 375px). */
+  .ticker__row {
+    --ticker-columns: var(--grid-columns);
+    --ticker-span: 1.5;
+    --ticker-column: calc(
+      (100cqi - (var(--ticker-columns) - 1) * var(--grid-gap)) / var(--ticker-columns)
+    );
+    --ticker-item-column: calc(
+      var(--ticker-column) * var(--ticker-span) + (var(--ticker-span) - 1) * var(--grid-gap)
+    );
+    /* A largura em que todas as linhas cabem na janela abaixo do header, com
+     * um respiro de 24px em cima e embaixo (o ticker parado na tela). */
+    --ticker-item-fit: calc(
+      (
+          var(--screen-height) - var(--header-height) - 2 * var(--space-24) -
+            (var(--ticker-rows) - 1) * var(--grid-gap)
+        ) /
+        var(--ticker-rows) / var(--ticker-ratio)
+    );
+    --ticker-item: min(
+      var(--ticker-item-column),
+      max(var(--ticker-item-fit), var(--ticker-item-column) / 2)
+    );
+    --ticker-travel: calc(var(--ticker-shift) * (var(--ticker-item) + var(--grid-gap)));
+    --ticker-from: 0px;
+    --ticker-to: calc(var(--ticker-travel) * -1);
+  }
+
+  .ticker__row--reverse {
+    --ticker-from: calc(var(--ticker-travel) * -1);
+    --ticker-to: 0px;
+  }
+
+  @media (min-width: 48rem) {
+    .ticker__row {
+      --ticker-columns: 4;
+      --ticker-span: 1;
+    }
+  }
+
+  .ticker__track {
+    display: flex;
+    gap: var(--grid-gap);
+    inline-size: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform: translate3d(var(--ticker-from), 0, 0);
+  }
+
+  .ticker__item {
+    flex: 0 0 var(--ticker-item);
+    inline-size: var(--ticker-item);
+    overflow: clip;
+    border-radius: var(--radius-small);
+  }
+
+  .ticker__item :global(picture),
+  .ticker__item :global(.ticker__img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* No ticker, o Lottie ocupa a tela inteira, como as imagens. */
+  .ticker__item :global(.lottie) {
+    max-inline-size: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Reserva sem animation-timeline (src/scripts/case-ticker.ts). */
+    .ticker[data-ticker-scroll='js'] .ticker__track {
+      transform: translate3d(
+        calc(var(--ticker-from) + (var(--ticker-to) - var(--ticker-from)) * var(--ticker-p, 0)),
+        0,
+        0
+      );
+    }
+
+    @supports (animation-timeline: view()) {
+      .ticker__track {
+        animation: ticker-move linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+
+  @keyframes ticker-move {
+    from {
+      transform: translate3d(var(--ticker-from), 0, 0);
+    }
+
+    to {
+      transform: translate3d(var(--ticker-to), 0, 0);
+    }
+  }
+</style>

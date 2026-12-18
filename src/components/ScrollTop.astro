@@ -1,0 +1,141 @@
+---
+// Botão de voltar ao topo (D189), em todas as páginas (Base.astro), só no
+// tablet e no celular (abaixo de 75rem): no desktop, o header volta no scroll
+// para cima e o índice do case leva às seções.
+//
+// Visual: um box preto igual aos do header (.header__box: --color-bg,
+// --radius-small e o respiro de --space-4), com o botão dentro no estado do
+// NavLink (hover em --color-fill, pressed em --color-line), só com a seta para
+// cima (Icon direction="up"). Quadrado de 48px (o box de 40px do header
+// cresceria abaixo do alvo de toque de 44px). No canto inferior direito, com a
+// mesma margem do header (--grid-margin na lateral, --space-16 embaixo, mais a
+// área segura do aparelho). O nome acessível vem do ui.ts (scroll.top), também
+// no title.
+//
+// Aparece depois da 3ª dobra (src/scripts/scroll-top.ts, IntersectionObserver,
+// nada medido no scroll): sobe --enter-distance e aparece em
+// --duration-medium; some do mesmo jeito. Com movimento reduzido, só o fade
+// curto do base.css. Escondido, não recebe foco nem clique (visibility). Sem
+// JavaScript, não aparece (o conteúdo segue legível; o header leva ao topo).
+// Some com um <dialog> aberto (html[data-modal-open]: ImageViewer,
+// ResumeModal).
+// Também some enquanto um elemento com data-scroll-top-avoid passa pelo pé da
+// tela (sugestão): a timeline da home, que no celular prende o "Ver case"
+// embaixo, na largura toda, onde o botão o cobriria.
+//
+// Clique: sobe suave até o topo (direto com movimento reduzido) e o foco vai
+// para o <main> (o destino do skip link), sem rolar de novo.
+import { getLocale, useTranslations } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+const t = useTranslations(getLocale(Astro.currentLocale));
+---
+
+<span class="scroll-top__probe" aria-hidden="true" data-scroll-top-probe></span>
+<div class="scroll-top" data-scroll-top>
+  <button
+    type="button"
+    class="scroll-top__button"
+    aria-label={t('scroll.top')}
+    title={t('scroll.top')}
+    data-scroll-top-button
+  >
+    <Icon direction="up" />
+  </button>
+</div>
+
+<script>
+  import { setupScrollTop } from '../scripts/scroll-top';
+
+  setupScrollTop();
+</script>
+
+<style>
+  /* Régua de 1px no topo da página: o script observa quando ela fica a mais de
+   * 3 telas acima da janela. Absoluta no bloco inicial, não aumenta a página. */
+  .scroll-top__probe {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .scroll-top {
+    position: fixed;
+    inset-block-end: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
+    inset-inline-end: calc(var(--grid-margin) + env(safe-area-inset-right, 0px));
+    z-index: var(--layer-header);
+    display: flex;
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border-radius: var(--radius-small);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, var(--enter-distance), 0);
+    /* Some: com a curva de saída; a visibilidade só depois do fade. */
+    transition:
+      opacity var(--duration-medium) var(--ease-exit),
+      transform var(--duration-medium) var(--ease-exit),
+      visibility 0s linear var(--duration-medium);
+  }
+
+  .scroll-top[data-state='visible'] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition:
+      opacity var(--duration-medium) var(--ease-enter),
+      transform var(--duration-medium) var(--ease-enter),
+      visibility 0s linear 0s;
+  }
+
+  /* Nunca por cima de um <dialog> aberto (o ImageViewer e o ResumeModal). */
+  :global(html[data-modal-open]) .scroll-top {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* O botão no estado do NavLink, quadrado: 40px no box de 48px. */
+  .scroll-top__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--space-40);
+    block-size: var(--space-40);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: var(--text-p-size); /* o ícone em 1.25em, como no IconButton */
+    cursor: pointer;
+    transition:
+      color var(--duration-short) var(--ease-standard),
+      background-color var(--duration-short) var(--ease-standard);
+  }
+
+  .scroll-top__button:hover,
+  .scroll-top__button[data-force='hover'] {
+    background: var(--color-fill);
+    color: var(--color-text);
+  }
+
+  .scroll-top__button:active,
+  .scroll-top__button[data-force='active'] {
+    background: var(--color-line);
+    color: var(--color-text);
+  }
+
+  /* D189: só abaixo do desktop. */
+  @media (min-width: 75rem) {
+    .scroll-top {
+      display: none;
+    }
+  }
+</style>

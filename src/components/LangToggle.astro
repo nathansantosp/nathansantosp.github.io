@@ -1,0 +1,71 @@
+---
+// PT/EN: dois links, um para cada idioma, na mesma página (home ↔ /en/, case ↔
+// /en/case/mesmo-slug/). O idioma atual leva aria-current. Funciona sem
+// JavaScript. D240: o clique guarda a escolha no localStorage
+// (LANG_STORAGE_KEY); com ela guardada, a home em PT não redireciona mais quem
+// tem o navegador em inglês (Base.astro, langRedirect).
+import {
+  getLocale,
+  htmlLang,
+  localePath,
+  locales,
+  useTranslations,
+  withBase,
+  type Locale,
+} from '../i18n/ui';
+import NavLink from './NavLink.astro';
+
+interface Props {
+  /** Idioma da página. Padrão: o da rota. */
+  locale?: Locale;
+  /** Caminho da página sem o prefixo de idioma, como '/' ou '/case/x/'. */
+  path?: string;
+  /**
+   * Idiomas em que esta página existe. Os outros levam à home do idioma (ex.: um
+   * case ainda sem a versão num idioma leva à home dele). Padrão: todos.
+   */
+  alternates?: readonly Locale[];
+}
+
+const { locale = getLocale(Astro.currentLocale), path = '/', alternates = locales } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<nav class="lang-toggle" aria-label={t('lang.label')}>
+  {locales.map((l) => (
+    <NavLink
+      href={withBase(localePath(l, alternates.includes(l) ? path : '/'))}
+      current={l === locale ? 'true' : false}
+      lang={htmlLang[l]}
+      hreflang={htmlLang[l]}
+      aria-label={`${l.toUpperCase()} · ${t(l === 'pt' ? 'lang.pt' : 'lang.en')}`}
+      data-lang-choice={l}
+    >
+      {l.toUpperCase()}
+    </NavLink>
+  ))}
+</nav>
+
+<script>
+  import { LANG_STORAGE_KEY } from '../i18n/ui';
+
+  // Um ouvinte só, no documento: vale para todos os PT/EN da página.
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLElement>('[data-lang-choice]');
+    const choice = link?.dataset.langChoice;
+    if (!choice) return;
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, choice);
+    } catch {
+      // localStorage bloqueado (modo privado, cookies desligados): só navega.
+    }
+  });
+</script>
+
+<style>
+  .lang-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+</style>

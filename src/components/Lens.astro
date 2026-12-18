@@ -1,0 +1,388 @@
+---
+// Lente de vidro com frame de seleção (D15, D33, D106 a D108). Etapa 4c,
+// sugestão nos detalhes que as decisões não fixaram.
+//
+// Uma janela que anda sobre um elemento (o "anfitrião") e mostra, dentro dela,
+// outra versão do conteúdo que está embaixo: o raio-x da foto do Sobre (D19,
+// D109; nas capas da timeline, o slider de comparação, D122). O hero usava a
+// lente até o D136 (hoje, o hero em spec).
+//
+// Visual (D108): um vidro inspirado no iOS (véu translúcido com desfoque leve e
+// saturação do que está atrás, borda com reflexo especular, brilho difuso no
+// alto, sombra suave, cantos arredondados e a vista um pouco aumentada, como
+// lupa) e, por fora dele, o frame de seleção de ferramenta de design: borda de
+// 1px em #0000FF e quadradinhos #F3F3FF com borda azul nos cantos (D33 b),
+// encostados no vidro (--lens-frame-offset), sem etiqueta de tamanho. Só no
+// Chromium com mouse, o vidro também refrata a faixa da borda (data-lens-refract,
+// src/scripts/lens-glass.ts, pelo filtro SVG abaixo).
+//
+// Uso: o anfitrião precisa de position: relative (ou outro posicionamento) e
+// recebe a lente como filho. O conteúdo da janela vai no slot (ou é posto pelo
+// script em [data-lens-view]) e é desenhado na posição e no tamanho do
+// anfitrião: a janela só recorta.
+//
+//   <div class="host" style="position: relative">
+//     …conteúdo…
+//     <Lens><img src={xray} alt="" /></Lens>
+//   </div>
+//   <script>
+//     import { setupLens } from '../scripts/lens';
+//     setupLens(host, host.querySelector('[data-lens]'));
+//   </script>
+//
+// Raio-x da foto do Sobre (4c-2, D109, D121, D122; src/styles/xray.css): com
+// xray, a vista cobre a janela inteira e o véu com desfoque some: o fundo da
+// janela é sólido e nada atrás dela é lido a cada quadro. caption põe a legenda
+// embaixo do frame (D121: o nome do arquivo da imagem), na etiqueta azul
+// .spec-label (base.css, a mesma do hero em spec, D136): acompanha o zoom só
+// com transform.
+//
+// Movimento (src/scripts/lens.ts): segue o ponteiro, passeia sozinha quando não
+// há ponteiro (toque, mouse fora), cresce no clique ou toque. Só transform e
+// opacity mudam por quadro. Sem JavaScript e com movimento reduzido (D60), a
+// lente não existe (hidden). Decorativa: aria-hidden, nada focável.
+interface Props {
+  /** Classe extra no elemento raiz, para o anfitrião ajustar a camada. */
+  class?: string;
+  /** Raio-x: a vista cobre a janela (fundo sólido, sem o véu com desfoque). */
+  xray?: boolean;
+  /** Legenda embaixo do frame (D121: o nome do arquivo da imagem, no raio-x). */
+  caption?: string;
+}
+
+const { class: className, xray = false, caption } = Astro.props;
+// Um filtro por lente (a 4c-2 vai ter várias na página): id próprio.
+const refractId = `lens-refract-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div
+  class:list={['lens', { 'lens--xray': xray }, className]}
+  data-lens
+  aria-hidden="true"
+  hidden
+  style={`--lens-refract-filter: url(#${refractId})`}
+>
+  {/* Refração do vidro: o mapa de desvio e a escala vêm do lens-glass.ts. */}
+  <svg class="lens__filters" width="0" height="0" focusable="false">
+    <filter id={refractId} x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feImage
+        data-lens-refract-map
+        x="0"
+        y="0"
+        width="0"
+        height="0"
+        preserveAspectRatio="none"
+        result="map"
+      ></feImage>
+      <feDisplacementMap
+        data-lens-refract-scale
+        in="SourceGraphic"
+        in2="map"
+        scale="0"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      ></feDisplacementMap>
+    </filter>
+  </svg>
+  <div class="lens__move" data-lens-move>
+    <div class="lens__window">
+      <div class="lens__view" data-lens-view>
+        <slot />
+      </div>
+      <div class="lens__glass" data-lens-glass></div>
+    </div>
+    <div class="lens__frame">
+      <span class="lens__edge lens__edge--top"></span>
+      <span class="lens__edge lens__edge--bottom"></span>
+      <span class="lens__edge lens__edge--left"></span>
+      <span class="lens__edge lens__edge--right"></span>
+      <span class="lens__handle lens__handle--tl"></span>
+      <span class="lens__handle lens__handle--tr"></span>
+      <span class="lens__handle lens__handle--bl"></span>
+      <span class="lens__handle lens__handle--br"></span>
+    </div>
+    {caption && (
+      <span class="lens__caption" data-lens-caption>
+        <span class="spec-label lens__caption-text">{caption}</span>
+      </span>
+    )}
+  </div>
+</div>
+
+<style>
+  /* A raiz cobre o anfitrião e é o container de tamanho: a vista dentro da
+   * janela mede 100cqw por 100cqh, o tamanho do anfitrião. */
+  .lens {
+    --lens-z: 1;
+
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer-lens);
+    container-type: size;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    opacity: 0;
+    transition: opacity var(--duration-long) var(--ease-standard);
+  }
+
+  .lens[data-state='on'] {
+    opacity: 1;
+  }
+
+  /* Clique ou toque: a lente cresce e o conteúdo aproxima junto. */
+  .lens[data-zoom] {
+    --lens-z: var(--lens-zoom);
+  }
+
+  /* Posição: o script escreve o transform deste e o da vista, a cada quadro. */
+  .lens__move {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--lens-width);
+    block-size: var(--lens-height);
+    will-change: transform;
+  }
+
+  /* Camadas do vidro, de baixo para cima:
+   *   1. janela: véu --color-lens-glass-tint com backdrop-filter (desfoque leve
+   *      e saturação) sobre o anfitrião de verdade, cantos arredondados e sombra;
+   *   2. vista: a outra versão do conteúdo, aumentada --lens-glass-magnify a
+   *      partir do centro da lente (scale fixo; o transform por quadro é do
+   *      script);
+   *   3. vidro: brilho interno, refração da borda (só com data-lens-refract),
+   *      borda especular (::before) e brilho difuso no alto (::after).
+   * A janela recorta e cresce no zoom pelo centro; a vista dentro cresce com
+   * ela, e o ponto no centro continua sobre o mesmo ponto do anfitrião. Sem
+   * backdrop-filter, o véu fica opaco (o anfitrião atrás não aparece nítido). */
+  .lens__window {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--lens-glass-radius);
+    background: var(--color-bg);
+    box-shadow: var(--lens-glass-shadow);
+    transform: scale(var(--lens-z));
+    transition: transform var(--lens-zoom-duration) var(--ease-standard);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .lens__window {
+      background: var(--color-lens-glass-tint);
+      -webkit-backdrop-filter: blur(var(--lens-glass-blur)) saturate(var(--lens-glass-saturate));
+      backdrop-filter: blur(var(--lens-glass-blur)) saturate(var(--lens-glass-saturate));
+    }
+  }
+
+  /* Raio-x: a vista é opaca e cobre a janela; o véu e o desfoque não aparecem. */
+  .lens--xray .lens__window {
+    background: var(--color-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .lens__view {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100cqw;
+    block-size: 100cqh;
+    transform-origin: calc(var(--lens-width) / 2) calc(var(--lens-height) / 2);
+    scale: var(--lens-glass-magnify);
+    will-change: transform;
+  }
+
+  /* Opacidade 1 sempre: abaixo disso, a refração se misturaria com a vista sem
+   * desvio (imagem dupla na borda). O realce do clique fica no ::after. */
+  .lens__glass {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 var(--space-16) var(--color-lens-glass-rim-soft);
+  }
+
+  /* Refração (Chromium com mouse): o filtro SVG desvia, na faixa da borda, o
+   * que está por baixo do vidro dentro da janela (a vista). No centro, nada. */
+  .lens[data-lens-refract] .lens__glass {
+    backdrop-filter: var(--lens-refract-filter);
+  }
+
+  .lens__glass::before,
+  .lens__glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  /* Borda especular: 1px em gradiente, mais clara no alto à esquerda e na base
+   * à direita. A máscara deixa só o anel (o fundo do mask só conta pelo alfa). */
+  .lens__glass::before {
+    padding: var(--line-width);
+    background: linear-gradient(
+      160deg,
+      var(--color-lens-glass-rim),
+      var(--color-lens-glass-rim-soft) 32%,
+      transparent 50%,
+      var(--color-lens-glass-rim-soft) 72%,
+      var(--color-lens-glass-rim)
+    );
+    -webkit-mask:
+      linear-gradient(var(--color-bg) 0 0) content-box,
+      linear-gradient(var(--color-bg) 0 0);
+    mask:
+      linear-gradient(var(--color-bg) 0 0) content-box,
+      linear-gradient(var(--color-bg) 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* Brilho difuso no alto, como a luz batendo no vidro; realça no clique. */
+  .lens__glass::after {
+    background: radial-gradient(120% 64% at 24% 0%, var(--color-lens-glass-sheen), transparent 64%);
+    opacity: var(--lens-glass-opacity);
+    transition: opacity var(--lens-zoom-duration) var(--ease-standard);
+  }
+
+  .lens[data-zoom] .lens__glass::after {
+    opacity: var(--lens-glass-opacity-zoom);
+  }
+
+  /* Frame de seleção por fora do vidro (D107, D108): a borda azul e os
+   * quadradinhos #F3F3FF contornam o vidro, encostados nele (--lens-frame-offset
+   * é 0), como a seleção de um objeto arredondado no Figma. Ficam fora da
+   * janela, para não engrossar no zoom: cada um anda (e as bordas esticam) só
+   * com transform, o mesmo que a borda do vidro. */
+  .lens__frame {
+    position: absolute;
+    inset: calc(var(--lens-frame-offset) * -1);
+  }
+
+  .lens__edge,
+  .lens__handle {
+    position: absolute;
+    transition: transform var(--lens-zoom-duration) var(--ease-standard);
+  }
+
+  .lens__edge {
+    background: var(--color-lens-frame);
+  }
+
+  .lens__edge--top,
+  .lens__edge--bottom {
+    inset-inline: 0;
+    block-size: var(--line-width);
+  }
+
+  .lens__edge--left,
+  .lens__edge--right {
+    inset-block: 0;
+    inline-size: var(--line-width);
+  }
+
+  .lens__edge--top {
+    inset-block-start: 0;
+    transform: translate3d(0, calc(var(--lens-height) * (1 - var(--lens-z)) / 2), 0)
+      scaleX(var(--lens-z));
+  }
+
+  .lens__edge--bottom {
+    inset-block-end: 0;
+    transform: translate3d(0, calc(var(--lens-height) * (var(--lens-z) - 1) / 2), 0)
+      scaleX(var(--lens-z));
+  }
+
+  .lens__edge--left {
+    inset-inline-start: 0;
+    transform: translate3d(calc(var(--lens-width) * (1 - var(--lens-z)) / 2), 0, 0)
+      scaleY(var(--lens-z));
+  }
+
+  .lens__edge--right {
+    inset-inline-end: 0;
+    transform: translate3d(calc(var(--lens-width) * (var(--lens-z) - 1) / 2), 0, 0)
+      scaleY(var(--lens-z));
+  }
+
+  /* Quadradinhos (D33 b): #F3F3FF com borda azul, centrados em cada canto. */
+  .lens__handle {
+    --lens-dx: calc(var(--lens-width) * (var(--lens-z) - 1) / 2);
+    --lens-dy: calc(var(--lens-height) * (var(--lens-z) - 1) / 2);
+
+    inline-size: var(--lens-handle);
+    block-size: var(--lens-handle);
+    background: var(--color-lens-handle);
+    border: var(--line-width) solid var(--color-lens-frame);
+  }
+
+  .lens__handle--tl,
+  .lens__handle--tr {
+    inset-block-start: calc(var(--lens-handle) / -2);
+  }
+
+  .lens__handle--bl,
+  .lens__handle--br {
+    inset-block-end: calc(var(--lens-handle) / -2);
+  }
+
+  .lens__handle--tl,
+  .lens__handle--bl {
+    inset-inline-start: calc(var(--lens-handle) / -2);
+  }
+
+  .lens__handle--tr,
+  .lens__handle--br {
+    inset-inline-end: calc(var(--lens-handle) / -2);
+  }
+
+  .lens__handle--tl {
+    transform: translate3d(calc(var(--lens-dx) * -1), calc(var(--lens-dy) * -1), 0);
+  }
+
+  .lens__handle--tr {
+    transform: translate3d(var(--lens-dx), calc(var(--lens-dy) * -1), 0);
+  }
+
+  .lens__handle--bl {
+    transform: translate3d(calc(var(--lens-dx) * -1), var(--lens-dy), 0);
+  }
+
+  .lens__handle--br {
+    transform: translate3d(var(--lens-dx), var(--lens-dy), 0);
+  }
+
+  /* Legenda embaixo do frame (D121), centrada na lente: a caixa tem largura 0 no
+   * meio e o texto transborda por igual para os dois lados (sem translate de
+   * 50%, que deixaria o texto em meio pixel). No zoom, desce com a borda de
+   * baixo, só com transform. */
+  .lens__caption {
+    position: absolute;
+    inset-block-start: calc(100% + var(--lens-frame-offset) + var(--lens-caption-gap));
+    inset-inline-start: 50%;
+    display: flex;
+    justify-content: center;
+    inline-size: 0;
+    transform: translate3d(0, calc(var(--lens-height) * (var(--lens-z) - 1) / 2), 0);
+    transition: transform var(--lens-zoom-duration) var(--ease-standard);
+  }
+
+  /* O visual é o da etiqueta azul (.spec-label, base.css; D136). */
+  .lens__caption-text {
+    flex: none;
+    text-align: center;
+  }
+
+  .lens__filters {
+    position: absolute;
+    inline-size: 0;
+    block-size: 0;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lens {
+      display: none;
+    }
+  }
+</style>

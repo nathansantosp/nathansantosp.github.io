@@ -1,0 +1,38 @@
+---
+// Link de pular para o conteúdo: escondido até receber o foco do teclado. Leva
+// ao <main id="conteudo" tabindex="-1"> da página. Saiu da home na 5a, para as
+// páginas de case usarem o mesmo.
+import { getLocale, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  /** Idioma do texto. Padrão: o da rota (a 404 tem um por idioma). */
+  locale?: Locale;
+}
+
+const { locale = getLocale(Astro.currentLocale) } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<a class="skip-link" href="#conteudo">
+  {t('skip.main')}
+</a>
+
+<style>
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-16);
+    inset-inline-start: var(--space-16);
+    z-index: calc(var(--layer-header) + 1);
+    padding: var(--space-8) var(--space-12);
+    background: var(--color-text);
+    border-radius: var(--radius-small);
+    color: var(--color-bg);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+</style>

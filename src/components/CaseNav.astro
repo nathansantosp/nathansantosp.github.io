@@ -1,0 +1,209 @@
+---
+// Navegação entre cases (D152): a faixa preta no fim de cada página de case,
+// com o resultado destaque (highlight) do case vizinho em display-s (pedido do
+// Nathan; era display-m), em até 2 linhas equilibradas, sem cortar (D247). Do tablet em diante, metade da largura para cada lado (50/50,
+// fora do grid geral, sem divisa); no primeiro ou no último case, o vizinho
+// fica na sua metade. No celular, empilhados, sem linha entre eles. Em qualquer largura e composição, o "próximo" alinha à direita
+// e o "anterior" à esquerda (D203). Os vizinhos saem da ordem da timeline (caseNeighbors, home.ts).
+//
+// Só aparece o vizinho cujo case já tem página no idioma (casesIn, data/cases):
+// um case ainda sem página (etapas 5b e 5c) some da faixa, em vez de levar a um
+// 404, e volta sozinho quando a página dele entrar. Sem nenhum vizinho
+// publicado, a faixa não aparece. unpublished mostra todos (só o styleguide,
+// para ver as três composições).
+//
+// Fora de qualquer .grid (a faixa vai de borda a borda; o .grid fica dentro).
+// No mouse, o rótulo "Ver case" no lugar do cursor (data-cursor, CursorLabel,
+// como as imagens da home): a página precisa ter o <CursorLabel />.
+//
+// A troca entre os cases é CSS puro (@view-transition entre documentos, sem
+// JavaScript): vale entre duas páginas que têm este componente, ou seja, de um
+// case para outro; a página atual some no preto e o case novo sobe e aparece,
+// sempre no topo (é uma navegação comum). Navegador sem suporte ou movimento
+// reduzido: troca de página normal. Sem JavaScript: links comuns.
+import Icon from './Icon.astro';
+import { casesIn } from '../data/cases';
+import { caseNeighbors, type CaseNeighbor } from '../data/home';
+import { getLocale, localePath, useTranslations, withBase } from '../i18n/ui';
+
+interface Props {
+  /** O slug do case desta página, igual ao anchor dele na timeline (D45). */
+  slug: string;
+  /** Mostra também os vizinhos ainda sem página (só no styleguide). Padrão: false. */
+  unpublished?: boolean;
+}
+
+const { slug, unpublished = false } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const published = new Set(casesIn(locale).map(({ entry }) => entry.slug));
+const live = (neighbor?: CaseNeighbor) =>
+  neighbor && (unpublished || published.has(neighbor.item.anchor)) ? neighbor : undefined;
+const neighbors = caseNeighbors(slug, locale);
+const prev = live(neighbors.prev);
+const next = live(neighbors.next);
+
+const links = [
+  prev && { dir: 'prev' as const, ...prev },
+  next && { dir: 'next' as const, ...next },
+].filter((link) => Boolean(link)) as {
+  dir: 'prev' | 'next';
+  item: CaseNeighbor['item'];
+  year: string;
+}[];
+---
+
+{links.length > 0 && (
+  <nav class="case-nav" aria-label={t('caseNav.label')}>
+    <div class="grid">
+      <ul class="case-nav__list" data-count={links.length}>
+        {links.map(({ dir, item, year }) => (
+          <li class:list={['case-nav__cell', `case-nav__cell--${dir}`]}>
+            <a
+              class="case-nav__link"
+              href={withBase(localePath(locale, item.caseHref))}
+              title={item.highlight}
+              data-cursor="case"
+              data-cursor-label={t('cases.view')}
+            >
+              {/* Sugestão (D152): a linha de cima, com a direção e o ano. Para
+                    tirar, apague este span e o .case-nav__meta do CSS. */}
+              <span class="case-nav__meta text-small text-secondary">
+                {dir === 'prev' && <Icon direction="left" />}
+                <span>
+                  {t(dir === 'prev' ? 'caseNav.prev' : 'caseNav.next')} · {year}
+                </span>
+                {dir === 'next' && <Icon direction="right" />}
+              </span>
+              <span class="display-s case-nav__title">{item.highlight}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
+
+<style>
+  /* A faixa: o #000000 da chamada (D152, como no caioribeiro.work). */
+  .case-nav {
+    background: var(--color-bg-call);
+  }
+
+  .case-nav__list {
+    grid-column: 1 / -1;
+    display: grid;
+    /* minmax(0, …): um título longo não alarga a coluna (nem a página). */
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .case-nav__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding-block: var(--space-48);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  /* D203: o "próximo" sempre à direita, sozinho ou ao lado do anterior. */
+  .case-nav__cell--next .case-nav__link {
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .case-nav__cell--next .case-nav__title {
+    max-inline-size: 100%;
+  }
+
+  .case-nav__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    transition: color var(--duration-short) var(--ease-standard);
+  }
+
+  /* D247: o título quebra (até 2 linhas na prática), equilibrado e sem corte;
+     o texto inteiro fica também no title do link. */
+  .case-nav__title {
+    display: block;
+    max-inline-size: 100%;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .case-nav__link:hover .case-nav__meta,
+  .case-nav__link:focus-visible .case-nav__meta {
+    color: var(--color-text);
+  }
+
+  /* Tablet em diante: a faixa ignora o grid geral e divide a largura 50/50,
+     sem divisa: o anterior na metade da esquerda, o próximo na da direita
+     (sozinho, cada um fica na sua metade). No celular, empilhados. */
+  @media (min-width: 48rem) {
+    .case-nav__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+    }
+
+    .case-nav__cell--prev {
+      grid-column: 1;
+    }
+
+    .case-nav__cell--next {
+      grid-column: 2;
+    }
+
+    .case-nav__link {
+      padding-block: var(--space-80);
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .case-nav__link {
+      padding-block: var(--space-128);
+    }
+  }
+</style>
+
+<style is:global>
+  /* Troca entre cases (D152): as duas páginas precisam deste opt-in, e só as
+     que têm a navegação entre cases o carregam. Com movimento reduzido, nem
+     entra (troca de página normal); o base.css também corta as animações. */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  /* O preto da faixa por trás da troca: a página atual some nele. */
+  ::view-transition {
+    background-color: var(--color-bg-call);
+  }
+
+  ::view-transition-old(root) {
+    animation: case-nav-out calc(var(--case-nav-duration) * 0.4) var(--ease-exit) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: case-nav-in calc(var(--case-nav-duration) * 0.6) var(--ease-enter)
+      calc(var(--case-nav-duration) * 0.4) both;
+  }
+
+  @keyframes case-nav-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes case-nav-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--case-nav-shift));
+    }
+  }
+</style>

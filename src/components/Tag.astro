@@ -1,0 +1,38 @@
+---
+// D64 (revisto na 4a): só preto e branco, e sempre opaca, para passar por cima de
+// uma imagem (as tags do Sobre, sobre a foto, D73).
+//   sector (outline): fundo --color-bg, borda e texto --color-text.
+//   skill (filled): fundo e borda --color-text, texto --color-bg.
+// Não é interativa; quem usa agrupa as tags numa lista.
+interface Props {
+  kind?: 'sector' | 'skill';
+}
+
+const { kind = 'sector' } = Astro.props;
+---
+
+<span class:list={['tag', `tag--${kind}`]}>
+  <slot />
+</span>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--space-32);
+    padding-inline: var(--space-12);
+    border: var(--line-width) solid var(--color-text);
+    border-radius: var(--radius-small);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--text-small-size);
+    line-height: var(--text-small-leading);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .tag--skill {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+</style>

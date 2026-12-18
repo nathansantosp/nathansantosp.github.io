@@ -1,0 +1,27 @@
+/*
+ * Raio-x da foto do Sobre (4c-2, D19, D109, D122). Sugestão nos detalhes.
+ *
+ * Fora da lente, a foto em P/B (.xray-mono); dentro da lente de vidro
+ * (Lens.astro com xray: opaca, do tamanho da do hero, com a legenda azul
+ * embaixo), a foto colorida em halftone, desenhada num canvas
+ * (src/scripts/photo-xray.ts), com pontos a cada --xray-halftone.
+ *
+ * As capas da timeline não usam a lente: têm o slider de comparação (D122,
+ * src/styles/compare.css).
+ */
+
+/* Foto do Sobre fora da lente (D19): P/B, e o que é mais escuro que o fundo do
+ * anfitrião vira esse fundo (lighten). O anfitrião tem fundo --color-bg opaco e
+ * isolation: isolate, para o blend ser só com ele. Também sem JavaScript. */
+.xray-mono {
+  filter: var(--xray-photo-filter);
+  mix-blend-mode: lighten;
+}
+
+/* Foto do Sobre: a foto colorida com o halftone por cima (D157), no tamanho do anfitrião. */
+.xray-photo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}

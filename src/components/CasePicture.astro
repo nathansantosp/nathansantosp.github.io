@@ -1,0 +1,57 @@
+---
+// Imagem dos cases (D249): <picture> com o AVIF responsivo (uma versão por
+// largura em `widths`) e um fallback WebP em UMA largura só (`fallbackWidth`,
+// padrão 1200; nunca maior que a original). O <Picture> do Astro gera o
+// fallback em todas as larguras do AVIF (~21 MB no dist); aqui o navegador sem
+// AVIF (raro) baixa sempre o mesmo arquivo. Fora isso, as mesmas regras do
+// <Picture>: nunca amplia, decoding async, width e height da original.
+import { getImage } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Larguras do AVIF (a original já deve estar na lista, quando couber). */
+  widths: number[];
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+  decoding?: 'async' | 'auto' | 'sync';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  fallbackWidth?: number;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  widths,
+  sizes,
+  loading = 'lazy',
+  decoding = 'async',
+  fetchpriority,
+  fallbackWidth = 1200,
+  class: className,
+} = Astro.props;
+
+const avifs = await Promise.all(
+  [...new Set(widths)].map(async (width) => ({
+    width,
+    image: await getImage({ src, format: 'avif', width }),
+  })),
+);
+const avifSet = avifs.map(({ width, image }) => `${image.src} ${width}w`).join(', ');
+const fallback = await getImage({ src, format: 'webp', width: Math.min(fallbackWidth, src.width) });
+---
+
+<picture>
+  <source srcset={avifSet} type="image/avif" sizes={sizes} />
+  <img
+    src={fallback.src}
+    alt={alt}
+    width={src.width}
+    height={src.height}
+    loading={loading}
+    decoding={decoding}
+    fetchpriority={fetchpriority}
+    class={className}
+  />
+</picture>

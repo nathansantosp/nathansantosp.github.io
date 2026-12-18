@@ -1,0 +1,426 @@
+---
+// Hero (D18: a altura é a do conteúdo). "nathan / santos" é o h1 da home, com o
+// visual do Display (D37); a chamada e o local ficam abaixo, no grid de 5/4/3
+// colunas. D43: o nome ocupa no máximo 50% da altura disponível da janela (o
+// teto está no --display-hero-size); "santos" fica alinhado à direita (D95).
+// Movimento (4a): ao carregar, "nathan" entra da esquerda, "santos" da direita e
+// depois a chamada e o local aparecem; ao rolar, o nome sai pelas laterais e a
+// chamada e o local somem bem antes do hero sair (src/scripts/hero.ts).
+// Efeitos (4c): o fundo de grid (GridBackground, D105: linhas acima e abaixo
+// das letras de "nathan" e "santos", da chamada e do local; D144: aqui sem o
+// fundo sólido atrás do texto, as linhas e os pontos passam por trás dele;
+// D149: oculto, só aparece na área de pontos e na lupa), o halftone (D143,
+// src/scripts/hero-halftone.ts: a área de pontos que segue o mouse, o dedo ou
+// o elemento em spec) e o hero em spec (D125, D136; src/scripts/hero-spec.ts e
+// src/scripts/hero-loupe.ts): cada elemento troca, um por vez, para a versão
+// spec com a especificação lida do código, e a lupa em olho de peixe segue o
+// mouse ou o dedo (D141). Tudo depois da entrada e só com JavaScript e
+// movimento (o halftone também com movimento reduzido, parado). Sem
+// JavaScript, o hero sem grid e sem pontos.
+// D54: os recuos óticos do nome são ajuste local (hero-offsets.ts), aplicados
+// pelo define:vars do <style>.
+// D254: o LinkedIn do rodapé também aqui. No desktop, na coluna 5, ao lado de
+// "nathan" e alinhado pela linha de base dele (o nome ocupa no máximo 4
+// colunas: --display-hero-room); no tablet e no celular, abaixo do conteúdo.
+// Fica acima da lupa e fora da cópia em spec (data-fx-skip): a lupa não
+// desenha o sublinhado nem a seta, e o link continua nítido e clicável.
+// D245: o CSS do efeito (halftone, spec e lupa) é o src/styles/hero-fx.css,
+// o mesmo da 404.
+import { footer as footerText, hero as heroText } from '../../data/home';
+import { getLocale, useTranslations } from '../../i18n/ui';
+import '../../styles/hero-fx.css';
+import GridBackground from '../GridBackground.astro';
+import TextLink from '../TextLink.astro';
+import { heroOffsetVars } from './hero-offsets';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const hero = heroText[locale];
+const linkedin = footerText[locale].linkedin;
+---
+
+<section class="hero grid-bg-host" data-hero data-hero-fx>
+  <div class="hero-halftone" aria-hidden="true">
+    <div class="hero-halftone__spot" data-halftone-spot>
+      <div class="hero-halftone__grid" data-halftone-grid></div>
+    </div>
+  </div>
+  <GridBackground />
+  <div class="grid hero__grid">
+    <h1 class="hero__name">
+      <span class="display-hero hero__display">
+        <span class="hero__word hero__word--nathan" data-hero-exit="name">
+          <span
+            class="hero__in hero__in--left"
+            data-grid-edge="glyph"
+            data-spec="nathan"
+            data-spec-hug
+            data-fx-rest
+          >
+            {hero.nameFirst}
+          </span>
+        </span>
+        <span class="hero__word hero__word--santos" data-hero-exit="name">
+          <span
+            class="hero__in hero__in--right"
+            data-grid-edge="glyph"
+            data-spec="santos"
+            data-spec-hug
+          >
+            {hero.nameLast}
+          </span>
+        </span>
+      </span>
+    </h1>
+    <p class="hero__lead" data-hero-exit="text" data-grid-edge data-spec="lead">
+      <span class="hero__in hero__in--rise hero__in--lead">
+        <strong>{hero.leadStrong}</strong>
+        {hero.leadLines[0]}
+        <br />
+        {hero.leadLines[1]}
+        <br />
+        {hero.leadLines[2]}
+      </span>
+    </p>
+    <p class="hero__place text-tertiary" data-hero-exit="text" data-grid-edge data-spec="place">
+      <span class="hero__in hero__in--rise hero__in--place">
+        {hero.placeFirst}
+        <br />
+        {hero.placeLast}
+      </span>
+    </p>
+    <p class="hero__link" data-hero-exit="text" data-fx-skip>
+      <span class="hero__in hero__in--rise hero__in--link">
+        <TextLink href={linkedin} external arrow>
+          {t('footer.linkedin')}
+        </TextLink>
+      </span>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { setupHero } from '../../scripts/hero';
+  import { setupHeroSpec } from '../../scripts/hero-spec';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    setupHero(hero);
+    setupHeroSpec(hero);
+  }
+</script>
+
+<style define:vars={heroOffsetVars}>
+  .hero__grid {
+    row-gap: var(--space-32);
+    padding-block: var(--space-96) var(--space-48);
+  }
+
+  /* D115: no celular, o hero ocupa no mínimo 80% da tela (no tablet e no
+   * desktop, a altura do conteúdo: D18, D43). O espaço que sobra fica entre o
+   * nome e a chamada: o nome no alto, a chamada e o local juntos embaixo. */
+  @media (max-width: 47.9375rem) {
+    .hero__grid {
+      grid-template-rows: auto 1fr auto;
+      min-block-size: calc(var(--screen-height) * var(--hero-min-height-mobile));
+    }
+
+    .hero__lead {
+      align-self: end;
+    }
+  }
+
+  .hero__name {
+    grid-column: 1 / -1;
+    /* O h1 só carrega o Display: o tamanho e o peso vêm do span. */
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  .hero__display,
+  .hero__word {
+    display: block;
+  }
+
+  /* Nome do estilo na etiqueta do hero em spec (lido pelo hero-spec.ts). */
+  .hero__display {
+    --spec-name: display-hero;
+  }
+
+  /* Recuos óticos (D54: ajuste local, fora dos tokens): tiram o respiro da
+   * primeira letra de "nathan" e da última de "santos", para o traço encostar
+   * na margem. Valores medidos, em em, em hero-offsets.ts; chegam aqui como
+   * --hero-offset-* pelo define:vars do <style>. */
+  .hero__word--nathan {
+    margin-inline-start: var(--hero-offset-nathan);
+  }
+
+  /* D95: "santos" alinhado à direita, com o traço do "s" na margem. */
+  .hero__word--santos {
+    margin-inline-end: var(--hero-offset-santos-end);
+    text-align: end;
+  }
+
+  /* Chamada do hero: destaque de texto base, alinhada à esquerda. No h5 até o
+   * desktop e no h4 a partir dele (reduzida um passo na revisão da 4a), em
+   * peso regular (D74), com 3 linhas de quebra explícita. */
+  /* D102: a chamada em secundário e o local (abaixo) em terciário. */
+  .hero__lead {
+    --spec-name: h5;
+
+    grid-column: 1 / -1;
+    /* Abraça o texto: a caixa do spec (hero-spec.ts) fica do tamanho da chamada. */
+    justify-self: start;
+    color: var(--color-text-secondary);
+    font-size: var(--text-h5-size);
+    line-height: var(--text-h5-leading);
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--text-h5-tracking);
+    text-align: start;
+  }
+
+  /* Só "10+ anos" em negrito (D74), no branco cheio (D129). */
+  .hero__lead strong {
+    color: var(--color-text);
+    font-weight: var(--weight-bold);
+  }
+
+  .hero__place {
+    --spec-name: p;
+
+    grid-column: 1 / -1;
+  }
+
+  /* D254: no celular e no tablet, o LinkedIn abaixo do conteúdo, no começo da
+   * linha (abraça o texto: a área clicável é só a do link). */
+  .hero__link {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  /* Camada de entrada: cada texto leva um invólucro, porque a saída pelo scroll
+   * (no .hero__word, no .hero__lead e no .hero__place) e a entrada ao carregar
+   * (aqui) mexem nas mesmas propriedades e não podem dividir o elemento. */
+  .hero__in {
+    display: block;
+  }
+
+  /* D149: o grid da hero fica oculto; só aparece dentro da área de pontos (a
+   * cópia abaixo) e na lupa. O original continua medido pelo script (as
+   * horizontais e a cópia saem dele); os trechos de luz dele não rodam. Sem
+   * JavaScript, a área não aparece: a hero fica sem grid. */
+  .hero > :global([data-grid-bg]) {
+    visibility: hidden;
+  }
+
+  .hero > :global([data-grid-bg] .grid-bg__run) {
+    display: none;
+  }
+
+  /* Saída ligada ao scroll (animation-timeline), só com suporte e sem movimento
+   * reduzido (D60). Sem JavaScript ou sem movimento, tudo fica no lugar. O nome
+   * anda até 100vw para cada lado (sai inteiro, mesmo com a margem da grade) e
+   * termina em --hero-exit-name da passagem do hero; a chamada e o local
+   * terminam em --hero-exit-text, bem antes. Longhands, e não o shorthand
+   * (o minificador juntaria a timeline nele, e a declaração seria descartada).
+   * Sem suporte, o src/scripts/hero.ts escreve --hero-p e o bloco seguinte faz
+   * o mesmo movimento. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero {
+        view-timeline: --hero block;
+      }
+
+      .hero__word,
+      .hero__lead,
+      .hero__place,
+      .hero__link {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --hero;
+      }
+
+      .hero__word--nathan {
+        animation-name: hero-exit-left;
+        animation-range: exit 0% exit var(--hero-exit-name);
+      }
+
+      .hero__word--santos {
+        animation-name: hero-exit-right;
+        animation-range: exit 0% exit var(--hero-exit-name);
+      }
+
+      .hero__lead,
+      .hero__place,
+      .hero__link {
+        animation-name: hero-exit-text;
+        animation-range: exit 0% exit var(--hero-exit-text);
+      }
+    }
+  }
+
+  @keyframes hero-exit-left {
+    to {
+      transform: translate3d(-100vw, 0, 0);
+    }
+  }
+
+  @keyframes hero-exit-right {
+    to {
+      transform: translate3d(100vw, 0, 0);
+    }
+  }
+
+  @keyframes hero-exit-text {
+    to {
+      opacity: 0;
+      transform: translate3d(0, calc(var(--hero-lift) * -1), 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero[data-hero-scroll='js'] .hero__word--nathan {
+      transform: translate3d(calc(-100vw * var(--hero-p, 0)), 0, 0);
+    }
+
+    .hero[data-hero-scroll='js'] .hero__word--santos {
+      transform: translate3d(calc(100vw * var(--hero-p, 0)), 0, 0);
+    }
+
+    .hero[data-hero-scroll='js'] :is(.hero__lead, .hero__place, .hero__link) {
+      opacity: calc(1 - var(--hero-p, 0));
+      transform: translate3d(0, calc(var(--hero-lift) * var(--hero-p, 0) * -1), 0);
+    }
+  }
+
+  /* Entrada ao carregar: o contrário da saída. O CSS começa no primeiro quadro
+   * (sem esperar o JavaScript), só com scripting e sem movimento reduzido. O
+   * nome começa já desenhado e visível (só uma parte fora da tela, e sem
+   * opacidade 0): fora da tela por inteiro, o navegador não o conta como o maior
+   * elemento da primeira tela (LCP) e o LCP iria para a chamada, bem depois. O
+   * estado inicial é o "from" da animação com fill backwards: nada fica
+   * escondido se o CSS animado não rodar. "nathan" e "santos" entram juntos
+   * (santos com o --enter-stagger); a chamada e o local entram depois. O script
+   * põe data-hero-enter="off" quando a página abre já rolada. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hero:not([data-hero-enter='off']) .hero__in--left {
+      animation: hero-enter-left var(--enter-duration) var(--ease-enter) backwards;
+    }
+
+    .hero:not([data-hero-enter='off']) .hero__in--right {
+      animation: hero-enter-right var(--enter-duration) var(--ease-enter) var(--enter-stagger)
+        backwards;
+    }
+
+    .hero:not([data-hero-enter='off']) .hero__in--lead {
+      animation: hero-enter-rise var(--enter-duration) var(--ease-enter) var(--duration-medium)
+        backwards;
+    }
+
+    .hero:not([data-hero-enter='off']) .hero__in--place {
+      animation: hero-enter-rise var(--enter-duration) var(--ease-enter)
+        calc(var(--duration-medium) + var(--enter-stagger)) backwards;
+    }
+
+    .hero:not([data-hero-enter='off']) .hero__in--link {
+      animation: hero-enter-rise var(--enter-duration) var(--ease-enter)
+        calc(var(--duration-medium) + var(--enter-stagger) * 2) backwards;
+    }
+  }
+
+  @keyframes hero-enter-left {
+    from {
+      transform: translate3d(calc(var(--hero-enter-shift) * -1), 0, 0);
+    }
+  }
+
+  @keyframes hero-enter-right {
+    from {
+      transform: translate3d(var(--hero-enter-shift), 0, 0);
+    }
+  }
+
+  @keyframes hero-enter-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--hero-lift), 0);
+    }
+  }
+
+  /* ── Hero em spec (D125, D136; src/scripts/hero-spec.ts) ─────────────
+   * A cópia do .hero__grid, sobre o original, como num canvas de design: a
+   * caixa de cada elemento com a borda azul e, acima dela, a etiqueta azul
+   * (.spec-label, a mesma da legenda da foto do Sobre) com a especificação lida
+   * do código. O texto da cópia é transparente (D154): o do original fica
+   * sempre a 100% (D147: cheio, sem o contorno, por enquanto). O nome do estilo de cada
+   * elemento vem do --spec-name, declarado junto da regra que aplica o estilo.
+   * Os elementos que o script cria não têm o atributo de escopo: :global. */
+  .hero :global(.hero-inspect) :is(.hero__display, .hero__lead, .hero__lead strong, .hero__place) {
+    color: transparent;
+  }
+
+  /* Do tablet em diante, o local fica na última coluna, mais estreita que a
+   * etiqueta: ela se alinha pelo fim da caixa, para não passar da margem. */
+  @media (min-width: 48rem) {
+    .hero :global(.hero__place .hero-inspect__label) {
+      inset-inline: auto 0;
+    }
+  }
+
+  /* As cópias perdem h1 e p (viram div): o que esses elementos davam ao original
+   * volta aqui, para a quebra das linhas ser a mesma. */
+  .hero :global(.hero-spec-copy) :is(.hero__name, .hero__lead, .hero__place) {
+    overflow-wrap: break-word;
+  }
+
+  .hero :global(.hero-spec-copy) .hero__name {
+    text-wrap: balance;
+  }
+
+  .hero :global(.hero-spec-copy) :is(.hero__lead, .hero__place) {
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 48rem) {
+    .hero__grid {
+      row-gap: var(--space-48);
+    }
+
+    .hero__lead {
+      grid-column: 1 / span 3;
+    }
+
+    .hero__place {
+      grid-column: 4 / -1;
+      align-self: end;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .hero__lead {
+      --spec-name: h4;
+
+      font-size: var(--text-h4-size);
+      line-height: var(--text-h4-leading);
+      letter-spacing: var(--text-h4-tracking);
+    }
+
+    .hero__place {
+      grid-column: 5;
+    }
+
+    /* D254: o nome na linha 1; o LinkedIn na coluna 5, na mesma linha, alinhado
+     * pela linha de base de "nathan" (a primeira do h1). A chamada e o local
+     * seguem para a linha 2, como antes. */
+    .hero__name {
+      grid-row: 1;
+      align-self: first baseline;
+    }
+
+    .hero__link {
+      grid-row: 1;
+      grid-column: 5;
+      align-self: first baseline;
+    }
+  }
+</style>

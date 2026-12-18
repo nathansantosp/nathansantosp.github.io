@@ -1,0 +1,41 @@
+---
+// Controle do slider de comparação das capas (4c-2, D122; src/styles/compare.css,
+// src/scripts/compare.ts). Só uma barra fina e o ícone ‹ ›, sem caixa nem rótulo
+// visível. É um controle de verdade (role="slider", foco pelo Tab, setas e
+// Home/End), irmão da capa e não dentro do link dela. Fica hidden até o script
+// ligar: sem JavaScript, só a capa normal aparece.
+//
+// Uso: dentro do anfitrião (.compare, position relative e overflow hidden), ao
+// lado do link da capa, que leva o lado raio-x (.compare__clip).
+import Icon from './Icon.astro';
+import '../styles/compare.css';
+
+interface Props {
+  /** Nome acessível (PT/EN). */
+  label: string;
+  /** Texto do valor, com {value} no lugar da porcentagem (PT/EN). */
+  valueText: string;
+}
+
+const { label, valueText } = Astro.props;
+---
+
+<div
+  class="compare__handle"
+  role="slider"
+  tabindex="0"
+  aria-label={label}
+  aria-orientation="horizontal"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-valuenow="0"
+  aria-valuetext={valueText.replace('{value}', '0')}
+  data-compare-handle
+  data-compare-text={valueText}
+  hidden
+>
+  <span class="compare__line"></span>
+  <span class="compare__knob" data-compare-knob>
+    <Icon name="compare" />
+  </span>
+</div>

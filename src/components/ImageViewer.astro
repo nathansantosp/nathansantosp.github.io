@@ -1,0 +1,183 @@
+---
+// Visualizador de imagem ampliada (D170, D173), no padrão da prévia do
+// currículo (ResumeModal, D78): um <dialog> nativo, um por página, criado uma
+// vez e reaproveitado por todas as imagens. Quem abre é o link de cada imagem
+// do case (CaseMedia: data-zoom-src, com a maior largura do arquivo; o clique
+// comum, D184). Vídeo não abre aqui.
+//
+// Tela cheia, sobre o fundo da página quase opaco (--color-viewer-scrim,
+// sugestão, D183); a imagem na placa clara (--color-media-plate, D161; sem
+// placa nas "bare"), ajustada à tela na abertura. Os controles ficam no alto,
+// à direita, como os da prévia do currículo: o zoom atual em % (indicador
+// discreto, decorativo), diminuir, aumentar, ajustar à tela e fechar, todos no
+// IconButton inverso (sem o azul: nenhum é a ação crucial da página).
+//
+// Zoom e arraste no script (src/scripts/image-viewer.ts): roda do mouse e
+// pinça do trackpad, pinça no toque, duplo clique ou duplo toque (ajustada ↔
+// 2× no ponto), os botões e as teclas + − 0; arrastar (mouse e toque) e as
+// setas movem a imagem ampliada. Até o tamanho real do arquivo (no mínimo 2×).
+// Fecha no ×, no Esc e no clique fora da imagem quando ela não está ampliada;
+// o foco volta ao link que abriu, e a página atrás não rola. A dica de uso
+// (viewer.hint) é a descrição do dialog, para o leitor de tela.
+//
+// Movimento reduzido (D60): sem animação de abertura nem de zoom (corte seco).
+import { getLocale, useTranslations, type Locale } from '../i18n/ui';
+import IconButton from './IconButton.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = getLocale(Astro.currentLocale) } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<dialog
+  class="image-viewer"
+  aria-label={t('viewer.title')}
+  aria-describedby="image-viewer-hint"
+  data-image-viewer
+>
+  <p class="visually-hidden" id="image-viewer-hint">
+    {t('viewer.hint')}
+  </p>
+  <div class="image-viewer__stage" data-viewer-stage>
+    <div class="image-viewer__plate" data-viewer-plate>
+      <img class="image-viewer__img" alt="" decoding="async" data-viewer-img />
+    </div>
+  </div>
+  <div class="image-viewer__controls">
+    <span class="image-viewer__level text-small" aria-hidden="true" data-viewer-level>
+      100%
+    </span>
+    <IconButton name="minus" variant="inverse" label={t('viewer.zoomOut')} data-viewer-out />
+    <IconButton name="plus" variant="inverse" label={t('viewer.zoomIn')} data-viewer-in />
+    <IconButton name="fit" variant="inverse" label={t('viewer.fit')} data-viewer-fit />
+    <IconButton name="close" variant="inverse" label={t('viewer.close')} data-viewer-close />
+  </div>
+</dialog>
+
+<script>
+  import { setupImageViewer } from '../scripts/image-viewer';
+
+  setupImageViewer();
+</script>
+
+<style>
+  /* O próprio <dialog> cobre a tela; o véu é o ::backdrop. */
+  .image-viewer {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .image-viewer[data-state='open'] {
+    opacity: 1;
+  }
+
+  .image-viewer[data-state='closing'] {
+    opacity: 0;
+    transition-duration: var(--duration-short);
+    transition-timing-function: var(--ease-exit);
+  }
+
+  .image-viewer::backdrop {
+    background: var(--color-viewer-scrim);
+    opacity: 0;
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .image-viewer[data-state='open']::backdrop {
+    opacity: 1;
+  }
+
+  .image-viewer[data-state='closing']::backdrop {
+    opacity: 0;
+    transition-duration: var(--duration-short);
+    transition-timing-function: var(--ease-exit);
+  }
+
+  /* O palco: a área da imagem, abaixo dos controles. Os gestos são do script
+   * (touch-action: none): o navegador não rola nem dá zoom na página. */
+  .image-viewer__stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-80) var(--grid-margin) var(--space-24);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* O tamanho ajustado à tela vem do script (width e height da imagem); o zoom
+   * e o arraste são só transform, nesta placa. */
+  .image-viewer__plate {
+    padding: var(--case-media-inset);
+    border-radius: var(--radius-small);
+    background: var(--color-media-plate);
+    transform-origin: center;
+    cursor: grab;
+  }
+
+  .image-viewer__plate[data-bare] {
+    padding: 0;
+    background: none;
+  }
+
+  .image-viewer__plate[data-dragging] {
+    cursor: grabbing;
+  }
+
+  /* Botões e teclas: o zoom anima (duração média); os gestos seguem o dedo. */
+  .image-viewer__plate[data-animate] {
+    transition: transform var(--duration-medium) var(--ease-standard);
+  }
+
+  .image-viewer__img {
+    display: block;
+    max-inline-size: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  .image-viewer__controls {
+    position: absolute;
+    inset-block-start: var(--space-16);
+    inset-inline-end: var(--grid-margin);
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .image-viewer__level {
+    min-inline-size: var(--space-48);
+    margin-inline-end: var(--space-8);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  /* O fundo da página não rola com o visualizador aberto (o mesmo trava da
+     prévia do currículo). A calha da barra de rolagem fica reservada. */
+  :global(html[data-modal-open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* Movimento reduzido (D60): o base.css já corta a transição do transform (o
+   * zoom vai seco), e o script abre e fecha sem o fade (sem o quadro "antes"
+   * que dispara a transição). */
+</style>

@@ -1,0 +1,72 @@
+---
+// Link de texto sublinhado, na cor do texto em volta. Hover engrossa e
+// acende o sublinhado; ativo volta ao secundário. Externo: a seta indica a
+// saída e um texto escondido avisa o leitor de tela (D65). A seta é sempre a
+// diagonal ↗ (D76): o padrão de link que sai do site, inclusive o do currículo.
+import type { HTMLAttributes } from 'astro/types';
+import { getLocale, useTranslations } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  /** Seta diagonal ↗ à direita (link que sai do site ou baixa arquivo). */
+  arrow?: boolean;
+  /** Seta diagonal ↖ à esquerda do texto: voltar à página inicial (404). */
+  back?: boolean;
+  /** Abre em outra aba, com rel seguro. */
+  external?: boolean;
+}
+
+const { arrow = false, back = false, external = false, class: className, ...rest } = Astro.props;
+const t = useTranslations(getLocale(Astro.currentLocale));
+const targetProps = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<a class:list={['text-link', className]} {...targetProps} {...rest}>
+  {back && (
+    <span class="text-link__icon text-link__icon--start">
+      <Icon direction="up-left" />
+    </span>
+  )}
+  <slot />
+  {external && <span class="visually-hidden"> ({t('link.external')})</span>}
+  {arrow && (
+    <span class="text-link__icon">
+      <Icon direction="up-right" />
+    </span>
+  )}
+</a>
+
+<style>
+  .text-link {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-text-secondary);
+    text-decoration-thickness: var(--line-width);
+    text-underline-offset: var(--space-4);
+    transition:
+      color var(--duration-short) var(--ease-standard),
+      text-decoration-color var(--duration-short) var(--ease-standard);
+  }
+
+  .text-link__icon {
+    display: inline-block;
+    margin-inline-start: var(--space-4);
+    vertical-align: text-bottom;
+  }
+
+  .text-link__icon--start {
+    margin-inline: 0 var(--space-4);
+  }
+
+  .text-link:hover,
+  .text-link[data-force='hover'] {
+    text-decoration-color: var(--color-text);
+    text-decoration-thickness: var(--focus-width);
+  }
+
+  .text-link:active,
+  .text-link[data-force='active'] {
+    color: var(--color-text-secondary);
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+// Home, nos dois idiomas (etapas 4 e 6): src/pages/index.astro (PT, /) e
+// src/pages/en/index.astro (EN, /en/) chamam este layout com o idioma. Ordem do
+// D111: header → hero → chamada (cortina) → cases (timeline) → sobre → rodapé.
+// O hero tem a altura do conteúdo (D18, D43); a chamada vem logo abaixo dele e a
+// timeline sobe por cima dela (D17, D67). Header (D61), rótulo "Ver case" do
+// cursor e a timeline dos cases (4b, Cases.astro). Os textos de cada seção vêm
+// de src/data/home.ts, pelo idioma da rota (Astro.currentLocale).
+//
+// D240: só a home em PT leva o redirecionamento da primeira visita (langRedirect,
+// no Base): navegador em inglês e nenhuma escolha guardada no PT/EN → /en/.
+import CursorLabel from '../components/CursorLabel.astro';
+import Header from '../components/Header.astro';
+import ResumeModal from '../components/ResumeModal.astro';
+import SkipLink from '../components/SkipLink.astro';
+import About from '../components/sections/About.astro';
+import Cases from '../components/sections/Cases.astro';
+import Chamada from '../components/sections/Chamada.astro';
+import Footer from '../components/sections/Footer.astro';
+import Hero from '../components/sections/Hero.astro';
+import {
+  defaultLocale,
+  htmlLang,
+  localePath,
+  useTranslations,
+  withBase,
+  type Locale,
+} from '../i18n/ui';
+import Base from './Base.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+// D244: a imagem de compartilhamento é a da home (public/og/home.jpg, 1200x630).
+const image = {
+  src: '/og/home.jpg',
+  alt: 'nathan santos, Senior Product Designer',
+  width: 1200,
+  height: 630,
+};
+// 7a: dados estruturados. Sem telefone e sem e-mail (D7).
+const homeUrl = new URL(withBase(localePath(locale, '/')), Astro.site).href;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Nathan Santos',
+    jobTitle: 'Senior Product Designer',
+    url: homeUrl,
+    address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
+    sameAs: ['https://www.linkedin.com/in/nathansantosp/'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Nathan Santos',
+    url: homeUrl,
+    inLanguage: htmlLang[locale],
+  },
+];
+---
+
+<Base
+  title={t('site.title')}
+  description={t('site.description')}
+  langRedirect={locale === defaultLocale}
+  {image}
+  {structuredData}
+>
+  <SkipLink />
+  <Header {locale} path="/" />
+  <main id="conteudo" tabindex="-1">
+    <Hero />
+    <Chamada />
+    <Cases />
+    <About />
+  </main>
+  <Footer />
+  <CursorLabel />
+  <ResumeModal />
+</Base>

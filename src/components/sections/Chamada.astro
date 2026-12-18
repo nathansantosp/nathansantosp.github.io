@@ -1,0 +1,163 @@
+---
+// Chamada (D18): frase em display-xl sobre #000000 (--color-bg-call, só aqui), em 3
+// linhas de 936px em diante; abaixo disso fica em 40px e ganha linhas (D56).
+// Cortina (D17, D67, D111): a seção fica no fluxo, logo abaixo do hero, e não para
+// na tela; a timeline dos cases sobe por cima dela, e o texto rola a 80% da
+// página (--curtain-rate, D113).
+// D57: peso 700 e a primeira linha recuada em uma coluna mais um gap
+// (--display-xl-indent), a partir de 66rem. D210: a partir de 66rem, o tamanho é
+// o --display-call-size (a frase do D209 é mais longa), em 3 linhas.
+import { chamada as chamadaText } from '../../data/home';
+import { getLocale } from '../../i18n/ui';
+import GridBackground from '../GridBackground.astro';
+
+const chamada = chamadaText[getLocale(Astro.currentLocale)];
+---
+
+<section class="chamada grid-bg-host" data-curtain>
+  <GridBackground divider />
+  <div class="grid chamada__grid" data-curtain-layer data-grid-stage>
+    <p class="chamada__text grid-bg-text" data-grid-edge>
+      <span class="display-xl chamada__display">{chamada}</span>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { setupCurtain } from '../../scripts/curtain';
+
+  const chamada = document.querySelector<HTMLElement>('[data-curtain]');
+  if (chamada) setupCurtain(chamada);
+</script>
+
+<style>
+  /* D128: com a máscara das bordas, as linhas do grid daqui têm mais contraste. */
+  .chamada {
+    --color-grid-line: var(--color-grid-line-call);
+
+    position: relative;
+    z-index: var(--layer-page);
+    display: grid;
+    align-content: center;
+    min-block-size: var(--screen-height);
+    overflow: clip;
+    background: var(--color-bg-call);
+    color: var(--color-text);
+    /* D105: o fundo sólido atrás do texto é o #000000 da chamada. */
+    --grid-bg-backdrop: var(--color-bg-call);
+  }
+
+  /* Cortina (D17, D67, D111): a chamada fica no fluxo, logo abaixo do hero, e não
+   * para na tela. O texto rola a --curtain-rate da página: de -E a +E ao longo
+   * da passagem da seção pela janela, com E = (1 - rate) × uma tela. Na entrada,
+   * o hero sai mais rápido que o texto, que aparece logo abaixo dele; na saída, a
+   * timeline (fundo opaco e --layer-curtain, em Cases.astro) sobe por cima dela.
+   * O fundo preto acompanha a página e corta o texto que sai dele (overflow:
+   * clip). A ordem do HTML e da leitura não muda.
+   * Liga pelo CSS, como a timeline: com JavaScript, sem movimento reduzido (D60)
+   * e em tela de 600px de altura ou mais, para o texto já aparecer no lugar no
+   * primeiro quadro (a chamada fica na primeira tela, abaixo do hero). O script
+   * (src/scripts/curtain.ts) confere se o texto cabe numa tela e, se não couber,
+   * põe data-curtain="off": rola normal. Sem JavaScript, rola normal. Sem
+   * animação por scroll no navegador, o script faz o mesmo movimento. */
+  @supports (animation-timeline: view()) {
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 37.5rem) {
+      .chamada:not([data-curtain='off']) {
+        view-timeline: --chamada block;
+      }
+
+      .chamada:not([data-curtain='off']) .chamada__grid {
+        /* Longhands, e não o shorthand: o minificador juntaria a timeline nele, e o
+         * shorthand não aceita timeline (a declaração toda seria descartada). */
+        animation-name: chamada-lag;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --chamada;
+      }
+    }
+  }
+
+  @keyframes chamada-lag {
+    from {
+      transform: translate3d(0, calc(var(--screen-height) * (var(--curtain-rate) - 1)), 0);
+    }
+
+    to {
+      transform: translate3d(0, calc(var(--screen-height) * (1 - var(--curtain-rate))), 0);
+    }
+  }
+
+  /* D119: as linhas do grid somem nas bordas da chamada e ficam só perto do
+   * meio, onde está o texto. Uma máscara, e não uma camada por cima: o texto
+   * fica de fora dela. Nas verticais (a camada da seção), uma elipse centrada:
+   * inteiras até --call-grid-focus do centro e sumindo até as bordas. Nas
+   * horizontais do texto (o contêiner delas, dentro da camada que rola com ele
+   * na cortina), o mesmo desvanecer só para os lados. */
+  .chamada :global(.grid-bg) {
+    -webkit-mask-image: radial-gradient(
+      closest-side,
+      var(--color-bg-call) var(--call-grid-focus),
+      transparent
+    );
+    mask-image: radial-gradient(
+      closest-side,
+      var(--color-bg-call) var(--call-grid-focus),
+      transparent
+    );
+  }
+
+  .chamada__grid :global(.grid-lines) {
+    block-size: 100%;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--color-bg-call) calc(50% - var(--call-grid-focus) / 2),
+      var(--color-bg-call) calc(50% + var(--call-grid-focus) / 2),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--color-bg-call) calc(50% - var(--call-grid-focus) / 2),
+      var(--color-bg-call) calc(50% + var(--call-grid-focus) / 2),
+      transparent
+    );
+  }
+
+  /* D105: as linhas do texto ficam dentro desta camada (data-grid-stage) e rolam
+   * junto com ele na cortina; position: relative para o contêiner delas. */
+  .chamada__grid {
+    position: relative;
+    /* O .grid tem margem automática: num pai em grid, ele encolheria ao conteúdo. */
+    inline-size: 100%;
+    padding-block: var(--space-96);
+  }
+
+  .chamada__text {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .chamada__display {
+    display: block;
+  }
+
+  /* D57: recuo na primeira linha. O recuo pede o fit de 24,6 (tokens.css), e o
+   * display-xl não desce de 40px: abaixo de 66rem (1056px) as 3 linhas não cabem
+   * com recuo, então lá vale a chamada sem ele. */
+  @media (min-width: 66rem) {
+    .chamada__display {
+      /* D210: o tamanho próprio da chamada, para a frase fechar em 3 linhas. */
+      font-size: var(--display-call-size);
+      text-indent: var(--display-xl-indent);
+    }
+  }
+
+  /* D137: no celular, o texto é mais alto e só cabe atrás da hero (no topo da
+   * página, só a faixa preta) se ficar parado. */
+  @media (max-width: 47.9375rem) {
+    .chamada {
+      --curtain-rate: var(--curtain-rate-mobile);
+    }
+  }
+</style>

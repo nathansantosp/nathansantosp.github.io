@@ -1,0 +1,101 @@
+{
+  "simulacao-consorcio": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 400,
+    "fr": 60,
+    "frames": 1590,
+    "still": 300,
+    "bytes": 1636548
+  },
+  "sequencia-scroll": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 460,
+    "fr": 60,
+    "frames": 1212,
+    "still": 632,
+    "bytes": 557352
+  },
+  "walkthrough": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 60,
+    "frames": 720,
+    "still": 108,
+    "bytes": 454334
+  },
+  "onboarding": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 60,
+    "frames": 1086,
+    "still": 60,
+    "bytes": 1012629
+  },
+  "tela-home": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 30,
+    "frames": 371,
+    "still": 150,
+    "bytes": 778683
+  },
+  "tela-clube": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 30,
+    "frames": 282,
+    "still": 144,
+    "bytes": 1154979
+  },
+  "tela-pagamentos": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 30,
+    "frames": 195,
+    "still": 99,
+    "bytes": 281744
+  },
+  "tela-kris": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 30,
+    "frames": 236,
+    "still": 105,
+    "bytes": 433586
+  },
+  "tela-plano": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 30,
+    "frames": 268,
+    "still": 24,
+    "bytes": 591067
+  },
+  "documentos": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 60,
+    "frames": 378,
+    "still": 210,
+    "bytes": 180906
+  },
+  "resgate-pix": {
+    "width": 412,
+    "height": 892,
+    "displayWidth": 320,
+    "fr": 60,
+    "frames": 660,
+    "still": 618,
+    "bytes": 271293
+  }
+}

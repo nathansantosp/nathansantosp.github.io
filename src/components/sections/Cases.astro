@@ -1,0 +1,1347 @@
+---
+// Cases · timeline (etapa 4b; CLAUDE.md, "Cases"; PLANO, seção 8; D34, D39, D40,
+// D44, D45, D46, D79).
+//
+// Duas formas, com o mesmo HTML:
+//   - Lista (sem JavaScript, com movimento reduzido, em tela baixa ou quando a
+//     seção presa não cabe): os 6 itens no fluxo, como na 4a.
+//   - Seção presa (o padrão com JavaScript): uma trilha alta (.timeline) com a
+//     tela presa dentro (.timeline__stage, position: sticky). O scroll passa
+//     pelos itens, um a cada --timeline-step (D46). Os itens ficam sobrepostos
+//     na mesma área do grid (subgrid), e o script só troca o data-state de cada
+//     um ("past", "current", "future"); o CSS faz a troca só com transform e
+//     opacity (D39). A linha do meio enche com o scroll (animation-timeline,
+//     com o script como reserva). A pilha (D40) mostra a linha de cada item que
+//     passou: no desktop, todas; no celular e no tablet, só a do item anterior.
+//     No fim do scroll (D87; no celular também, D100), a trajetória consolidada
+//     ocupa a tela inteira, sem imagens, com as experiências anteriores no fim
+//     (D99). A imagem preenche o espaço da tela (D85).
+//
+// A seção presa liga pelo CSS, numa media query (scripting, movimento e altura),
+// para aparecer pronta no primeiro quadro, sem salto. O script (timeline.ts)
+// confere se ela cabe e, se não couber, põe data-timeline="off": vira lista.
+//
+// Teclado (D44): o "Ver case" de cada item com case é o link do item, na ordem
+// da página; ao receber o foco, o scroll vai até a etapa dele. Itens sem case
+// não têm parada. As linhas da pilha são links para o item; as que não aparecem
+// ficam inert. A capa é link para o case sem parada no Tab (tabindex -1,
+// aria-hidden), com o rótulo do cursor (data-cursor, CursorLabel; D79). O
+// slider de comparação da capa (D122) é parada no Tab, antes do "Ver case".
+//
+// Âncoras (D45): cada item tem o id cases-<anchor>. Na seção presa, o script
+// passa o id para um marcador na trilha, na altura da etapa do item, e o link
+// #cases-<anchor> rola até lá sem depender do script.
+//
+// Raio-x (4c-2, D122; src/scripts/cover-compare.ts, compare.ts,
+// src/styles/compare.css): cada capa com imagem tem um slider de comparação. A
+// .timeline__media é o anfitrião: dentro dela, o link da capa (com a imagem
+// normal e, por cima, o lado raio-x revelado da borda esquerda até a barra) e,
+// ao lado do link, o controle (CompareHandle), que não fica dentro do <a>. Na
+// seção presa, a barra começa em 0 a cada troca de case e o scroll a leva até
+// a largura de uma coluna; depois que a pessoa mexe, o scroll não a move mais.
+// Na lista, ela fica parada numa coluna. Sem JavaScript, só a imagem normal.
+// Item sem capa ("Case em breve"): sem slider (sugestão).
+// D160: o slider fica guardado como variação para depois. Desligado aqui
+// (coverCompare = false): as capas mostram só a imagem normal, e o código do
+// slider nem é baixado. Para ligar, coverCompare = true.
+import CasePicture from '../CasePicture.astro';
+import { timelineEarlierIn, timelineIn } from '../../data/home';
+import { getLocale, localePath, useTranslations, withBase } from '../../i18n/ui';
+import Button from '../Button.astro';
+import GridBackground from '../GridBackground.astro';
+import CompareHandle from '../CompareHandle.astro';
+import Icon from '../Icon.astro';
+import SectionLabel from '../SectionLabel.astro';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const timeline = timelineIn(locale);
+const timelineEarlier = timelineEarlierIn(locale);
+const coverCompare = false; // D160: variação futura (slider de comparação nas capas, D122)
+// Seção presa (D85): a imagem preenche a altura da tela e corta o que passa
+// (object-fit: cover). A largura desenhada vem da altura: no desktop, a tela
+// menos o topo e o pé (9rem) vezes a proporção da capa (1,464); no celular,
+// uns 45% da tela. Em telas muito largas e baixas, a largura das 3 colunas
+// manda e a capa vem um pouco menor que o ideal.
+const coverSizes = [
+  '(min-width: 75rem) calc((100vh - 9rem) * 1.47)',
+  '(min-width: 64rem) and (orientation: landscape) calc((100vh - 9rem) * 1.47)',
+  'calc(45vh * 1.47)',
+].join(', ');
+const coverWidths = [480, 720, 960, 1200, 1600, 2000, 2400];
+// Linhas da trajetória consolidada: os itens e as experiências anteriores (D99).
+const summaryRows = timeline.length + timelineEarlier.length;
+
+const items = timeline.map((item) => {
+  const [yearStart = item.years, yearEnd] = item.years.split(' — ');
+  const [, company = item.company, ...rest] = item.stackLine.split(' · ');
+  const result = rest.join(' · ').replace(/\s*↑$/, '');
+  return {
+    ...item,
+    id: `cases-${item.anchor}`,
+    yearStart,
+    yearEnd,
+    stack: { company, result },
+    // Nome acessível das linhas da pilha e da trajetória: sem ele, os pedaços
+    // seriam lidos colados ("26 — 25Klubi").
+    label: `${item.years}, ${company}: ${result}`,
+    caseUrl: item.caseHref ? withBase(localePath(locale, item.caseHref)) : undefined,
+  };
+});
+// D133: a timeline mostra só os itens com case; os outros ficam na trajetória
+// consolidada (o compilado) e voltam sozinhos quando o case existir (caseHref).
+const caseItems = items.filter((item) => item.caseUrl);
+const count = caseItems.length;
+---
+
+<section
+  class="cases grid-bg-host"
+  id="cases"
+  aria-labelledby="cases-title"
+  data-timeline
+  data-scroll-top-avoid
+  style={`--timeline-count: ${count}; --timeline-rows: ${summaryRows}`}
+>
+  <GridBackground cut divider />
+  <div class="grid cases__head">
+    <SectionLabel number="01" id="cases-title">
+      {t('nav.cases')}
+    </SectionLabel>
+  </div>
+
+  <div class="timeline" data-timeline-track>
+    {/* Marcadores de cada etapa na trilha (D45): recebem o id do item na seção presa. */}
+    {caseItems.map((item, index) => (
+      <span
+        class="timeline__anchor"
+        style={`--i: ${index}`}
+        data-timeline-anchor={item.id}
+        aria-hidden="true"
+      />
+    ))}
+
+    <div class="grid timeline__stage" data-timeline-stage data-grid-stage>
+      {/* Linha da timeline: enche com o scroll; um marcador por item. */}
+      <div class="timeline__rail" aria-hidden="true" data-timeline-rail>
+        <span class="timeline__rail-fill" data-timeline-fill></span>
+        {/* D101: cada marcador leva ao item dele, como a pilha. Só no ponteiro e no
+         * toque (tabindex -1): pelo teclado, o caminho é a pilha (D44). */}
+        {caseItems.map((item, index) => (
+          <a
+            class="timeline__dot"
+            href={`#${item.id}`}
+            tabindex="-1"
+            style={`--i: ${index}`}
+            data-timeline-dot
+            data-timeline-goto={index}
+          />
+        ))}
+      </div>
+
+      <ol class="timeline__list">
+        {caseItems.map((item, index) => {
+          const Media = (item.caseUrl ? 'a' : 'div') as 'a';
+          const mediaProps: Record<string, string | number> = item.caseUrl
+            ? {
+                href: item.caseUrl,
+                tabindex: -1,
+                'aria-hidden': 'true',
+                'data-cursor': 'case',
+                'data-cursor-label': t('cases.view'),
+              }
+            : {
+                'aria-hidden': 'true',
+                'data-cursor': 'soon',
+                'data-cursor-label': t('cases.soon'),
+              };
+          return (
+            <li
+              class="timeline__item"
+              id={item.id}
+              data-timeline-item
+              data-state={index === 0 ? 'current' : 'future'}
+              data-near={index === 0 ? '' : undefined}
+            >
+              <p class="timeline__years grid-bg-text">
+                <span class="display-l timeline__year">{item.yearStart}</span>
+                {item.yearEnd && (
+                  <span class="timeline__year-end">
+                    <span class="timeline__year-dash"> — </span>
+                    {item.yearEnd}
+                  </span>
+                )}
+              </p>
+              <div
+                class:list={['timeline__media', { compare: item.cover }]}
+                data-timeline-media
+                data-compare={item.cover ? '' : undefined}
+              >
+                <Media class="timeline__cover" {...mediaProps}>
+                  {item.cover && (
+                    <CasePicture
+                      class="timeline__image"
+                      src={item.cover}
+                      alt={item.coverAlt ?? ''}
+                      widths={coverWidths}
+                      sizes={coverSizes}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={index === 0 ? 'high' : undefined}
+                      decoding={index === 0 ? 'auto' : 'async'}
+                    />
+                  )}
+                  {/* D122: o lado raio-x, revelado da borda esquerda até a barra. */}
+                  {coverCompare && item.cover && (
+                    <span class="compare__clip" data-compare-clip hidden>
+                      <span class="compare__inner" data-compare-inner>
+                        {item.xray ? (
+                          <CasePicture
+                            class="compare__layer"
+                            src={item.xray}
+                            alt=""
+                            widths={coverWidths}
+                            sizes={coverSizes}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ) : (
+                          <canvas class="compare__layer compare__blueprint" />
+                        )}
+                      </span>
+                    </span>
+                  )}
+                </Media>
+                {coverCompare && item.cover && (
+                  <CompareHandle label={t('cases.compare')} valueText={t('cases.compareValue')} />
+                )}
+              </div>
+              <div class="timeline__content" data-timeline-content data-grid-shift>
+                {/* D135: o resultado é o título do item (h3); a descrição, o h4. */}
+                <h3 class="timeline__highlight grid-bg-text">{item.highlight}</h3>
+                <h4 class="timeline__title text-h6 grid-bg-text" tabindex="-1" data-timeline-title>
+                  {item.description}
+                </h4>
+                <p class="timeline__meta text-small text-tertiary grid-bg-text">
+                  {item.company} · {item.role}
+                </p>
+                {item.caseUrl ? (
+                  <Button
+                    class="timeline__button"
+                    href={item.caseUrl}
+                    aria-label={`${t('cases.view')}: ${item.caseName}`}
+                    arrow
+                  >
+                    {t('cases.view')}
+                  </Button>
+                ) : (
+                  <Button class="timeline__button" disabled>
+                    {t('cases.soon')}
+                  </Button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* Pilha (D40): uma linha por item, visível depois que o item passa. Vem depois
+       * dos itens no HTML, para o Tab chegar nela depois do último link (D44); o
+       * grid a põe em cima. */}
+      <ol class="timeline__stack" aria-label={t('cases.stack')}>
+        {caseItems.map((item, index) => (
+          <li class="timeline__line" data-timeline-line={index}>
+            <a
+              class="timeline__line-link"
+              href={`#${item.id}`}
+              aria-label={item.label}
+              data-timeline-goto={index}
+            >
+              <span class="timeline__line-years grid-bg-text">{item.years}</span>
+              <span class="timeline__line-group">
+                <span class="timeline__line-company grid-bg-text">{item.stack.company}</span>
+                <span class="timeline__line-result grid-bg-text">
+                  {item.stack.result}
+                  <Icon direction="up" />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      {/* Trajetória consolidada (D87, D99, D100): o fim do scroll, na tela inteira e
+       * sem imagens. 3 colunas no desktop: ano, resultado, e empresa com cargo e o
+       * título embaixo; no celular, empresa e cargo ao lado do ano. Cada linha com
+       * case abre a página dele (D133); as sem case e as experiências anteriores não
+       * têm link. Na seção presa, fica inert até aparecer (timeline.ts); na lista
+       * (sem JS, movimento reduzido, tela baixa), vem depois dos itens (D134). */}
+      <ol class="timeline__summary" aria-label={t('cases.stack')} data-timeline-summary>
+        {items.map((item, index) => {
+          const cells = (
+            <Fragment>
+              <span class="timeline__row-years grid-bg-text">{item.years}</span>
+              <span class="timeline__row-highlight grid-bg-text">{item.highlight}</span>
+              <span class="timeline__row-info">
+                <span class="timeline__row-meta grid-bg-text">
+                  {item.company} · {item.role}
+                </span>
+                <span class="timeline__row-title grid-bg-text">{item.description}</span>
+              </span>
+            </Fragment>
+          );
+          // D133: com case, a linha abre a página dele, com o rótulo "Ver case" no
+          // cursor, como as capas; sem case, uma linha sem link e com o cursor
+          // padrão, como as experiências anteriores.
+          return (
+            <li class="timeline__row" style={`--i: ${index}`}>
+              {item.caseUrl ? (
+                <a
+                  class="timeline__row-link"
+                  href={item.caseUrl}
+                  aria-label={`${t('cases.view')}: ${item.caseName}. ${item.years}, ${item.highlight}. ${item.company} · ${item.role}`}
+                  data-cursor="case"
+                  data-cursor-label={t('cases.view')}
+                >
+                  {cells}
+                </a>
+              ) : (
+                <div class="timeline__row-link">{cells}</div>
+              )}
+            </li>
+          );
+        })}
+        {timelineEarlier.map((item, index) => (
+          <li class="timeline__row" style={`--i: ${items.length + index}`}>
+            <div class="timeline__row-link">
+              <span class="timeline__row-years grid-bg-text">{item.years}</span>
+              <span class="timeline__row-highlight grid-bg-text">{item.highlight}</span>
+              <span class="timeline__row-info">
+                <span class="timeline__row-meta grid-bg-text">
+                  {item.company} · {item.role}
+                </span>
+                <span class="timeline__row-title grid-bg-text">{item.description}</span>
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupTimeline } from '../../scripts/timeline';
+
+  const section = document.querySelector<HTMLElement>('[data-timeline]');
+  if (section) {
+    // D160: o slider das capas (variação futura) só é baixado se estiver ligado.
+    if (section.querySelector('[data-compare-clip]')) {
+      void import('../../scripts/cover-compare').then(({ setupCoverCompare }) => {
+        // Antes da timeline: o primeiro aviso de etapa já encontra o slider ouvindo.
+        const compare = setupCoverCompare(section);
+        setupTimeline(section, {
+          onProgress: compare ? (index, local) => compare.progress(index, local) : undefined,
+        });
+      });
+    } else {
+      setupTimeline(section);
+    }
+  }
+</script>
+
+<style>
+  /* ── Lista (sem JavaScript, movimento reduzido, tela baixa) ─────────────
+   * A forma da 4a: os 6 itens no fluxo, um embaixo do outro. */
+
+  /* Cortina (D17, D67, D111): a timeline sobe por cima da chamada, que vem logo
+   * antes dela, com fundo opaco e acima dela (--layer-curtain). */
+  .cases {
+    position: relative;
+    z-index: var(--layer-curtain);
+    background: var(--color-bg);
+  }
+
+  .cases__head {
+    padding-block-start: var(--space-96);
+  }
+
+  .cases__head > :global(*) {
+    grid-column: 1 / -1;
+  }
+
+  .timeline {
+    position: relative;
+  }
+
+  .timeline__stage {
+    padding-block: var(--space-48) var(--space-96);
+  }
+
+  .timeline__anchor,
+  .timeline__stack,
+  .timeline__rail {
+    display: none;
+  }
+
+  /* D134: na lista, o compilado vem depois dos itens (as experiências sem case só
+   * aparecem nele). Uma linha por experiência: o ano com a empresa e o cargo ao
+   * lado, o resultado e o título embaixo (a mesma linha do compilado no celular,
+   * D100; a seção presa só muda o que precisa). */
+  .timeline__summary {
+    display: grid;
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-48);
+    padding: 0;
+    border-block-end: var(--line-width) solid var(--color-line);
+    list-style: none;
+  }
+
+  .timeline__row {
+    padding-block: var(--space-16);
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  .timeline__row-link {
+    display: grid;
+    grid-template-areas:
+      'years meta'
+      'highlight highlight'
+      'title title';
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: baseline;
+    gap: 0 var(--space-12);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: color var(--duration-short) var(--ease-standard);
+  }
+
+  /* D105: cada texto da linha abraça o conteúdo (o fundo sólido fica só atrás dele). */
+  .timeline__row-link > *,
+  .timeline__row-info > * {
+    justify-self: start;
+  }
+
+  .timeline__row-years {
+    grid-area: years;
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+  }
+
+  .timeline__row-info {
+    display: contents;
+  }
+
+  /* D102: empresa e cargo em terciário; o título em secundário. */
+  .timeline__row-meta {
+    grid-area: meta;
+    color: var(--color-text-tertiary);
+    font-size: var(--text-small-size);
+    line-height: var(--text-small-leading);
+  }
+
+  .timeline__row-highlight {
+    grid-area: highlight;
+    font-weight: var(--weight-bold);
+  }
+
+  .timeline__row-title {
+    grid-area: title;
+    color: var(--color-text-secondary);
+    font-size: var(--text-small-size);
+    line-height: var(--text-small-leading);
+    text-wrap: pretty;
+  }
+
+  .timeline__list {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline__item {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-24);
+    padding-block: var(--space-48);
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  .timeline__years,
+  .timeline__media,
+  .timeline__content {
+    grid-column: 1 / -1;
+  }
+
+  /* D105: o ano abraça o texto (o fundo sólido fica só atrás dele). */
+  .timeline__years {
+    display: flex;
+    justify-self: start;
+    align-items: baseline;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+    font-size: var(--text-h5-size);
+    line-height: var(--text-h5-leading);
+    font-weight: var(--text-h5-weight);
+    letter-spacing: var(--text-h5-tracking);
+  }
+
+  /* Na lista, o ano tem o tamanho do resto da linha; o display-l é da seção presa. */
+  .timeline__year {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  .timeline__year-dash {
+    white-space: pre;
+  }
+
+  .timeline__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 2624 / 1792; /* a proporção das capas (1,464:1, D34) */
+    overflow: hidden;
+    /* D105 (sugestão): a capa sem imagem ("Case em breve") fica opaca, com a mesma
+     * cor da superfície sobre o fundo, para nenhuma linha do grid atravessá-la. */
+    background: var(--color-surface-solid);
+    border-radius: var(--radius-small);
+  }
+
+  /* O link da capa preenche a .timeline__media (o anfitrião do slider, D122). */
+  .timeline__cover {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  /* O <picture> do CasePicture não entra no layout: a imagem fica como filha direta. */
+  .timeline__cover :global(picture) {
+    display: contents;
+  }
+
+  .timeline__cover :global(.timeline__image) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .timeline__content {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-12);
+  }
+
+  .timeline__highlight {
+    font-size: var(--text-h4-size);
+    line-height: var(--text-h4-leading);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--text-h4-tracking);
+    text-wrap: balance;
+  }
+
+  .timeline__title {
+    font-weight: var(--weight-regular);
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+
+  /* Destino do foco quando a pilha leva a um item sem link (D44): só por script. */
+  .timeline__title:focus {
+    outline: none;
+  }
+
+  .timeline__title:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .timeline__button {
+    margin-block-start: var(--space-12);
+  }
+
+  /* D124: no celular, o botão ocupa a largura toda do conteúdo. */
+  @media (max-width: 47.9375rem) {
+    .timeline__button {
+      justify-self: stretch;
+      inline-size: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .timeline__item {
+      grid-template-rows: auto 1fr;
+    }
+
+    .timeline__years {
+      grid-column: 3 / -1;
+      grid-row: 1;
+    }
+
+    .timeline__media {
+      grid-column: 1 / span 2;
+      grid-row: 1 / span 2;
+    }
+
+    .timeline__content {
+      grid-column: 3 / -1;
+      grid-row: 2;
+    }
+  }
+
+  /* Desktop: a capa ocupa 3 das 5 colunas, em 3:2 (ajuste da 4a); o ano e o
+   * conteúdo ficam nas 2 últimas. object-fit: cover corta o que passa. */
+  @media (min-width: 75rem) {
+    .timeline__years,
+    .timeline__content {
+      grid-column: 4 / -1;
+    }
+
+    .timeline__media {
+      grid-column: 1 / span 3;
+      aspect-ratio: var(--timeline-media-ratio);
+    }
+
+    .timeline__highlight {
+      font-size: var(--text-h3-size);
+      line-height: var(--text-h3-leading);
+      letter-spacing: var(--text-h3-tracking);
+    }
+  }
+
+  /* ── Seção presa ───────────────────────────────────────────────────────
+   * Liga com JavaScript, sem movimento reduzido (D60) e numa tela de pelo menos
+   * 600px de altura (37.5rem: abaixo disso, a tela presa do celular não cabe), a
+   * não ser que o script tenha posto data-timeline="off". A condição se repete
+   * no bloco do desktop e em src/scripts/timeline.ts (STAGE_QUERY): mudou aqui,
+   * mude lá.
+   *
+   * O estado de cada item (data-state, do script) só troca variáveis; cada parte
+   * do item monta o próprio transform e a própria opacidade com elas. Assim o
+   * bloco do desktop troca o movimento sem brigar com o do celular. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 37.5rem) {
+    .cases:not([data-timeline='off']) {
+      /* Uma etapa por item, mais uma para a trajetória consolidada (D87, D100). */
+      --timeline-states: calc(var(--timeline-count) + 1);
+      /* A linha acompanha os marcadores: vale i / (itens − 1) no centro da etapa i. Vai
+       * do centro da primeira etapa ao centro da última; a pilha completa fica cheia. */
+      --timeline-fill-start: calc(0.5 / var(--timeline-states) * 100%);
+      --timeline-fill-end: calc((var(--timeline-count) - 0.5) / var(--timeline-states) * 100%);
+      /* No celular, o item entra e sai pelo lado, fora da tela (D39). */
+      --timeline-slide: calc(100cqi + var(--grid-margin));
+      /* Vão entre as linhas da tela; o botão fica a essa distância do cargo (D90). */
+      --timeline-gap: var(--space-16);
+    }
+
+    /* D47: só a capa do item atual e a da próxima são buscadas. O lazy nativo busca
+     * o que está perto da tela e, com os itens empilhados, todos estão perto. O item
+     * ainda não liberado (data-near, do script) corta o que sai da caixa dele: a capa
+     * fica fora da tela (deslocada pelo transform), e o navegador não a busca. */
+    .cases:not([data-timeline='off']) .timeline__item:not([data-near]) {
+      overflow: clip;
+    }
+
+    .cases:not([data-timeline='off']) .cases__head {
+      padding-block-end: var(--space-48);
+    }
+
+    .cases:not([data-timeline='off']) .timeline {
+      block-size: calc(var(--screen-height) + var(--timeline-states) * var(--timeline-step));
+      view-timeline: --cases-track block;
+    }
+
+    /* A etapa de cada item: o meio do trecho de scroll dele. scroll-margin 0 para o
+     * link #cases-<anchor> parar exatamente nela. */
+    .cases:not([data-timeline='off']) .timeline__anchor {
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: calc((var(--i) + 0.5) * var(--timeline-step));
+      display: block;
+      inline-size: var(--line-width);
+      block-size: var(--line-width);
+      scroll-margin: 0;
+      pointer-events: none;
+    }
+
+    /* Celular e tablet (wireframe mobile): pilha (só o item anterior), ano, linha,
+     * imagem e conteúdo, de cima para baixo. A imagem preenche a altura que sobra
+     * (D85). */
+    .cases:not([data-timeline='off']) .timeline__stage {
+      position: sticky;
+      inset-block-start: 0;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+      align-content: start;
+      row-gap: var(--timeline-gap);
+      block-size: var(--screen-height);
+      padding-block: calc(var(--header-height) + var(--space-8)) var(--space-24);
+      overflow: clip;
+      /* D96: o gesto lateral fica com o script (troca o item); o vertical e o zoom
+       * continuam com o navegador. */
+      touch-action: pan-y pinch-zoom;
+      /* Fora da ancoragem de scroll: o Chrome guarda a volta para a página (D45)
+       * presa a um elemento, e um elemento da tela presa estaria no lugar errado
+       * ao reabrir. Sem ele, a âncora é a trilha, e a volta cai no mesmo item. */
+      overflow-anchor: none;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stack {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      z-index: 4;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__line {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translate3d(0, var(--space-8), 0);
+      transition:
+        opacity var(--timeline-content-duration) var(--ease-standard),
+        transform var(--timeline-content-duration) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__line[data-visible] {
+      opacity: 1;
+      transform: none;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__line-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-4) var(--space-16);
+      padding-block: var(--space-8);
+      border-block-end: var(--line-width) solid var(--color-line);
+      color: var(--color-text-secondary);
+      font-size: var(--text-p-size);
+      line-height: var(--text-p-leading);
+      text-decoration: none;
+      transition: color var(--duration-short) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__line-link:hover {
+      color: var(--color-text);
+    }
+
+    /* D103: os anos da linha da pilha em terciário. */
+    .cases:not([data-timeline='off']) .timeline__line-years {
+      flex: none;
+      color: var(--color-text-tertiary);
+      white-space: nowrap;
+    }
+
+    /* D40: empresa e resultado na mesma linha; se não couber, a empresa desce
+     * para baixo do resultado (wrap-reverse põe a primeira linha embaixo). */
+    .cases:not([data-timeline='off']) .timeline__line-group {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap-reverse;
+      align-items: baseline;
+      gap: var(--space-4) var(--space-16);
+      min-inline-size: 0;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__line-result {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      margin-inline-start: auto;
+      font-weight: var(--weight-semibold);
+      text-align: end;
+    }
+
+    /* A linha: horizontal no celular, com um marcador por item. */
+    /* Acima dos itens, para os marcadores receberem o clique (D101). */
+    .cases:not([data-timeline='off']) .timeline__rail {
+      position: relative;
+      z-index: 4;
+      display: block;
+      grid-column: 1 / -1;
+      grid-row: 3;
+      block-size: var(--timeline-dot-size);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__rail::before,
+    .cases:not([data-timeline='off']) .timeline__rail-fill {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(50% - var(--line-width) / 2);
+      block-size: var(--line-width);
+      content: '';
+    }
+
+    .cases:not([data-timeline='off']) .timeline__rail::before {
+      background: var(--color-line);
+    }
+
+    /* A parte cheia passa 1px de cada lado da linha base. */
+    .cases:not([data-timeline='off']) .timeline__rail-fill {
+      inset-block-start: calc(50% - var(--timeline-fill-width) / 2);
+      block-size: var(--timeline-fill-width);
+      background: var(--color-text);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__dot {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: calc(var(--i) / (var(--timeline-count) - 1) * 100%);
+      inline-size: var(--timeline-dot-size);
+      block-size: var(--timeline-dot-size);
+      margin: calc(var(--timeline-dot-size) / -2);
+      /* D103: a borda dos próximos em terciário; a dos que já passaram, em secundário. */
+      border: var(--line-width) solid var(--color-text-tertiary);
+      border-radius: 50%;
+      background: var(--color-bg);
+      pointer-events: auto;
+      transition:
+        transform var(--timeline-content-duration) var(--ease-standard),
+        border-color var(--duration-short) var(--ease-standard);
+    }
+
+    /* D101: área de clique maior que o marcador, 8px em volta. */
+    .cases:not([data-timeline='off']) .timeline__dot::before {
+      position: absolute;
+      inset: calc(var(--space-8) * -1 - var(--line-width));
+      border-radius: 50%;
+      content: '';
+    }
+
+    .cases:not([data-timeline='off']) .timeline__dot[data-reached] {
+      border-color: var(--color-text-secondary);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__dot:hover {
+      border-color: var(--color-text);
+    }
+
+    /* D97: o miolo do marcador fica na cor do texto nos itens que já passaram e
+     * azul só no item atual. */
+    .cases:not([data-timeline='off']) .timeline__dot::after {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--color-text);
+      content: '';
+      opacity: 0;
+      transition:
+        opacity var(--timeline-content-duration) var(--ease-standard),
+        background-color var(--timeline-content-duration) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__dot[data-current]::after {
+      background: var(--color-accent);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__dot[data-reached]::after {
+      opacity: 1;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__dot[data-current] {
+      transform: scale(1.5);
+    }
+
+    /* Fim do scroll (D87, D100): o item sai pelo lado, a pilha e a linha saem, e a
+     * trajetória consolidada ocupa a tela. */
+    .cases:not([data-timeline='off']) .timeline__rail {
+      transition: opacity var(--timeline-content-duration) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stage[data-summary] .timeline__rail {
+      opacity: 0;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stage[data-summary] .timeline__item {
+      --timeline-x: calc(var(--timeline-slide) * -1);
+    }
+
+    /* Trajetória consolidada no celular e no tablet (D100): uma linha por
+     * experiência, dividindo a altura da tela; o ano com a empresa e o cargo ao
+     * lado, o resultado e o título embaixo. As linhas entram uma depois da outra. */
+    .cases:not([data-timeline='off']) .timeline__summary {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      /* A linha cresce se o texto pedir; o resto da altura se divide entre todas. */
+      grid-template-rows: repeat(var(--timeline-rows), minmax(auto, 1fr));
+      z-index: 5;
+      margin: 0;
+      border-block-end: 0;
+      pointer-events: none;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stage[data-summary] .timeline__summary {
+      pointer-events: auto;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row {
+      display: grid;
+      padding-block: 0;
+      opacity: 0;
+      transform: translate3d(0, var(--timeline-content-shift), 0);
+      transition:
+        opacity var(--timeline-content-duration) var(--ease-standard),
+        transform var(--timeline-content-duration) var(--ease-standard);
+    }
+
+    /* Só as bordas entre as linhas: sem a de cima da primeira (e sem a de baixo da
+     * última). */
+    .cases:not([data-timeline='off']) .timeline__row:first-child {
+      border-block-start: 0;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stage[data-summary] .timeline__row {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(var(--i) * var(--timeline-summary-stagger));
+    }
+
+    /* D150: fundo do compilado. A seção entra em #111111; quando a última linha
+     * termina de aparecer, o fundo vai ao #000000 (--color-bg-call) em
+     * --timeline-dark-duration e fica assim até o Sobre. Ao sair do compilado
+     * (scroll para cima, de volta ao último item), volta ao #111111 na hora, junto
+     * com as linhas que saem; vindo do Sobre para cima, a seção entra preta. O
+     * preto é uma camada (::before) que só muda de opacidade, entre o fundo da
+     * seção e o fundo de grid; o fundo sólido atrás do texto das etapas
+     * (.grid-bg-text, D105) acompanha com a mesma curva, a mesma duração e o mesmo
+     * atraso, e por isso não aparece como bloco. As linhas do compilado não têm esse
+     * fundo (D158, abaixo). */
+    .cases:not([data-timeline='off'])::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: calc(var(--layer-grid-bg) - 1);
+      background: var(--color-bg-call);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--timeline-dark-duration) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off']) .grid-bg-text {
+      transition: background-color var(--timeline-dark-duration) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off'])[data-summary] {
+      --grid-bg-backdrop: var(--color-bg-call);
+      /* A última linha começa em (linhas − 1) × stagger e leva o tempo do texto. */
+      --timeline-dark-delay: calc(
+        (var(--timeline-rows) - 1) * var(--timeline-summary-stagger) +
+          var(--timeline-content-duration)
+      );
+    }
+
+    .cases:not([data-timeline='off'])[data-summary]::before {
+      opacity: 1;
+      transition-delay: var(--timeline-dark-delay);
+    }
+
+    .cases:not([data-timeline='off'])[data-summary] .grid-bg-text {
+      transition-delay: var(--timeline-dark-delay);
+    }
+
+    /* D158: no compilado, o texto das linhas fica sem o fundo sólido (D105): a
+     * troca de #111111 para #000000 (D150) passa inteira por trás dele. */
+    .cases:not([data-timeline='off']) .timeline__summary {
+      --grid-bg-backdrop: transparent;
+    }
+
+    /* As linhas (texto, cores, áreas) são as da lista (D134, acima). */
+
+    /* Celular baixo (menos de 700px de altura, como o iPhone SE): sem o título, para
+     * as 7 linhas caberem na tela. */
+    @media (max-width: 47.9375rem) and (max-height: 43.75rem) {
+      .cases:not([data-timeline='off']) .timeline__row-title {
+        display: none;
+      }
+    }
+
+    /* Os itens ficam sobrepostos: a lista e cada item usam as linhas e colunas da
+     * tela (subgrid). Só as partes do item atual recebem o ponteiro. */
+    .cases:not([data-timeline='off']) .timeline__list {
+      grid-row: 1 / -1;
+      grid-template-rows: subgrid;
+      pointer-events: none;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__item {
+      --timeline-x: 0px;
+      --timeline-media-y: 0px;
+      --timeline-media-scale: 1;
+      --timeline-media-opacity: 1;
+      --timeline-text-y: 0px;
+      --timeline-text-opacity: 1;
+      grid-area: 1 / 1 / -1 / -1;
+      grid-template-rows: subgrid;
+      row-gap: normal;
+      z-index: 2;
+      padding: 0;
+      border: 0;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__item[data-state='past'] {
+      --timeline-x: calc(var(--timeline-slide) * -1);
+      z-index: 1;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__item[data-state='future'] {
+      --timeline-x: var(--timeline-slide);
+      z-index: 3;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__item[data-state='current'] > * {
+      pointer-events: auto;
+    }
+
+    /* Troca no celular (D39): o item sai por um lado e o próximo entra pelo outro. As
+     * partes vão pela classe, e não por "> *": o escopo do Astro também marca o *, e
+     * a regra ganharia das do desktop. */
+    .cases:not([data-timeline='off']) .timeline__years,
+    .cases:not([data-timeline='off']) .timeline__media,
+    .cases:not([data-timeline='off']) .timeline__content {
+      grid-column: 1 / -1;
+      transform: translate3d(var(--timeline-x), 0, 0);
+      transition: transform var(--timeline-swap-duration) var(--ease-standard);
+    }
+
+    /* D158: o fundo do ano acompanha a camada preta (D150) com a mesma duração e o
+     * mesmo atraso; a troca de lugar não espera por ela. */
+    .cases:not([data-timeline='off']) .timeline__years {
+      transition:
+        transform var(--timeline-swap-duration) var(--ease-standard),
+        background-color var(--timeline-dark-duration) var(--ease-standard);
+      grid-row: 2;
+      color: var(--color-text);
+      font-size: var(--text-h4-size);
+      line-height: var(--text-h4-leading);
+      font-weight: var(--weight-bold);
+      letter-spacing: var(--text-h4-tracking);
+    }
+
+    .cases:not([data-timeline='off'])[data-summary] .timeline__years {
+      transition-delay: 0s, var(--timeline-dark-delay);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__year {
+      font-size: var(--timeline-year-size);
+      line-height: var(--display-l-leading);
+      font-weight: var(--display-l-weight);
+      letter-spacing: var(--display-l-tracking);
+    }
+
+    /* D212: o ano do item atual volta a ser preenchido, sem o contorno do D127. */
+
+    /* D103: "— 22", o segundo ano, em terciário. */
+    .cases:not([data-timeline='off']) .timeline__year-end {
+      margin-inline-start: var(--space-8);
+      color: var(--color-text-tertiary);
+    }
+
+    /* D85: a imagem preenche a área dela; a capa corta o que passa (cover). */
+    .cases:not([data-timeline='off']) .timeline__media {
+      grid-row: 4;
+      aspect-ratio: auto;
+      transform-origin: 50% 50%;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__content {
+      grid-row: 5;
+      align-self: start;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__highlight {
+      font-size: var(--text-h5-size);
+      line-height: var(--text-h5-leading);
+      letter-spacing: var(--text-h5-tracking);
+    }
+
+    /* D90: do cargo ao botão, o mesmo vão do ano ao conteúdo (o gap do conteúdo
+     * é 12px). */
+    .cases:not([data-timeline='off']) .timeline__button {
+      margin-block-start: calc(var(--timeline-gap) - var(--space-12));
+    }
+
+    /* Linha que enche com o scroll, sem script, onde há animação por scroll. Longhands,
+     * e não o shorthand: o minificador juntaria a timeline nele (Chamada.astro). */
+    @supports (animation-timeline: view()) {
+      .cases:not([data-timeline='off']) .timeline__rail-fill {
+        animation-name: timeline-fill-x;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --cases-track;
+        animation-range-start: contain var(--timeline-fill-start);
+        animation-range-end: contain var(--timeline-fill-end);
+      }
+    }
+  }
+
+  /* Desktop (wireframe desktop): imagem nas primeiras colunas, a linha no vão
+   * antes de --timeline-split, e a pilha, o ano e o conteúdo dali até o fim. Com 5
+   * colunas (desktop), a imagem fica nas 3 primeiras; com 4 (tablet deitado, a
+   * partir de 64rem, D92), nas 2 primeiras. A condição se repete em
+   * src/scripts/timeline.ts (DESKTOP_QUERY): mudou aqui, mude lá. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 37.5rem) and (min-width: 75rem),
+    (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 37.5rem) and (min-width: 64rem) and (orientation: landscape) {
+    .cases:not([data-timeline='off']) {
+      --timeline-step: var(--timeline-step-desktop); /* D89 */
+      --timeline-gap: var(--space-24);
+      --timeline-split: 3;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stage {
+      grid-template-rows: auto minmax(0, 1fr);
+      padding-block: var(--sticky-top) var(--space-48);
+      touch-action: auto;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stack {
+      display: block;
+      grid-column: var(--timeline-split) / -1;
+      grid-row: 1 / -1;
+      align-self: start;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__line-link {
+      padding-block: var(--space-12);
+    }
+
+    /* A linha fica no vão antes da coluna do conteúdo. Some no fim (D87). */
+    .cases:not([data-timeline='off']) .timeline__rail {
+      grid-column: var(--timeline-split);
+      grid-row: 1 / -1;
+      justify-self: start;
+      inline-size: var(--line-width);
+      block-size: auto;
+      margin-inline-start: calc(var(--grid-gap) / -2);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__rail::before,
+    .cases:not([data-timeline='off']) .timeline__rail-fill {
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: var(--line-width);
+      block-size: auto;
+    }
+
+    /* A parte cheia: 1px de cada lado da linha. O script a enche com o scroll até o
+     * marcador do item na tela (D86), e não a animação por scroll do celular. */
+    .cases:not([data-timeline='off']) .timeline__rail-fill {
+      inset-inline-start: calc((var(--line-width) - var(--timeline-fill-width)) / 2);
+      inline-size: var(--timeline-fill-width);
+      transform: scaleY(0);
+      transform-origin: 50% 0;
+      animation-name: none;
+    }
+
+    /* D86: cada marcador na altura da linha do item na pilha, e o do item atual na
+     * altura do ano; os próximos ficam em fila no pé da linha. A altura de cada
+     * um (--timeline-dot-y) vem do script, que mede a pilha. */
+    .cases:not([data-timeline='off']) .timeline__dot {
+      inset-block-start: 0;
+      inset-inline-start: 50%;
+      transform: translate3d(0, var(--timeline-dot-y, 0px), 0);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__dot[data-current] {
+      transform: translate3d(0, var(--timeline-dot-y, 0px), 0) scale(1.5);
+    }
+
+    /* Troca no desktop (D39): a imagem que sai encolhe e escurece até sumir; a
+     * próxima sobe por cima, de baixo da tela. O texto troca mais rápido. */
+    .cases:not([data-timeline='off']) .timeline__item[data-state='past'] {
+      --timeline-media-scale: var(--timeline-shrink);
+      --timeline-media-opacity: 0;
+      --timeline-text-y: calc(var(--timeline-content-shift) * -1);
+      --timeline-text-opacity: 0;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__item[data-state='future'] {
+      --timeline-media-y: var(--screen-height);
+      --timeline-text-y: var(--timeline-content-shift);
+      --timeline-text-opacity: 0;
+    }
+
+    /* Fim do scroll (D87): a imagem e o texto saem como na troca. */
+    .cases:not([data-timeline='off']) .timeline__stage[data-summary] .timeline__item {
+      --timeline-media-scale: var(--timeline-shrink);
+      --timeline-media-opacity: 0;
+      --timeline-text-y: calc(var(--timeline-content-shift) * -1);
+      --timeline-text-opacity: 0;
+    }
+
+    /* D85: a imagem ocupa a altura inteira da tela presa. */
+    .cases:not([data-timeline='off']) .timeline__media {
+      grid-column: 1 / var(--timeline-split);
+      grid-row: 1 / -1;
+      opacity: var(--timeline-media-opacity);
+      transform: translate3d(0, var(--timeline-media-y), 0) scale(var(--timeline-media-scale));
+      transition:
+        transform var(--timeline-swap-duration) var(--ease-standard),
+        opacity var(--timeline-swap-duration) var(--ease-standard);
+    }
+
+    /* O ano e o conteúdo descem abaixo das linhas da pilha que já estão na tela:
+     * --timeline-offset vem do script (a soma das alturas das linhas visíveis). */
+    .cases:not([data-timeline='off']) .timeline__years,
+    .cases:not([data-timeline='off']) .timeline__content {
+      grid-column: var(--timeline-split) / -1;
+      opacity: var(--timeline-text-opacity);
+      transform: translate3d(0, calc(var(--timeline-offset, 0px) + var(--timeline-text-y)), 0);
+      transition:
+        transform var(--timeline-content-duration) var(--ease-standard),
+        opacity var(--timeline-content-duration) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__years {
+      grid-row: 1;
+      /* D158: o fundo do ano acompanha a camada preta (D150), como no celular. */
+      transition:
+        transform var(--timeline-content-duration) var(--ease-standard),
+        opacity var(--timeline-content-duration) var(--ease-standard),
+        background-color var(--timeline-dark-duration) var(--ease-standard);
+    }
+
+    .cases:not([data-timeline='off'])[data-summary] .timeline__years {
+      transition-delay: 0s, 0s, var(--timeline-dark-delay);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__content {
+      grid-row: 2;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__stage[data-summary] .timeline__item > * {
+      pointer-events: none;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__highlight {
+      font-size: var(--text-h4-size);
+      line-height: var(--text-h4-leading);
+      letter-spacing: var(--text-h4-tracking);
+    }
+
+    /* Trajetória consolidada no desktop (D99): 3 colunas no grid da página: o
+     * ano; o resultado; a empresa com o cargo e o título embaixo. */
+    .cases:not([data-timeline='off']) .timeline__summary {
+      grid-template-columns: subgrid;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row,
+    .cases:not([data-timeline='off']) .timeline__row-link {
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row-link {
+      grid-template-areas: none;
+      align-items: center;
+      gap: normal;
+    }
+
+    /* Com o ponteiro numa linha, as outras recuam para o terciário (D103). */
+    .cases:not([data-timeline='off']) .timeline__summary:hover .timeline__row-link:not(:hover) {
+      color: var(--color-text-tertiary);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row-years {
+      grid-area: 1 / 1;
+      font-size: var(--text-h4-size);
+      line-height: var(--text-h4-leading);
+      letter-spacing: var(--text-h4-tracking);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row-highlight {
+      grid-area: 1 / 2 / auto / var(--timeline-split);
+      font-size: var(--text-h5-size);
+      line-height: var(--text-h5-leading);
+      letter-spacing: var(--text-h5-tracking);
+      text-wrap: balance;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row-info {
+      display: grid;
+      grid-area: 1 / var(--timeline-split) / auto / -1;
+      gap: var(--space-4);
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row-meta,
+    .cases:not([data-timeline='off']) .timeline__row-title {
+      grid-area: auto;
+    }
+
+    .cases:not([data-timeline='off']) .timeline__row-title {
+      font-size: var(--text-p-size);
+      line-height: var(--text-p-leading);
+    }
+
+    /* Tablet deitado (4 colunas): o resultado tem 1 coluna e desce um passo. */
+    @media (max-width: 74.9375rem) {
+      .cases:not([data-timeline='off']) .timeline__row-highlight {
+        font-size: var(--text-h6-size);
+        line-height: var(--text-h6-leading);
+        letter-spacing: var(--text-h6-tracking);
+      }
+    }
+
+    /* D91: desktop baixo (menos de 768px de altura, como um laptop de 1366×768 com
+     * a barra do navegador): topo e pé menores, pilha mais justa e o texto um passo
+     * menor, para a timeline caber até 600px de altura. */
+    @media (max-height: 47.9375rem) {
+      .cases:not([data-timeline='off']) {
+        --timeline-gap: var(--space-16);
+      }
+
+      .cases:not([data-timeline='off']) .timeline__stage {
+        padding-block: calc(var(--header-height) + var(--space-8)) var(--space-24);
+      }
+
+      .cases:not([data-timeline='off']) .timeline__line-link {
+        padding-block: var(--space-4);
+      }
+
+      .cases:not([data-timeline='off']) .timeline__highlight {
+        font-size: var(--text-h5-size);
+        line-height: var(--text-h5-leading);
+        letter-spacing: var(--text-h5-tracking);
+      }
+
+      .cases:not([data-timeline='off']) .timeline__title {
+        font-size: var(--text-p-size);
+        line-height: var(--text-p-leading);
+      }
+    }
+  }
+
+  /* Com 5 colunas, a imagem fica nas 3 primeiras. */
+  @media (min-width: 75rem) {
+    .cases:not([data-timeline='off']) {
+      --timeline-split: 4;
+    }
+  }
+
+  /* Antes do primeiro quadro pronto (e ao trocar de forma), nada anima. Fica depois
+   * dos dois blocos da seção presa para valer sobre eles. */
+  .cases:not([data-timeline-ready]) .timeline__item > *,
+  .cases:not([data-timeline-ready]) .timeline__line,
+  .cases:not([data-timeline-ready]) .timeline__rail,
+  .cases:not([data-timeline-ready]) .timeline__row,
+  .cases:not([data-timeline-ready])::before,
+  .cases:not([data-timeline-ready]) .grid-bg-text,
+  .cases:not([data-timeline-ready]) .timeline__dot,
+  .cases:not([data-timeline-ready]) .timeline__dot::after {
+    transition: none;
+  }
+
+  @keyframes timeline-fill-x {
+    from {
+      transform: scaleX(0);
+    }
+
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>

@@ -1,0 +1,129 @@
+---
+// E-mail do rodapé (D52). O texto é um link mailto: sem JavaScript, abre o
+// programa de e-mail. Com JavaScript, o clique copia o endereço e o texto
+// vira "Copiado!" por --copied-duration; um aviso em role="status" avisa o
+// leitor de tela. Os dois textos ficam na mesma célula do grid e só trocam a
+// opacidade, então a largura do link não muda.
+import { getLocale, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+  address?: string;
+  /** Mostra o estado "Copiado!" parado. Só para documentar. */
+  copied?: boolean;
+}
+
+const {
+  locale = getLocale(Astro.currentLocale),
+  address = 'nathanssantosp@gmail.com',
+  copied = false,
+} = Astro.props;
+const t = useTranslations(locale);
+---
+
+<span
+  class="email-copy"
+  data-email-copy
+  data-announce={t('email.announce')}
+  data-state={copied ? 'copied' : undefined}
+>
+  <a class="email-copy__link" href={`mailto:${address}`}>
+    <span class="email-copy__text">{address}</span>
+    <span class="email-copy__copied" aria-hidden="true">
+      {t('email.copied')}
+    </span>
+  </a>
+  <span class="email-copy__status" role="status"></span>
+</span>
+
+<script>
+  function setup(root: HTMLElement) {
+    const link = root.querySelector<HTMLAnchorElement>('.email-copy__link');
+    const status = root.querySelector<HTMLElement>('.email-copy__status');
+    if (!link || !status) return;
+    const address = link.getAttribute('href')?.replace(/^mailto:/, '') ?? '';
+    let timer: number | undefined;
+
+    // O token vem em s ou ms ("2s"); o CSS é a fonte do valor.
+    const holdTime = () => {
+      const raw = getComputedStyle(link).getPropertyValue('--copied-duration').trim();
+      const value = Number.parseFloat(raw);
+      if (Number.isNaN(value)) return 2000;
+      return raw.endsWith('ms') ? value : value * 1000;
+    };
+
+    link.addEventListener('click', (event) => {
+      // Sem área de transferência (contexto inseguro, navegador antigo): o mailto segue.
+      if (!navigator.clipboard) return;
+      event.preventDefault();
+      navigator.clipboard.writeText(address).then(
+        () => {
+          window.clearTimeout(timer);
+          root.dataset.state = 'copied';
+          status.textContent = '';
+          // Troca o texto na próxima volta, para o leitor de tela perceber a mudança.
+          window.setTimeout(() => (status.textContent = root.dataset.announce ?? ''), 50);
+          timer = window.setTimeout(() => {
+            delete root.dataset.state;
+            status.textContent = '';
+          }, holdTime());
+        },
+        () => {
+          window.location.href = link.href;
+        },
+      );
+    });
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-email-copy]')) setup(root);
+</script>
+
+<style>
+  .email-copy {
+    display: inline-block;
+  }
+
+  .email-copy__link {
+    display: inline-grid;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-text-secondary);
+    text-decoration-thickness: var(--line-width);
+    text-underline-offset: var(--space-4);
+    transition: text-decoration-color var(--duration-short) var(--ease-standard);
+  }
+
+  .email-copy__link:hover {
+    text-decoration-color: var(--color-text);
+    text-decoration-thickness: var(--focus-width);
+  }
+
+  /* As duas versões ocupam a mesma célula: a largura é a da maior. */
+  .email-copy__text,
+  .email-copy__copied {
+    grid-area: 1 / 1;
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .email-copy__copied {
+    opacity: 0;
+  }
+
+  .email-copy[data-state='copied'] .email-copy__text {
+    opacity: 0;
+  }
+
+  .email-copy[data-state='copied'] .email-copy__copied {
+    opacity: 1;
+  }
+
+  /* Aviso só para leitor de tela. */
+  .email-copy__status {
+    position: absolute;
+    inline-size: var(--line-width);
+    block-size: var(--line-width);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

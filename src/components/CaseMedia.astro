@@ -1,0 +1,388 @@
+---
+// Mídia da página de case (etapa 5a; sugestão na composição): um grupo de
+// imagens e vídeos no grid da página, cada item no número de colunas dele.
+//
+// Colunas (D162, D188): no desktop de 5 colunas, a 1 é do índice fixo e o grupo
+// fica nas colunas 2 a 5, contadas de 1 a 4 (cols e start, padrão 4: a largura
+// do corpo); no tablet, nas 4 colunas (tablet e tabletStart, padrão 4); no
+// celular, todo item ocupa a largura toda. wide (o destaque do topo, D177): o
+// grupo na largura toda do grid também no desktop (as 5 colunas). Itens que cabem na mesma fileira
+// ficam lado a lado com a mesma altura: a imagem fica inteira, centrada na
+// placa, sem corte (nada de object-fit: cover em tela de interface).
+//
+// D170: sem rolagem lateral. Abaixo do desktop, cada imagem ocupa a largura
+// disponível, mesmo ilegível no celular, de propósito: quem quer ler amplia.
+// D184: toda imagem (o destaque também; vídeo não) é um link para a maior
+// largura (o WebP do tamanho do arquivo original), em nova aba, com o nome
+// "Ampliar imagem: {alt}": funciona sem JavaScript. Com ele, o clique comum
+// (botão principal, sem Ctrl, ⌘, Shift ou Alt) abre o visualizador com zoom
+// (D173; ImageViewer.astro, src/scripts/image-viewer.ts); Ctrl/⌘ + clique e o
+// botão do meio seguem abrindo em nova aba. O href não baixa nada (sem o
+// prefetch do Astro: data-astro-prefetch="false"): o arquivo grande só carrega
+// ao abrir (no visualizador ou na aba). No mouse, o rótulo
+// "Ampliar" no lugar do cursor (data-cursor, CursorLabel; D180): a página
+// precisa ter o <CursorLabel /> e o <ImageViewer />.
+//
+// Placa clara (--color-media-plate, D161): as imagens dos cases têm fundo
+// transparente ou branco, feito para fundo claro; no #111111 elas somem. Cada
+// item fica numa placa com um respiro em volta (--case-media-inset). bare tira
+// a placa (mídia que já tem fundo próprio): fica só a mídia, com o raio do
+// template (--radius-small).
+//
+// Imagem (CasePicture.astro, D249): AVIF responsivo nas larguras até a da
+// original (nunca amplia) e com o sizes de cada item; o fallback WebP do <img>
+// sai numa largura só (1200), não em todas. Fora da primeira tela, lazy; a de
+// destaque (priority) carrega na hora, com fetchpriority alto (é o LCP).
+// Vídeo (src/scripts/case-video.ts, D248): MP4 sem som, em loop, SEM src no HTML
+// (a URL fica em data-src, preload="none"): perto da tela, o poster carrega e
+// decodifica primeiro e só então o vídeo ganha o src e baixa; toca só na tela e
+// para fora dela; com movimento reduzido, não toca sozinho. Controles nativos
+// (dá para pausar), a não ser com controls: false (5c, a capa do Klubi,
+// decisão do Nathan): aí o clique ou toque no vídeo pausa e retoma, e, com
+// JavaScript, ele entra na ordem do Tab (Enter ou espaço), com role="button".
+// Acessibilidade (7a): aria-label curto (o começo da descrição, até o
+// primeiro ":" ou ",") e a descrição longa em aria-describedby (texto
+// visualmente oculto); sem barra, o rótulo traz o estado (tocando/pausado) e
+// muda ao tocar e pausar. Sem JavaScript, o vídeo com barra toca por uma cópia
+// no <noscript>; o sem barra fica no poster.
+// stillPoster (5c): a imagem de capa (.case-media__still, AVIF/WebP no tamanho
+// de exibição) fica por cima do vídeo, porque o primeiro quadro dele é outra
+// cena: aparece primeiro, some com um fade quando ele começa a tocar e fica
+// com movimento reduzido e sem JavaScript. Os outros vídeos usam o poster do
+// próprio <video> (o navegador o troca pelo primeiro quadro, sem salto).
+//
+// Lottie (etapa 5c; CaseLottie.astro, src/scripts/case-lottie.ts): na placa,
+// centrado, até a largura máxima dele (maxWidth, padrão a do manifesto de
+// mídia), com o poster por baixo; baixa só perto da tela, toca só na tela.
+// Ticker (D50; CaseTicker.astro): sempre na largura do corpo (as colunas 2 a 5
+// do desktop, a largura toda abaixo; cols e tablet não valem), sem placa. A
+// faixa presa (item 'strip', CaseStrip.astro) não entra aqui: vai direto na
+// seção (CaseSection), na largura toda do grid.
+//
+// Entrada (src/scripts/reveal.ts): cada item sobe e aparece ao chegar na tela;
+// o segundo de uma fileira, --enter-stagger depois. O destaque não tem entrada.
+//
+// Precisa estar dentro de um .grid (usa as colunas dele).
+import { getImage } from 'astro:assets';
+import type { CaseMedia, CaseStrip, MediaPlacement } from '../data/cases/types';
+import CaseLottie from './CaseLottie.astro';
+import CasePicture from './CasePicture.astro';
+import CaseTicker from './CaseTicker.astro';
+import { getLocale, useTranslations, withBase } from '../i18n/ui';
+
+interface Props {
+  items: CaseMedia[];
+  /** Primeira tela (o destaque): sem lazy e sem entrada, com fetchpriority alto. */
+  priority?: boolean;
+  /** Na largura toda do grid, também no desktop (as 5 colunas; D177). */
+  wide?: boolean;
+}
+
+const { items, priority = false, wide = false } = Astro.props;
+const t = useTranslations(getLocale(Astro.currentLocale));
+
+/** Larguras geradas: as da lista menores que a original, mais a original. */
+const WIDTHS = [480, 800, 1200, 1600, 2000, 2400];
+const widthsFor = (width: number) => [...WIDTHS.filter((w) => w < width), width];
+
+/*
+ * sizes de cada item, a partir dos tokens do grid (D14) e do respiro da placa
+ * (--case-media-inset: 16, 24 e 32px). Ignora a barra de rolagem (até 17px a
+ * mais, a favor da nitidez). No desktop, as colunas do corpo têm a largura das
+ * colunas da página (o corpo são as colunas 2 a 5).
+ *   desktop (≥ 75rem): conteúdo = 100vw − 96px; coluna = 20vw − 57,6px;
+ *     N colunas = 20N vw − 9,6N px − 48px; menos 64px de respiro.
+ *   acima de 1920px: o grid para em 1824px de conteúdo; coluna = 326,4px.
+ *   tablet (≥ 48rem): coluna = 25vw − 30px; M colunas = 25M vw − 6M px − 24px;
+ *     menos 48px de respiro.
+ *   celular: 100vw − 32px de margem − 32px de respiro.
+ */
+function sizesFor(cols: number, tablet: number, bare: boolean): string {
+  const inset = (px: number) => (bare ? 0 : px * 2);
+  const wide = Math.round(326.4 * cols + 48 * (cols - 1) - inset(32));
+  return [
+    `(min-width: 120rem) ${wide}px`,
+    `(min-width: 75rem) calc(${20 * cols}vw - ${Math.round(9.6 * cols + 48 + inset(32))}px)`,
+    `(min-width: 48rem) calc(${25 * tablet}vw - ${6 * tablet + 24 + inset(24)}px)`,
+    `calc(100vw - ${32 + inset(16)}px)`,
+  ].join(', ');
+}
+
+const group = items.filter((item): item is Exclude<CaseMedia, CaseStrip> => item.type !== 'strip');
+if (group.length !== items.length) {
+  throw new Error('CaseMedia: a faixa presa (strip) vai direto na seção (CaseSection).');
+}
+
+const resolved = await Promise.all(
+  group.map(async (item, index) => {
+    // wide: as 5 colunas da página no desktop (a fórmula do sizes vale para 5).
+    // O ticker ocupa sempre a largura do corpo, sem placa.
+    const place: MediaPlacement = item.type === 'ticker' ? {} : item;
+    const cols = wide ? 5 : (place.cols ?? 4);
+    const tablet = place.tablet ?? 4;
+    const bare = item.type === 'ticker' || (place.bare ?? false);
+    const style = [
+      `--span-d: ${cols}`,
+      place.start && `--start-d: ${place.start}`,
+      `--span-t: ${tablet}`,
+      place.tabletStart && `--start-t: ${place.tabletStart}`,
+      // Fileira de dois: o segundo entra um pouco depois.
+      !priority && index % 2 === 1 && '--reveal-delay: var(--enter-stagger)',
+    ]
+      .filter(Boolean)
+      .join('; ');
+    const poster =
+      item.type === 'video'
+        ? await getImage({
+            src: item.poster,
+            format: 'webp',
+            width: Math.min(item.poster.width, 1200),
+          })
+        : undefined;
+    // D173: a maior largura (a do arquivo), só para o visualizador; carrega ao abrir.
+    const full =
+      item.type === 'image'
+        ? await getImage({ src: item.src, format: 'webp', width: item.src.width })
+        : undefined;
+    // Nome curto do vídeo (7a): o começo da descrição, até o primeiro ":" ou ",".
+    const short =
+      item.type === 'video' ? (item.label.split(/[:,]/)[0] ?? item.label).trim() : undefined;
+    const descId = `case-video-${index}-${item.type === 'video' ? (item.src.split('/').pop() ?? '').replace(/\W+/g, '-') : ''}`;
+    return { item, bare, style, sizes: sizesFor(cols, tablet, bare), poster, full, short, descId };
+  }),
+);
+---
+
+<div class:list={['case-media', { 'case-media--wide': wide }]} data-grid-edge>
+  {resolved.map(({ item, bare, style, sizes, poster, full, short, descId }) => (
+    <div
+      class:list={['case-media__item', { 'case-media__item--bare': bare }]}
+      style={style}
+      data-reveal={priority ? undefined : ''}
+    >
+      {item.type === 'image' ? (
+        <a
+          class="case-media__plate case-media__zoom"
+          href={full?.src}
+          target="_blank"
+          rel="noopener"
+          data-astro-prefetch="false"
+          aria-label={t('case.media.zoom').replace('{alt}', item.alt)}
+          data-zoom-src={full?.src}
+          data-zoom-width={item.src.width}
+          data-zoom-height={item.src.height}
+          data-zoom-bare={bare ? '' : undefined}
+          data-cursor="zoom"
+          data-cursor-label={t('case.media.zoomCursor')}
+        >
+          <CasePicture
+            src={item.src}
+            alt={item.alt}
+            widths={widthsFor(item.src.width)}
+            sizes={sizes}
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : undefined}
+            class="case-media__img"
+          />
+        </a>
+      ) : item.type === 'lottie' ? (
+        <div class="case-media__plate">
+          <CaseLottie src={item.src} label={item.label} maxWidth={item.maxWidth} {priority} />
+        </div>
+      ) : item.type === 'ticker' ? (
+        <CaseTicker label={item.label} rows={item.rows} />
+      ) : (
+        <div class="case-media__plate case-media__video">
+          {/* Sem src até o script chegar (case-video.ts): o vídeo só baixa depois do poster. */}
+          <video
+            class="case-media__img"
+            data-src={withBase(item.src)}
+            poster={item.stillPoster ? undefined : poster?.src}
+            width={item.poster.width}
+            height={item.poster.height}
+            aria-label={short}
+            aria-describedby={descId}
+            muted
+            loop
+            playsinline
+            controls={item.controls === false ? undefined : true}
+            preload="none"
+            data-case-video
+            data-still-poster={item.stillPoster ? poster?.src : undefined}
+            data-no-script-copy={item.controls === false ? undefined : ''}
+            data-label-playing={item.controls === false ? t('case.video.playing') : undefined}
+            data-label-paused={item.controls === false ? t('case.video.paused') : undefined}
+          />
+          <span class="visually-hidden" id={descId}>
+            {item.label}
+          </span>
+          {item.stillPoster && (
+            <CasePicture
+              src={item.poster}
+              alt=""
+              widths={widthsFor(item.poster.width)}
+              fallbackWidth={Math.min(item.poster.width, 1200)}
+              sizes={sizes}
+              loading={priority ? 'eager' : 'lazy'}
+              fetchpriority={priority ? 'high' : undefined}
+              class="case-media__still"
+            />
+          )}
+          {/* Sem JavaScript o vídeo sem barra não toca (fica o poster); com barra, esta cópia toca. */}
+          {item.controls !== false && (
+            <noscript>
+              <video
+                class="case-media__img"
+                src={withBase(item.src)}
+                poster={poster?.src}
+                width={item.poster.width}
+                height={item.poster.height}
+                aria-label={short}
+                aria-describedby={descId}
+                muted
+                loop
+                playsinline
+                controls
+                preload="none"
+              />
+            </noscript>
+          )}
+        </div>
+      )}
+    </div>
+  ))}
+</div>
+
+<script>
+  import { setupCaseVideos } from '../scripts/case-video';
+
+  setupCaseVideos();
+</script>
+
+<style>
+  /* As colunas do .grid em volta: na largura toda dele abaixo do desktop. */
+  .case-media {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  /* Desktop (D162): as colunas 2 a 5, com as mesmas 4 colunas da página dentro;
+   * wide (D177), as 5. */
+  @media (min-width: 75rem) {
+    .case-media:not(.case-media--wide) {
+      grid-column: 2 / -1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Celular: uma por linha, na largura toda. Tablet e desktop: as colunas de
+   * cada item; um item que não cabe na fileira desce para a próxima. */
+  .case-media__item {
+    display: grid;
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .case-media__item {
+      grid-column: var(--start-t, auto) / span var(--span-t, 4);
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .case-media__item {
+      grid-column: var(--start-d, auto) / span var(--span-d, 4);
+    }
+  }
+
+  /* A placa ocupa a altura da fileira; a mídia fica inteira, centrada nela. */
+  .case-media__plate {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    padding: var(--case-media-inset);
+    border-radius: var(--radius-small);
+    background: var(--color-media-plate);
+  }
+
+  .case-media__item--bare .case-media__plate {
+    padding: 0;
+    background: none;
+  }
+
+  /* Sem placa, a própria mídia leva o raio. */
+  .case-media__item--bare :global(.case-media__img),
+  .case-media__item--bare :global(.lottie) {
+    overflow: clip;
+    border-radius: var(--radius-small);
+  }
+
+  /* stillPoster (D248): a imagem de capa por cima do vídeo (o primeiro quadro dele
+   * é outra cena): aparece primeiro e some com um fade quando o vídeo começa a
+   * tocar (o script põe data-playing na placa). Com movimento reduzido o vídeo
+   * não toca e ela fica; sem JavaScript também. */
+  .case-media__video {
+    position: relative;
+  }
+
+  .case-media__plate :global(.case-media__still) {
+    position: absolute;
+    inset: var(--case-media-inset);
+    inline-size: calc(100% - 2 * var(--case-media-inset));
+    block-size: calc(100% - 2 * var(--case-media-inset));
+    border-radius: inherit;
+    object-fit: cover;
+    pointer-events: none;
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .case-media__item--bare :global(.case-media__still) {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .case-media__video[data-playing] :global(.case-media__still) {
+    opacity: 0;
+  }
+
+  /* Sem a barra de controles: o clique pausa e retoma (com o script). */
+  @media (scripting: enabled) {
+    .case-media__video :global([data-case-video-toggle]) {
+      cursor: pointer;
+    }
+  }
+
+  /* Sem JavaScript o vídeo não ganha src: com barra, a cópia dentro do
+   * <noscript> toca no lugar dele. */
+  @media (scripting: none) {
+    .case-media__video :global(video[data-no-script-copy]) {
+      display: none;
+    }
+  }
+
+  /* A placa da imagem é o link de ampliar (D173, D184): sem o visual de link. */
+  .case-media__zoom {
+    inline-size: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .case-media__plate :global(picture) {
+    display: block;
+    inline-size: 100%;
+  }
+
+  /* O <picture> do poster por cima do vídeo (stillPoster) não entra no layout. */
+  .case-media__video :global(picture) {
+    display: contents;
+  }
+
+  .case-media__plate :global(.case-media__img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+</style>

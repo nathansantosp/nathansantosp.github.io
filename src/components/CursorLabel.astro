@@ -1,0 +1,85 @@
+---
+// Rótulo que acompanha o ponteiro sobre elementos com data-cursor (a capa de
+// um case; a timeline na 4b). O texto vem do data-cursor-label do elemento ou,
+// sem ele, do padrão abaixo (ui.ts, "Ver case" / "View case"). Um por página.
+// Só com mouse, em (hover: hover) and (pointer: fine); em toque, não aparece.
+// Sobre o alvo a seta do sistema some e o rótulo fica centrado no ponteiro.
+// Decorativo (aria-hidden): o link já tem nome. Sem JavaScript, fica escondido.
+// Visual (sugestão): o par do Button, fundo azul e texto paper, no tamanho small.
+import { getLocale, useTranslations } from '../i18n/ui';
+
+const t = useTranslations(getLocale(Astro.currentLocale));
+---
+
+<div class="cursor-label" aria-hidden="true" data-cursor-follower>
+  <span class="cursor-label__pill" data-cursor-label-text>
+    {t('cases.view')}
+  </span>
+</div>
+
+<script>
+  import { setupCursorLabel } from '../scripts/cursor-label';
+
+  const label = document.querySelector<HTMLElement>('[data-cursor-follower]');
+  if (label) setupCursorLabel(label);
+</script>
+
+<style>
+  /* O ponto (0, 0) do rótulo é o ponteiro; o script só move este box. */
+  .cursor-label {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--layer-cursor);
+    display: none;
+    pointer-events: none;
+    /* O atraso do acompanhamento. O movimento reduzido corta esta transição. */
+    transition: transform var(--duration-short) var(--ease-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cursor-label {
+      display: block;
+    }
+  }
+
+  /* Entrou num alvo agora: vai direto para o ponteiro. */
+  .cursor-label[data-snap] {
+    transition: none;
+  }
+
+  /* Centrado no ponteiro: o script move o box por pixel inteiro, menos metade
+     do pill. Sem will-change nem scale, para o texto não ser reamostrado. */
+  .cursor-label__pill {
+    display: block;
+    padding: var(--space-8) var(--space-12);
+    border-radius: var(--radius-small);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-small-size);
+    line-height: var(--text-small-leading);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--duration-short) var(--ease-exit);
+  }
+
+  /* Item sem case (D79): o rótulo "Case em breve" no visual do Button desabilitado. */
+  .cursor-label[data-variant='soon'] .cursor-label__pill {
+    background: var(--color-surface);
+    color: var(--color-text-tertiary);
+  }
+
+  .cursor-label[data-state='on'] .cursor-label__pill {
+    opacity: 1;
+    transition-timing-function: var(--ease-enter);
+  }
+
+  /* Sobre o alvo, sem a seta do sistema (só com mouse). Teclado e toque não mudam. */
+  @media (hover: hover) and (pointer: fine) {
+    :global([data-cursor]),
+    :global([data-cursor] *) {
+      cursor: none;
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+// Texto destacado do case (etapa 5a; seção 9 do PLANO, item 6; D167): uma
+// frase em display-xl, como a chamada da home. Entre 66rem e o desktop, a
+// primeira linha recuada uma coluna mais um gap (o recuo do D57); no desktop de
+// 5 colunas, o texto fica nas colunas 2 a 5 (D188: a 1 é do índice fixo, e a
+// 2 e a 5 são dos destaques), já deslocado, sem o recuo (D182); abaixo de 66rem, sem recuo. Não é
+// título nem citação: é um <p>, e o display fica no span (base.css). Entra de
+// baixo para cima ao chegar na tela (src/scripts/reveal.ts). Seção própria, com
+// o fundo de grid, sem a divisa no topo (D207).
+import GridBackground from './GridBackground.astro';
+
+interface Props {
+  text: string;
+  /** Divisa do fundo de grid no topo (logo abaixo do vídeo por scroll). Padrão: false (D207). */
+  seam?: boolean;
+}
+
+const { text, seam = false } = Astro.props;
+---
+
+<section class="case-highlight grid-bg-host">
+  <GridBackground {seam} />
+  <div class="grid case-highlight__grid">
+    <p class="case-highlight__text" data-reveal>
+      <span class="display-xl grid-bg-text" data-grid-edge>
+        {text}
+      </span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .case-highlight {
+    background: var(--color-bg);
+  }
+
+  /* Embaixo, o dobro: até a faixa do próximo case fica o mesmo espaço que há
+     acima, onde somam o fim da seção anterior e o topo deste bloco. */
+  .case-highlight__grid {
+    padding-block: var(--case-block-space) calc(var(--case-block-space) * 2);
+  }
+
+  .case-highlight__text {
+    grid-column: 1 / -1;
+  }
+
+  /* Fundo sólido em bloco (não por linha, que cobriria as descendentes). */
+  .case-highlight__text > span {
+    display: block;
+    inline-size: fit-content;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 66rem) and (max-width: 74.9375rem) {
+    .case-highlight__text > span {
+      text-indent: var(--display-xl-indent);
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .case-highlight__text {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

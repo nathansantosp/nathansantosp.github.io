@@ -1,0 +1,20 @@
+/*
+ * Entrada dos blocos da página de case (etapa 5a, sugestão; src/scripts/reveal.ts).
+ * Os tokens são os da entrada do big number (D48, D66): sobe --enter-distance em
+ * --enter-duration, com --ease-enter. Sem JavaScript ou com movimento reduzido
+ * (D60), nada fica escondido: o bloco já aparece pronto. --reveal-delay atrasa
+ * um item de uma fileira (as placas lado a lado entram em sequência).
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transition:
+      opacity var(--enter-duration) var(--ease-enter),
+      transform var(--enter-duration) var(--ease-enter);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal]:not(.is-in) {
+    opacity: 0;
+    transform: translate3d(0, var(--enter-distance), 0);
+  }
+}

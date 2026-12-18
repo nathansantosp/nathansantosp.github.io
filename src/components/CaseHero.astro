@@ -1,0 +1,318 @@
+---
+// Abertura da página de case (etapa 5a; seção 9 do PLANO, item 1): os anos e a
+// empresa (os mesmos da timeline, sugestão), o título do case (o h1 da página,
+// no h1 da escala Content) e a chamada, em texto de abertura (--text-lead-*),
+// secundário.
+//
+// D204, entrada ao carregar (como o hero da home): o contrário da saída no
+// scroll. Os anos e a empresa vêm da esquerda, o título da direita (com o
+// --enter-stagger) e a chamada sobe e aparece depois. Cada texto leva um
+// invólucro (.case-hero__in): a saída mexe no elemento de fora, a entrada no
+// de dentro, porque as duas usam transform. Só com scripting e sem movimento
+// reduzido; o estado inicial é o "from" com fill backwards, então nada fica
+// escondido se a animação não rodar. Aberta já rolada, a página não anima
+// (data-case-hero-enter="off", src/scripts/case-hero.ts).
+//
+// D205: o título do case em 2 linhas, com a quebra guardada no dado do case
+// (titleLines). No celular (abaixo de 48rem) a quebra fixa sai e o título
+// quebra equilibrado (text-wrap: balance, D234), para não sobrar uma palavra
+// sozinha numa linha (ex.: "favor" no Kenoby em 375).
+//
+// D165: no desktop de 5 colunas, os anos e a empresa na coluna 1, lado a lado
+// com o título, alinhados pelo topo das maiúsculas da primeira linha dele
+// (--font-sans-cap-center); o título nas colunas 2 a 5 e a chamada nas 2 a 4.
+// No tablet e no celular, os anos e a empresa em cima; o título na largura
+// toda e a chamada em 3 das 4 colunas (tablet) ou na largura toda (celular).
+// Precisa estar dentro de um .grid. Cada bloco abraça o texto, com fundo
+// sólido atrás e as linhas do fundo de grid acima e abaixo (D105); no desktop,
+// os anos e a empresa não marcam linhas (data-grid-edge-until): ficam na
+// altura do título, e as linhas dele bastam.
+//
+// D165, saída no scroll (como o hero da home, D84): nos primeiros
+// --case-hero-exit de scroll, os anos e a empresa saem pela esquerda até sair
+// da tela, o título pela direita, e a chamada desce --case-hero-drift do
+// scroll, então sobe na tela mais devagar (parallax), e some no fim do trecho,
+// por baixo da imagem de destaque (Case.astro). Volta ao subir. Em todas as
+// larguras (sugestão, D178). O CSS faz o movimento com animation-timeline:
+// scroll() da página (o topo do case está no topo dela); sem suporte, o
+// src/scripts/case-hero.ts escreve --case-hero-p e o CSS converte. Só
+// transform e opacity. Sem JavaScript ou com movimento reduzido (D60), nada se
+// move. Quem estiver em volta corta o que sai pelas laterais (overflow-x:
+// clip no topo do case), para nunca haver rolagem lateral.
+interface Props {
+  /** O título; em partes (D205), cada uma numa linha (as 2 linhas do case). */
+  title: string | string[];
+  line: string;
+  /** Anos do item na timeline, como "23 — 22". */
+  years: string;
+  company: string;
+  /** Só para o styleguide, que já tem o próprio h1: o título vira um p com o mesmo visual. */
+  tag?: 'h1' | 'p';
+  /** Saída no scroll (D165). O styleguide desliga: o exemplo não está no topo da página. */
+  exit?: boolean;
+}
+
+const { title, line, years, company, tag: Title = 'h1', exit = true } = Astro.props;
+const titleLines = Array.isArray(title) ? title : [title];
+---
+
+<div class="case-hero" data-case-hero={exit ? '' : undefined}>
+  <p
+    class="case-hero__meta text-label grid-bg-text"
+    data-grid-edge
+    data-grid-edge-until="75rem"
+    data-case-hero-exit="left"
+  >
+    <span class="case-hero__in case-hero__in--left">
+      <span class="text-tertiary">{years} ·</span>
+      <span>{company}</span>
+    </span>
+  </p>
+  <Title class="case-hero__title text-h1" data-case-hero-exit="right">
+    <span class="case-hero__in case-hero__in--right">
+      <span class="grid-bg-text" data-grid-edge>
+        {titleLines.map((part, index) => (
+          <>
+            {index > 0 && (
+              <>
+                {' '}
+                <br class="case-hero__break" />
+              </>
+            )}
+            {part}
+          </>
+        ))}
+      </span>
+    </span>
+  </Title>
+  <p class="case-hero__line text-secondary" data-case-hero-exit="drift">
+    <span class="case-hero__in case-hero__in--rise">
+      <span class="grid-bg-text" data-grid-edge>
+        {line}
+      </span>
+    </span>
+  </p>
+  {exit && <span class="case-hero__probe" aria-hidden="true" data-case-hero-probe />}
+</div>
+
+<script>
+  import { setupCaseHero } from '../scripts/case-hero';
+
+  // Só a abertura com a saída ligada (no styleguide, exit={false}: nada a fazer).
+  const hero = document.querySelector<HTMLElement>('[data-case-hero]');
+  if (hero) setupCaseHero(hero);
+</script>
+
+<style>
+  .case-hero {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    row-gap: var(--space-24);
+  }
+
+  .case-hero__meta {
+    grid-column: 1 / -1;
+    inline-size: fit-content;
+  }
+
+  /* A camada da entrada (D204), dentro do elemento que sai no scroll. */
+  .case-hero__in {
+    display: block;
+  }
+
+  .case-hero__meta > .case-hero__in {
+    display: flex;
+    gap: var(--space-8);
+  }
+
+  .case-hero__title,
+  .case-hero__line {
+    grid-column: 1 / -1;
+  }
+
+  /* D234: no celular, sem a quebra fixa e com quebra equilibrada. */
+  @media (max-width: 47.9375rem) {
+    .case-hero__title {
+      text-wrap: balance;
+    }
+
+    .case-hero__break {
+      display: none;
+    }
+  }
+
+  /* A chamada passa por baixo da imagem de destaque ao sair (Case.astro). */
+  .case-hero__line {
+    position: relative;
+    z-index: 0;
+    font-size: var(--text-lead-size);
+    line-height: var(--text-lead-leading);
+    text-wrap: pretty;
+  }
+
+  /* O fundo sólido em bloco, e não por linha: o de uma linha cobriria as
+   * descendentes da anterior (a entrelinha dos títulos é menor que a letra). */
+  .case-hero__title .grid-bg-text,
+  .case-hero__line .grid-bg-text {
+    display: block;
+    inline-size: fit-content;
+  }
+
+  /* Régua invisível do trecho da saída, para o script de reserva ler em px. */
+  .case-hero__probe {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 0;
+    block-size: var(--case-hero-exit);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @media (min-width: 48rem) {
+    .case-hero__line {
+      grid-column: 1 / span 3;
+    }
+  }
+
+  /* D165: lado a lado. Os dois na primeira fileira; os anos e a empresa descem
+   * até o topo das maiúsculas da primeira linha do título (ajuste fino, fora
+   * da escala de 4px): a diferença entre os meios das duas linhas menos a
+   * diferença entre as alturas das maiúsculas. */
+  @media (min-width: 75rem) {
+    .case-hero__meta {
+      grid-row: 1;
+      grid-column: 1;
+      align-self: start;
+      margin-block-start: calc(
+        (var(--text-h1-leading) - var(--text-label-leading)) / 2 -
+          (var(--text-h1-size) - var(--text-label-size)) * var(--font-sans-cap-center)
+      );
+    }
+
+    .case-hero__title {
+      grid-row: 1;
+      grid-column: 2 / -1;
+    }
+
+    .case-hero__line {
+      grid-column: 2 / span 3;
+    }
+  }
+
+  /* Saída ligada ao scroll da página, só com suporte e sem movimento reduzido.
+   * Longhands, e não o shorthand (o minificador juntaria a timeline nele, e a
+   * declaração seria descartada). */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .case-hero[data-case-hero] > [data-case-hero-exit] {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px var(--case-hero-exit);
+      }
+
+      .case-hero[data-case-hero] > [data-case-hero-exit='left'] {
+        animation-name: case-hero-exit-left;
+      }
+
+      .case-hero[data-case-hero] > [data-case-hero-exit='right'] {
+        animation-name: case-hero-exit-right;
+      }
+
+      .case-hero[data-case-hero] > [data-case-hero-exit='drift'] {
+        animation-name: case-hero-exit-drift;
+      }
+    }
+  }
+
+  @keyframes case-hero-exit-left {
+    to {
+      transform: translate3d(-100vw, 0, 0);
+    }
+  }
+
+  @keyframes case-hero-exit-right {
+    to {
+      transform: translate3d(100vw, 0, 0);
+    }
+  }
+
+  /* Desce a fração do scroll ao longo do trecho; some no último terço. */
+  @keyframes case-hero-exit-drift {
+    0% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    66% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate3d(0, calc(var(--case-hero-exit) * var(--case-hero-drift)), 0);
+    }
+  }
+
+  /* D204: entrada ao carregar, o contrário da saída. O título começa já
+   * desenhado e em parte na tela (--hero-enter-shift, como o nome da home: fora
+   * da tela por inteiro, não contaria como o maior elemento da primeira tela). */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .case-hero[data-case-hero]:not([data-case-hero-enter='off']) .case-hero__in--left {
+      animation: case-hero-enter-left var(--enter-duration) var(--ease-enter) backwards;
+    }
+
+    .case-hero[data-case-hero]:not([data-case-hero-enter='off']) .case-hero__in--right {
+      animation: case-hero-enter-right var(--enter-duration) var(--ease-enter) var(--enter-stagger)
+        backwards;
+    }
+
+    .case-hero[data-case-hero]:not([data-case-hero-enter='off']) .case-hero__in--rise {
+      animation: case-hero-enter-rise var(--enter-duration) var(--ease-enter) var(--duration-medium)
+        backwards;
+    }
+  }
+
+  @keyframes case-hero-enter-left {
+    from {
+      transform: translate3d(calc(var(--hero-enter-shift) * -1), 0, 0);
+    }
+  }
+
+  @keyframes case-hero-enter-right {
+    from {
+      transform: translate3d(var(--hero-enter-shift), 0, 0);
+    }
+  }
+
+  @keyframes case-hero-enter-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--hero-lift), 0);
+    }
+  }
+
+  /* Sem animação por scroll no CSS: o script escreve --case-hero-p (0 a 1). */
+  @media (prefers-reduced-motion: no-preference) {
+    .case-hero[data-case-hero-scroll='js'] > [data-case-hero-exit='left'] {
+      transform: translate3d(calc(-100vw * var(--case-hero-p, 0)), 0, 0);
+    }
+
+    .case-hero[data-case-hero-scroll='js'] > [data-case-hero-exit='right'] {
+      transform: translate3d(calc(100vw * var(--case-hero-p, 0)), 0, 0);
+    }
+
+    .case-hero[data-case-hero-scroll='js'] > [data-case-hero-exit='drift'] {
+      opacity: clamp(0, (1 - var(--case-hero-p, 0)) * 3, 1);
+      transform: translate3d(
+        0,
+        calc(var(--case-hero-exit) * var(--case-hero-drift) * var(--case-hero-p, 0)),
+        0
+      );
+    }
+  }
+</style>

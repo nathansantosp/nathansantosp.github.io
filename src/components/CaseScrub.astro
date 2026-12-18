@@ -1,0 +1,148 @@
+---
+// Vídeo que avança com o scroll (sugestão, 5c; bloco 'scrub' do case;
+// src/scripts/case-scrub.ts). Referência de comportamento: o portfólio atual
+// (nathansantos.design/case/klubi-native-app), logo abaixo da ficha técnica.
+//
+// Um painel do tamanho da tela, na largura do grid (as colunas 1 a 5 do
+// desktop), preso no topo (position: sticky). Fica numa camada acima do índice
+// do case (--layer-case-scrub, pedido do Nathan): ao subir, cobre o índice, e
+// nenhum quadro do fade dele (CaseIndex: ele some enquanto o painel passa)
+// aparece por cima. No meio,
+// a tela de celular (a animação Lottie, com o canto --case-phone-radius), na
+// maior altura que cabe abaixo do header com --space-24 de respiro, que avança
+// quadro a quadro com o scroll: do topo do trecho (primeiro quadro) ao último
+// quadro em --case-scrub-screens − 1 telas de scroll. O fundo do painel
+// acompanha o fundo da animação: a trilha de cores do script de mídia (kind
+// 'colors'), interpolada pelo progresso. Fim (pedido do Nathan): dentro do
+// mesmo trecho, sem mudar a velocidade do vídeo, nos últimos --case-scrub-fade
+// do progresso (a saída da tela de celular no vídeo, que vai ao branco), a tela
+// de celular some (opacity, na primeira metade desse fim) e o fundo vai da cor
+// do vídeo ao fundo da página (--color-bg), para emendar com a seção seguinte
+// (--scrub-end, de 0 a 1, escrito pelo script). Abaixo do painel, uma linha do
+// fundo de grid: a divisa no topo da seção seguinte (Case.astro, seam).
+//
+// Cores (pedido do Nathan): as do vídeo, como vêm dele, inclusive o branco
+// puro (#FFFFFF, exceção aprovada). Nada no painel usa token semântico que
+// mude com o tema ou a superfície (data-surface, color-scheme,
+// prefers-color-scheme), nem as cores forçadas do sistema
+// (forced-color-adjust: none, como uma imagem); o único é o destino do fim,
+// o fundo da página. Sem a trilha de cores, o fundo da página.
+//
+// Desempenho: a animação é a do CaseLottie (baixa só perto da tela, é montada
+// com o scroll parado num momento ocioso e desmontada longe dela), sem tocar:
+// o script só escolhe o quadro (goToAndStop) num requestAnimationFrame, com
+// listener passivo, só com o painel na tela, e só quando o quadro muda. O
+// fundo é uma cor sólida (troca só de pintura, sem layout). Até a animação
+// ficar pronta, o poster (um quadro do meio) segura o lugar.
+//
+// Movimento reduzido (D60) e sem JavaScript: o painel na altura da tela, sem
+// prender e sem o trecho longo de scroll, com o poster no fundo do quadro
+// estático (a animação nem baixa).
+import CaseLottie from './CaseLottie.astro';
+import { lottieInfo } from '../data/lottie';
+
+interface Props {
+  /** Caminho do data.json em public/, sem a base. */
+  src: string;
+  label: string;
+  /** Cores do fundo por progresso (0 a 1), do script de mídia (kind 'colors'). */
+  colors?: string[];
+}
+
+const { src, label, colors = [] } = Astro.props;
+const info = lottieInfo(src);
+/** A cor do progresso p (a mais próxima da trilha; o script interpola). */
+const colorAt = (p: number) => colors[Math.round(p * (colors.length - 1))];
+const first = colorAt(0) ?? 'var(--color-bg)';
+const still = colorAt(info.still / Math.max(1, info.frames - 1)) ?? 'var(--color-bg)';
+const style = [
+  `--scrub-ratio: ${info.width} / ${info.height}`,
+  `--scrub-bg: ${first}`,
+  `--scrub-still-bg: ${still}`,
+  '--scrub-end: 0',
+].join('; ');
+---
+
+<div class="case-scrub" style={style} data-case-scrub>
+  <div class="grid">
+    <div
+      class="case-scrub__track"
+      data-case-scrub-track
+      data-case-index-hide
+      data-case-scrub-colors={colors.length > 0 ? JSON.stringify(colors) : undefined}
+    >
+      <div class="case-scrub__panel" data-case-scrub-panel>
+        <div class="case-scrub__phone">
+          <CaseLottie {src} {label} scrub />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { setupCaseScrubs } from '../scripts/case-scrub';
+
+  setupCaseScrubs();
+</script>
+
+<style>
+  /* Acima do índice do case (a camada dele cobre o corpo inteiro). */
+  .case-scrub {
+    position: relative;
+    z-index: var(--layer-case-scrub);
+    background: var(--color-bg);
+  }
+
+  .case-scrub__track {
+    grid-column: 1 / -1;
+  }
+
+  /* O painel: a altura da tela; a tela de celular centrada abaixo do header. */
+  .case-scrub__panel {
+    display: grid;
+    place-items: center;
+    block-size: var(--screen-height);
+    padding-block: calc(var(--header-height) + var(--space-24)) var(--space-24);
+    background: var(--scrub-still-bg);
+    forced-color-adjust: none;
+  }
+
+  /* A maior altura que cabe no painel, sem passar da largura do grid. */
+  .case-scrub__phone {
+    inline-size: min(
+      100cqi,
+      (var(--screen-height) - var(--header-height) - 2 * var(--space-24)) * var(--scrub-ratio)
+    );
+    overflow: clip;
+    border-radius: var(--case-phone-radius);
+  }
+
+  .case-scrub__phone :global(.lottie) {
+    max-inline-size: none;
+  }
+
+  /* Com o script e sem movimento reduzido: o trecho longo, com o painel preso,
+   * e o fundo que o script escreve (--scrub-bg). */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .case-scrub__track {
+      block-size: calc(var(--screen-height) * var(--case-scrub-screens));
+    }
+
+    /* No fim (--scrub-end de 0 a 1), a cor do vídeo se mistura ao fundo da
+     * página, e a tela de celular some na primeira metade. */
+    .case-scrub__panel {
+      position: sticky;
+      inset-block-start: 0;
+      background: color-mix(
+        in srgb,
+        var(--scrub-bg),
+        var(--color-bg) calc(var(--scrub-end) * 100%)
+      );
+    }
+
+    .case-scrub__phone {
+      opacity: clamp(0, 1 - var(--scrub-end) * 2, 1);
+    }
+  }
+</style>

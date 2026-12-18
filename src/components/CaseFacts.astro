@@ -1,0 +1,97 @@
+---
+// Ficha técnica do case (etapa 5a; seção 9 do PLANO, item 5): empresa · setor num item só,
+// papel (D250), time e quando, numa lista de definição (<dl>), lida par a par pelo leitor de
+// tela (como no ergemla.design). Os rótulos vêm do ui.ts (case.facts.*); os
+// valores, dos docs. A ficha fica nas colunas 2 a 5 do desktop (D202) e 2 e 3
+// do tablet (CaseRow width="text"): no desktop, os 4 pares lado a lado (3, sem papel), um por
+// coluna; no tablet, em 2 × 2; no celular, um por linha, com o rótulo à
+// esquerda. Cada par tem uma linha em cima (--color-line), como as
+// "caixas" da ficha dos docs (sugestão).
+//
+// D164: o valor vem em linhas (string[]): cada linha é um <dd> próprio, e o
+// leitor de tela lê o rótulo com a lista de valores ("Time: 2 designers,
+// 3 devs, 2 stakeholders"). Empresa e setor são uma linha só ("Klubi · Fintech").
+import type { CaseFacts as Facts } from '../data/cases/types';
+import { getLocale, useTranslations } from '../i18n/ui';
+
+interface Props {
+  facts: Facts;
+  /** D250: o cargo do case na timeline. Sem ele, a linha Papel não aparece. */
+  role?: string;
+}
+
+const { facts, role } = Astro.props;
+const t = useTranslations(getLocale(Astro.currentLocale));
+const rows = [
+  // Empresa e setor num item só: "Klubi · Fintech" (separador do site, " · ").
+  { label: t('case.facts.company'), lines: [`${facts.company} · ${facts.sector}`] },
+  ...(role ? [{ label: t('case.facts.role'), lines: [role] }] : []),
+  { label: t('case.facts.team'), lines: facts.team },
+  { label: t('case.facts.period'), lines: facts.period },
+];
+---
+
+<dl class="case-facts">
+  {rows.map(({ label, lines }) => (
+    <div class="case-facts__item grid-bg-text">
+      <dt class="text-small text-secondary">{label}</dt>
+      {lines.map((line) => (
+        <dd>{line}</dd>
+      ))}
+    </div>
+  ))}
+</dl>
+
+<style>
+  .case-facts {
+    display: grid;
+    gap: 0;
+  }
+
+  /* Celular: rótulo e valor na mesma linha, o rótulo numa coluna de 3; as
+   * linhas seguintes do valor (D164) descem na coluna do valor. */
+  .case-facts__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--grid-gap);
+    padding-block: var(--space-12);
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  .case-facts__item dt {
+    padding-block-start: var(--space-4); /* alinha o small à primeira linha do valor */
+  }
+
+  .case-facts__item dd {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .case-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-24) var(--grid-gap);
+    }
+
+    .case-facts__item {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      padding-block: var(--space-16) 0;
+    }
+
+    .case-facts__item dt {
+      padding-block: 0 var(--space-8);
+    }
+
+    .case-facts__item dd {
+      grid-column: 1;
+    }
+  }
+
+  /* Desktop (D202): os 4 pares lado a lado (sem Papel, 3 em 4 colunas). */
+  @media (min-width: 75rem) {
+    .case-facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

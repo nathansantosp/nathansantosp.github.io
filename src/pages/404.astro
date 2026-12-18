@@ -1,0 +1,335 @@
+---
+// 404 (D245). Uma página só para os dois idiomas: o GitHub Pages serve o
+// /404.html da raiz para qualquer endereço que não existe, em qualquer idioma
+// e profundidade. Fora da busca (noindex: sem canonical e sem hreflang).
+//
+// Um idioma por vez (pedido do Nathan, 18/12): o HTML leva os dois (o
+// conteúdo, o header e o skip link), cada um marcado com data-nf-only, e um
+// script pequeno no <head>, antes de pintar, decide qual aparece:
+//   1. caminho começando com /en/ → EN;
+//   2. senão, a escolha manual guardada pelo PT/EN (LANG_STORAGE_KEY, D240);
+//   3. senão, o 1º idioma do navegador (a regra do D242: começa com "en" → EN);
+//   4. senão, PT.
+// Ele marca o <html> com data-nf-locale e troca o lang, o título e a
+// descrição. Sem JavaScript: PT (o EN fica escondido pelo CSS). No PT/EN da
+// 404, o clique troca o idioma ali mesmo, sem navegar, e guarda a escolha
+// (o LangToggle guarda; este script só troca e devolve o foco ao mesmo
+// idioma no header que aparece). Com Ctrl, Cmd, Shift ou o botão do meio, o
+// link abre a home do idioma, como no resto do site.
+//
+// Layout (pedido do Nathan, "ousar um pouco"): o grid de 5/4/3 colunas com o
+// fundo de grid das outras páginas e o header no topo; o "404" enorme, na
+// largura de todas as colunas, com o contorno do "10+" do Sobre (display-xxl,
+// .text-outline, --display-stroke-width); abaixo dele, o texto e o link de
+// voltar nas duas últimas colunas (desktop: 4 e 5; tablet: 3 e 4; celular: 2
+// e 3), alinhados por baixo. Os links são absolutos (withBase): a página é
+// servida em qualquer profundidade de URL.
+//
+// Efeito: o mesmo do hero da home (src/styles/hero-fx.css e os scripts
+// hero-spec.ts, hero-halftone.ts e hero-loupe.ts): o halftone que segue o
+// mouse ou o dedo, a caixa e a etiqueta de spec de cada elemento em loop
+// ("404" → o texto do idioma ativo; o bloco escondido sai do loop) e a lupa em
+// olho de peixe (só no Chromium), que desenha o "404" em contorno e os textos
+// em vetor (src/data/hero-glyphs.json, que inclui src/data/not-found.ts). Os
+// links ficam acima da lupa (data-fx-skip). Diferente do hero, o fundo de grid
+// fica visível, como nas outras páginas. Movimento reduzido: sem spec e sem
+// lupa; o halftone parado no "404". Sem JavaScript: a página normal, sem pontos.
+import GridBackground from '../components/GridBackground.astro';
+import Header from '../components/Header.astro';
+import SkipLink from '../components/SkipLink.astro';
+import TextLink from '../components/TextLink.astro';
+import { notFound, notFoundMeta } from '../data/not-found';
+import {
+  defaultLocale,
+  htmlLang,
+  LANG_STORAGE_KEY,
+  localePath,
+  locales,
+  withBase,
+} from '../i18n/ui';
+import Base from '../layouts/Base.astro';
+import '../styles/hero-fx.css';
+
+const blocks = locales.map((locale) => ({
+  locale,
+  href: withBase(localePath(locale, '/')),
+  hreflang: htmlLang[locale],
+  ...notFound[locale],
+}));
+
+// Para o script do <head> (antes de pintar): o prefixo do EN com a base, a
+// chave da escolha e o lang, o título e a descrição de cada idioma.
+const headVars = {
+  enPrefix: withBase(localePath('en', '/')),
+  storageKey: LANG_STORAGE_KEY,
+  langs: htmlLang,
+  meta: notFoundMeta,
+};
+---
+
+<Base
+  title={notFoundMeta[defaultLocale].title}
+  description={notFoundMeta[defaultLocale].description}
+  noindex
+>
+  <script is:inline slot="head" define:vars={headVars}>
+    var locale = '';
+    var path = location.pathname;
+    if (path.indexOf(enPrefix) === 0 || path + '/' === enPrefix) locale = 'en';
+    if (!locale) {
+      try {
+        var saved = localStorage.getItem(storageKey);
+        if (saved === 'pt' || saved === 'en') locale = saved;
+      } catch (error) {}
+    }
+    if (!locale) {
+      var nav = navigator;
+      var first = (nav.languages && nav.languages[0]) || nav.language || '';
+      locale = /^en(-|$)/i.test(first) ? 'en' : 'pt';
+    }
+    var root = document.documentElement;
+    root.setAttribute('data-nf-locale', locale);
+    root.lang = langs[locale];
+    document.title = meta[locale].title;
+    var description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute('content', meta[locale].description);
+  </script>
+  {locales.map((locale) => (
+    <div class="nf-only" data-nf-only={locale}>
+      <SkipLink {locale} />
+      <Header {locale} path="/" />
+    </div>
+  ))}
+  <main id="conteudo" tabindex="-1">
+    <section class="nf grid-bg-host" data-hero-fx data-not-found>
+      <div class="hero-halftone" aria-hidden="true">
+        <div class="hero-halftone__spot" data-halftone-spot>
+          <div class="hero-halftone__grid" data-halftone-grid></div>
+        </div>
+      </div>
+      <GridBackground />
+      <div class="grid nf__grid">
+        <h1 class="nf__title">
+          <span
+            class="display-xxl text-outline nf__code"
+            data-hero-exit="text"
+            data-grid-edge="glyph"
+            data-spec="code"
+            data-spec-hug
+            data-fx-rest
+          >
+            404
+          </span>
+        </h1>
+        {blocks.map(({ locale, href, hreflang, message, back }) => (
+          <div class="nf__item" data-nf-only={locale}>
+            <p class="nf__message" data-hero-exit="text" data-grid-edge data-spec={locale}>
+              {message}
+            </p>
+            <p class="nf__back" data-fx-skip>
+              <TextLink {href} {hreflang} back>
+                {back}
+              </TextLink>
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import { notFoundMeta } from '../data/not-found';
+  import { htmlLang, isLocale, type Locale } from '../i18n/ui';
+  import { setupHeroSpec } from '../scripts/hero-spec';
+
+  const section = document.querySelector<HTMLElement>('[data-not-found]');
+  if (section) setupHeroSpec(section);
+
+  // O PT/EN troca o idioma ali mesmo (o LangToggle guarda a escolha no mesmo
+  // clique). O bloco do outro idioma some (CSS) e o spec segue o que aparece
+  // (hero-spec.ts observa cada elemento).
+  const root = document.documentElement;
+  const apply = (locale: Locale) => {
+    root.dataset.nfLocale = locale;
+    root.lang = htmlLang[locale];
+    document.title = notFoundMeta[locale].title;
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', notFoundMeta[locale].description);
+  };
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element | null)?.closest<HTMLElement>(
+      '[data-nf-only] [data-lang-choice]',
+    );
+    const choice = link?.dataset.langChoice;
+    if (!isLocale(choice)) return;
+    event.preventDefault();
+    if (choice === root.dataset.nfLocale) return;
+    apply(choice);
+    // O header que aparece tem o mesmo PT/EN: o foco vai para o idioma escolhido nele.
+    document
+      .querySelector<HTMLElement>(`[data-nf-only="${choice}"] [data-lang-choice="${choice}"]`)
+      ?.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  /* Um idioma por vez: o script do <head> marca o <html> com data-nf-locale
+   * antes de pintar. Sem ele (sem JavaScript), PT. O header e o skip link ficam
+   * num invólucro sem caixa (display: contents): o header continua fixo e fora
+   * de qualquer .grid. */
+  .nf-only {
+    display: contents;
+  }
+
+  :global(:root:not([data-nf-locale='en'])) [data-nf-only='en'],
+  :global(:root[data-nf-locale='en']) [data-nf-only='pt'] {
+    display: none;
+  }
+
+  /* Medidas do "404" (ajuste local, como os recuos do hero, D54), em em do
+   * próprio texto. Medido no navegador (Titillium Web 900, tracking −0,04em,
+   * varrendo os pixels de um canvas em 1000px): o desenho começa 0,018em
+   * depois da caixa e mede 1,543em; o topo das letras fica 0,1005em abaixo do
+   * topo da linha (entrelinha de 0,8) e o desenho tem 0,685em de altura (0,672
+   * acima da linha de base e 0,013 do "0" abaixo dela). Mudou peso, tracking
+   * ou fonte: meça de novo.
+   *
+   * O contorno é o do "10+" do Sobre na espessura dele (o
+   * --display-stroke-width do display-xxl, D131), e não proporcional ao "404":
+   * a 0,05em de um texto 3 vezes maior, o traço passaria de 40px e o "404"
+   * deixaria de parecer contorno. Metade do traço fica para fora das letras.
+   * Assim:
+   *   - tamanho: o desenho mais o traço ocupam todas as colunas (100cqi);
+   *   - margem do começo: o traço do primeiro "4" encosta na margem;
+   *   - margem de cima: tira o respiro acima das letras, para o "404" começar
+   *     no alto e o texto abaixo dele caber na primeira tela no desktop. */
+  .nf {
+    --nf-code-draw: 1.543;
+    --nf-code-bearing: 0.018em;
+    --nf-code-ascent-gap: 0.1005em;
+    --nf-code-height: 0.685em;
+
+    min-block-size: var(--screen-height);
+  }
+
+  .nf__grid {
+    grid-template-rows: auto 1fr;
+    row-gap: var(--space-32);
+    min-block-size: var(--screen-height);
+    /* Em cima, o mesmo do hero (o header e um respiro); embaixo e entre o
+     * "404" e o texto, 32px: no desktop, a página cabe numa tela de 16:9. */
+    padding-block: var(--space-96) var(--space-32);
+  }
+
+  .nf__title {
+    grid-column: 1 / -1;
+    /* O h1 só carrega o Display: o tamanho e o peso vêm do span. */
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* D245: o contorno do "10+" do Sobre (D131), na largura de todas as colunas. */
+  .nf__code {
+    --spec-name: display-xxl;
+    /* O traço do "10+": --display-stroke-width (0,05em) do tamanho do display-xxl. */
+    --nf-stroke: calc(var(--display-xxl-size) * 0.05);
+    --text-outline-width: var(--nf-stroke);
+
+    display: block;
+    inline-size: fit-content;
+    margin-block-start: calc(var(--nf-stroke) / 2 - var(--nf-code-ascent-gap));
+    margin-inline-start: calc(var(--nf-stroke) / 2 - var(--nf-code-bearing));
+    font-size: calc((100cqi - var(--nf-stroke)) / var(--nf-code-draw));
+    white-space: nowrap;
+  }
+
+  /* O texto: como a chamada do hero (h5 até o desktop, h4 nele), em peso
+   * regular e no secundário; o link logo abaixo. Nas duas últimas colunas
+   * (celular: 2 e 3; tablet: 3 e 4; desktop: 4 e 5), alinhado por baixo. Os
+   * dois idiomas dividem a mesma célula (só um aparece). */
+  .nf__item {
+    display: grid;
+    grid-row: 2;
+    grid-column: 2 / -1;
+    align-self: end;
+    gap: var(--space-16);
+  }
+
+  .nf__message {
+    --spec-name: h5;
+
+    color: var(--color-text-secondary);
+    font-size: var(--text-h5-size);
+    line-height: var(--text-h5-leading);
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--text-h5-tracking);
+    text-wrap: pretty;
+  }
+
+  .nf__back {
+    justify-self: start;
+  }
+
+  /* A cópia em spec (hero-spec.ts): o texto e o contorno transparentes, só a
+   * caixa e a etiqueta aparecem (D154). As cópias perdem h1 e p (viram div). */
+  .nf :global(.hero-inspect) :is(.nf__code, .nf__message) {
+    color: transparent;
+    -webkit-text-stroke-color: transparent;
+  }
+
+  /* A caixa do "404" abraça o desenho com o contorno (as medidas acima), e
+   * não a linha do texto: a linha começa 0,1005em acima das letras (atrás do
+   * header) e o tracking negativo encurta a largura dela, e a caixa cortava o
+   * último "4". Na cópia, a caixa vira um bloco do tamanho do desenho, com as
+   * margens fechando a altura da linha (1lh): o "404" da cópia ocupa o mesmo
+   * espaço do original e nada abaixo dele se move. O flow-root impede as
+   * margens da caixa de se juntarem à margem negativa do "404". */
+  .nf :global(.hero-spec-copy) .nf__code {
+    display: flow-root;
+  }
+
+  .nf :global(.hero-spec-copy .nf__code .hero-inspect__box) {
+    display: block;
+    inline-size: calc(var(--nf-code-draw) * 1em + var(--nf-stroke));
+    block-size: calc(var(--nf-code-height) + var(--nf-stroke));
+    margin-block: calc(var(--nf-code-ascent-gap) - var(--nf-stroke) / 2)
+      calc(1lh - var(--nf-code-ascent-gap) - var(--nf-code-height) - var(--nf-stroke) / 2);
+    margin-inline-start: calc(var(--nf-code-bearing) - var(--nf-stroke) / 2);
+  }
+
+  /* A etiqueta do "404" fica abaixo da caixa, no vão antes do texto, e não em
+   * cima do desenho nem do logo. */
+  .nf :global(.nf__code .hero-inspect__label) {
+    inset-block: calc(100% + var(--space-4)) auto;
+  }
+
+  .nf :global(.hero-spec-copy) .nf__message {
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 48rem) {
+    .nf__item {
+      grid-column: 3 / -1;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .nf__item {
+      grid-column: 4 / -1;
+    }
+
+    .nf__message {
+      --spec-name: h4;
+
+      font-size: var(--text-h4-size);
+      line-height: var(--text-h4-leading);
+      letter-spacing: var(--text-h4-tracking);
+    }
+  }
+</style>

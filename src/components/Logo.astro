@@ -1,0 +1,40 @@
+---
+// Logo em currentColor: herda a cor do texto. O SVG vem do manifesto de mídia
+// (src/assets/brand/logo.svg). O viewBox corta a margem do arquivo original (16px
+// de cada lado), para a marca encostar na borda da caixa e do grid.
+import Svg from '../assets/brand/logo.svg';
+
+interface Props {
+  /** Altura: small (24px) ou large (48px). A largura segue a proporção. */
+  size?: 'small' | 'large';
+  /** Nome acessível. Sem ele, o logo é decorativo (esconde do leitor de tela). */
+  label?: string;
+}
+
+const { size = 'small', label } = Astro.props;
+---
+
+<Svg
+  class:list={['logo', `logo--${size}`]}
+  viewBox="16 0 168 82"
+  width="168"
+  height="82"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+/>
+
+<style>
+  .logo {
+    --logo-height: var(--space-24);
+    inline-size: auto;
+    block-size: var(--logo-height);
+    aspect-ratio: 168 / 82;
+    flex: none;
+  }
+
+  .logo--large {
+    --logo-height: var(--space-48);
+  }
+</style>

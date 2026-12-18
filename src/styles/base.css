@@ -1,0 +1,435 @@
+/*
+ * Base · reset e padrões do documento (etapa 2).
+ * Todos os valores saem de tokens.css.
+ */
+
+/* ── Reset ─────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  font-size: 100%; /* 16px: o rem do site todo (D12) */
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: var(--screen-height);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-p-size); /* 18px (D12) */
+  line-height: var(--text-p-leading);
+  font-weight: var(--text-p-weight);
+  letter-spacing: var(--text-p-tracking);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Imagem e vídeo mantêm a proporção quando a largura encolhe: o Astro sempre põe width e height. */
+img,
+video {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Titillium Web em tudo (D9): nem o código cai na fonte monoespaçada do sistema. */
+code,
+kbd,
+samp,
+pre {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+a {
+  color: inherit;
+}
+
+/* ── Content ───────────────────────────────────────────────────────────────
+ * Cada nível define tamanho e entrelinha juntos: a entrelinha é fixa (rem),
+ * então trocar só o tamanho deixaria as linhas encavaladas. No mobile, os
+ * títulos descem um passo (D28): quem troca é o tokens.css, não esta folha.
+ * As classes .text-* dão o mesmo estilo a outro elemento (ex.: um p com cara de h3).
+ */
+
+h1,
+.text-h1 {
+  font-size: var(--text-h1-size);
+  line-height: var(--text-h1-leading);
+  font-weight: var(--text-h1-weight);
+  letter-spacing: var(--text-h1-tracking);
+}
+
+h2,
+.text-h2 {
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-leading);
+  font-weight: var(--text-h2-weight);
+  letter-spacing: var(--text-h2-tracking);
+}
+
+h3,
+.text-h3 {
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-leading);
+  font-weight: var(--text-h3-weight);
+  letter-spacing: var(--text-h3-tracking);
+}
+
+h4,
+.text-h4 {
+  font-size: var(--text-h4-size);
+  line-height: var(--text-h4-leading);
+  font-weight: var(--text-h4-weight);
+  letter-spacing: var(--text-h4-tracking);
+}
+
+h5,
+.text-h5 {
+  font-size: var(--text-h5-size);
+  line-height: var(--text-h5-leading);
+  font-weight: var(--text-h5-weight);
+  letter-spacing: var(--text-h5-tracking);
+}
+
+h6,
+.text-h6 {
+  font-size: var(--text-h6-size);
+  line-height: var(--text-h6-leading);
+  font-weight: var(--text-h6-weight);
+  letter-spacing: var(--text-h6-tracking);
+}
+
+/* Títulos com linhas equilibradas; texto corrido sem palavra sozinha na última linha. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.text-h1,
+.text-h2,
+.text-h3,
+.text-h4,
+.text-h5,
+.text-h6 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.text-p {
+  font-size: var(--text-p-size);
+  line-height: var(--text-p-leading);
+  font-weight: var(--text-p-weight);
+  letter-spacing: var(--text-p-tracking);
+}
+
+small,
+.text-small {
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+  font-weight: var(--text-small-weight);
+  letter-spacing: var(--text-small-tracking);
+}
+
+figcaption,
+.text-caption {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-leading);
+  font-weight: var(--text-caption-weight);
+  letter-spacing: var(--text-caption-tracking);
+}
+
+/* Rótulo de seção (D58): small, peso 600, 0,08em e caixa alta. */
+.text-label {
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-leading);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: var(--text-label-case);
+}
+
+/* Texto selecionado (D104): fundo no azul da paleta e texto em #F3F3FF, o par
+ * do botão (7,8:1). O ::-moz-selection fica separado: um seletor que o
+ * navegador não conhece anularia a regra inteira. */
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+::-moz-selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Texto secundário: o passo de 64% (D13). */
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+/* Texto terciário: o passo de 32% (D102), só no que não precisa de leitura
+ * perfeita. */
+.text-tertiary {
+  color: var(--color-text-tertiary);
+}
+
+/* Texto corrido do case (pedido do Nathan): os parágrafos em secundário e o
+ * negrito (<strong>, em 600 como o "O desafio" do Contexto, D166) na cor
+ * principal. No contêiner dos parágrafos das seções (CaseSection); a introdução
+ * do case, o texto destacado (CaseHighlight) e as legendas ficam de fora, na
+ * cor principal. */
+.case-prose p {
+  color: var(--color-text-secondary);
+}
+
+.case-prose strong {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+/* ── Display ───────────────────────────────────────────────────────────────
+ * Sempre em span: as classes só valem num span. Se um Display fizer papel
+ * de título, o heading envolve o span. O tamanho usa cqi: precisa de um
+ * .grid (ou outro container) em volta.
+ */
+
+:where(span).display-hero {
+  font-size: var(--display-hero-size);
+  line-height: var(--display-hero-leading);
+  font-weight: var(--display-hero-weight);
+  letter-spacing: var(--display-hero-tracking);
+  white-space: nowrap; /* cada palavra numa linha, sem quebra no meio */
+}
+
+:where(span).display-xl {
+  font-size: var(--display-xl-size);
+  line-height: var(--display-xl-leading);
+  font-weight: var(--display-xl-weight);
+  letter-spacing: var(--display-xl-tracking);
+  text-wrap: wrap; /* quebra comum: o --display-xl-fit conta com ela */
+}
+
+:where(span).display-xxl {
+  font-size: var(--display-xxl-size);
+  line-height: var(--display-xxl-leading);
+  font-weight: var(--display-xxl-weight);
+  letter-spacing: var(--display-xxl-tracking);
+}
+
+:where(span).display-l {
+  font-size: var(--display-l-size);
+  line-height: var(--display-l-leading);
+  font-weight: var(--display-l-weight);
+  letter-spacing: var(--display-l-tracking);
+}
+
+:where(span).display-m {
+  font-size: var(--display-m-size);
+  line-height: var(--display-m-leading);
+  font-weight: var(--display-m-weight);
+  letter-spacing: var(--display-m-tracking);
+}
+
+:where(span).display-s {
+  font-size: var(--display-s-size);
+  line-height: var(--display-s-leading);
+  font-weight: var(--display-s-weight);
+  letter-spacing: var(--display-s-tracking);
+}
+
+/* ── Grid ──────────────────────────────────────────────────────────────────
+ * Container da página: margem, colunas e gap da faixa ativa, full bleed até
+ * 1920px e centralizado acima disso. Também é o container de consulta: o
+ * cqi dos Display mede a largura dele, sem as margens. Use um por seção,
+ * ocupando a largura do pai (como bloco, não dentro de um flex em linha).
+ * Cuidado: container-type cria contenção de estilo e de inline-size, e o
+ * efeito em bloco de contenção e empilhamento muda de navegador para
+ * navegador (Chrome 129+ e WebKit recentes não contêm position: fixed; motores
+ * antigos prendem). Header, overlays e o alvo do pin do GSAP ficam fora de um
+ * .grid, num wrapper de largura total. Na cortina, cada seção declara
+ * position: relative e um z-index, sem depender do .grid. Filho absolute pede
+ * position: relative no pai. O .grid não serve de subgrid, e a numeração de
+ * seção é escrita no texto: counter não atravessa a contenção de estilo.
+ */
+
+.grid {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  max-inline-size: var(--grid-max);
+  margin-inline: auto;
+  padding-inline: var(--grid-margin);
+}
+
+/* Grid aninhado: usa as mesmas colunas e o mesmo gap do .grid, ocupando a largura
+ * toda dele. Serve a uma lista ou a um título que precisa de colunas próprias,
+ * sem subgrid (o .grid tem contenção). Fica sem margem: a do .grid já está fora. */
+
+.grid-nested {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  grid-column: 1 / -1;
+}
+
+/* Seção com o fundo de grid (GridBackground.astro, D105). position: relative
+ * para a camada (absolute) cobrir a seção, e isolation para criar o contexto
+ * de empilhamento em que ela fica entre o fundo da seção e o conteúdo (z-index
+ * -1). Não muda layout nem a cortina. */
+
+/* Texto em contorno (D126, D127): o traço do modo outline da lente
+ * (--color-outline-text), de --line-width por padrão; a espessura muda com
+ * --text-outline-width (D131: --focus-width, --display-stroke-width). Onde não
+ * há text-stroke, o texto fica cheio. */
+@supports (-webkit-text-stroke: 1px) {
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: var(--text-outline-width, var(--line-width)) var(--color-outline-text);
+  }
+}
+
+.grid-bg-host {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Etiqueta de especificação (D121, D136; sugestão nos detalhes): a pílula azul
+ * da legenda da lente da foto do Sobre e das etiquetas do hero em spec. Fundo
+ * --color-spec-label (o azul, só de apoio) com o texto em --color-on-accent
+ * (7,8:1, AA); caption em 600, números tabulares, numa linha só. */
+.spec-label {
+  padding-inline: var(--space-4);
+  background: var(--color-spec-label);
+  border-radius: var(--radius-small);
+  color: var(--color-on-accent);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-small-leading);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--text-caption-tracking);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* D105: fundo sólido atrás de um bloco de texto, na cor de fundo da seção, para
+ * nenhuma linha do grid passar por trás das letras. A seção de outro fundo (a
+ * chamada, em #000000) troca o --grid-bg-backdrop no contêiner dela. */
+
+.grid-bg-text {
+  background-color: var(--grid-bg-backdrop, var(--color-bg));
+}
+
+/* Texto só para leitor de tela (D65: aviso de link externo, título de seção sem visual). */
+
+.visually-hidden {
+  position: absolute;
+  inline-size: var(--line-width);
+  block-size: var(--line-width);
+  margin: calc(var(--line-width) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Superfície ────────────────────────────────────────────────────────────
+ * Seção clara só quando Nathan pedir (D10). O data-surface='light' troca a
+ * camada semântica (tokens.css); aqui o elemento pinta o próprio fundo e o
+ * texto com ela, e os controles nativos do navegador seguem o claro. Só em
+ * contêiner de seção: nunca no html, no body nem no elemento focável.
+ */
+
+[data-surface='light'] {
+  color-scheme: light;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* ── Foco ──────────────────────────────────────────────────────────────────
+ * Contorno na cor do texto principal (D35): claro no fundo escuro e #111111
+ * na superfície clara. O azul sobre #111111 não chega a 3:1. O data-force só
+ * existe para o styleguide mostrar o estado sem teclado.
+ */
+
+main:focus {
+  outline: none; /* destino do skip link: foco só por tabindex, sem contorno */
+}
+
+:focus-visible,
+[data-force='focus'] {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* ── Movimento reduzido (D60) ──────────────────────────────────────────────
+ * Corta só o que se move e mantém opacidade e cor com um fade de 150ms.
+ * Transição: só as propriedades de cor e opacidade seguem, em
+ * --duration-short; deslocamento, escala e tamanho viram corte seco, porque
+ * deixam de ter transição. Animação por tempo em CSS e o scroll-behavior do
+ * CSS também são cortados. Componente com movimento esconde o estado inicial
+ * só com prefers-reduced-motion: no-preference, para aparecer pronto aqui.
+ * Fora do alcance deste bloco, e a cargo de cada componente (etapa 4):
+ * animação ligada ao scroll (animation-timeline), scrollTo/scrollIntoView com
+ * behavior 'smooth' explícito, Lottie e vídeo.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--duration-instant) !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property:
+      opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
+      stroke !important;
+    transition-duration: var(--duration-short) !important;
+    transition-delay: 0s !important;
+  }
+
+  /* Transição de página (View Transitions): os pseudo-elementos não casam com *. */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

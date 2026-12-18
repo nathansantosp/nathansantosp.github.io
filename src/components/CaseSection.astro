@@ -1,0 +1,354 @@
+---
+// Uma seção da narrativa do case (etapa 5a; seção 9 do PLANO, item 6): número
+// e título em destaque, o texto, um link para fora (opcional) e a mídia
+// (CaseMedia). Também serve aos blocos só de texto (sem título) e só de mídia.
+//
+// D168: número, título e texto são um bloco só (.case-section__block): um
+// fundo sólido único (.grid-bg-text) e uma só marca do fundo de grid
+// (data-grid-edge), então nenhuma linha horizontal passa entre o número e o
+// título nem entre o título e o texto; as linhas ficam acima e abaixo do bloco.
+// O número (01, 02…) fica acima do título, em terciário, fora do nome
+// acessível do h2 (como os rótulos de seção da home). O título no h3 (D168).
+//
+// Colunas (D179): o texto abaixo do título, em todas as larguras. No desktop,
+// o bloco nas colunas 3 e 4 (a 1 é do índice fixo; a 2 e a 5 ficam para os
+// destaques, D188); no tablet, nas colunas 2 e 3; no celular, na largura toda.
+// Sem título, o texto fica nas mesmas colunas. A mídia vem abaixo, nas
+// colunas do corpo (CaseMedia: 2 a 5 no desktop, a largura toda abaixo).
+//
+// Lista (5c, opcional): depois do bloco, uma <ul> em destaque, cada item como
+// um big number menor (BigNumber size="s": o começo do item em display-s e o
+// resto abaixo), como "2,8" / "na Play Store". Nas colunas 2 a 5 do desktop,
+// uma por item (como os big numbers do Impacto), 2 × 2 na largura toda do
+// tablet e um por linha no celular. Cada item numa caixa da cor inversa ao
+// fundo (pedido do Nathan: no fundo escuro, --paper com o texto em --ink; o
+// valor e a legenda), com --space-64 de respiro em cima e embaixo e
+// --space-24 dos lados (pedido do Nathan) e o raio do template
+// (--radius-small); as caixas de uma fileira têm a mesma altura. A caixa
+// inteira entra como um bloco (data-reveal, pedido do Nathan), uma depois da
+// outra (--enter-stagger, o escalonamento dos big numbers); o texto de dentro
+// não tem entrada própria (BigNumber enter={false}). O valor fica em display-s, até o tamanho em que uma palavra de ~12
+// letras ("Atendimento") cabe na caixa (a largura dela / 6): nas 4 colunas do
+// desktop, ele diminui um pouco.
+//
+// Negrito no parágrafo (5c, CaseParagraph): um parágrafo pode vir em partes,
+// texto e { strong } (renderizado em <strong>, em 600 como o "O desafio" do
+// Contexto, D166; sem HTML cru).
+//
+// Cor do texto (pedido do Nathan): os parágrafos em --color-text-secondary e o
+// negrito em --color-text (.case-prose, base.css). A introdução do case fica
+// toda em --color-text (D229, Case.astro).
+//
+// Faixa de telas presa (5c, item 'strip' da mídia; CaseStrip.astro): fora do
+// grupo de mídia, na largura toda do grid; a seção corta o que sai pelas
+// laterais (overflow-x: clip, sem área de rolagem).
+//
+// layout 'aside' (5c, sugestão): no desktop, o bloco nas colunas 4 e 5, preso
+// abaixo do header (--case-index-top) até o fim da seção, e a mídia na coluna
+// 2, na altura da tela menos o header fixo (D230; a largura pela proporção,
+// até 2 colunas), lado a lado com ele. No tablet, empilhado, com a mídia na
+// coluna 2 (alinhada ao texto) e na mesma altura; no celular, empilhado como
+// as outras.
+//
+// Espaço dentro da seção (pedido do Nathan): texto, caixas, mídia e o bloco que
+// continua a seção (sem título, logo depois dela) ficam todos a --case-flow-gap
+// (48px) um do outro; o espaço grande (--case-block-space) é só entre seções.
+//
+// O id vai no h2: é a âncora do índice, com o respiro do header fixo
+// (scroll-margin). indexName liga a seção à linha de progresso do item dela no
+// índice (view-timeline-name; CaseIndex.astro).
+//
+// Cada seção tem o próprio fundo de grid, sem a divisa no topo (D207: as
+// linhas do conteúdo, abaixo da seção anterior e acima desta, bastam; com
+// seam, logo abaixo do vídeo por scroll, a divisa marca o pé do painel), e o bloco
+// entra de baixo para cima ao chegar na tela (src/scripts/reveal.ts, D169).
+import type {
+  CaseLink,
+  CaseListItem,
+  CaseMedia as Media,
+  CaseParagraph,
+  CaseStrip as Strip,
+} from '../data/cases/types';
+import BigNumber from './BigNumber.astro';
+import CaseMedia from './CaseMedia.astro';
+import CaseStrip from './CaseStrip.astro';
+import GridBackground from './GridBackground.astro';
+import TextLink from './TextLink.astro';
+
+interface Props {
+  /** Título da seção; sem ele, um bloco só de texto ou só de mídia. */
+  title?: string;
+  /** Número da seção, como "01". */
+  number?: string;
+  /** id do título: a âncora do índice e o aria-labelledby da seção. */
+  id?: string;
+  /** Nome da linha do tempo de leitura (view-timeline), como "--case-index-secao-01". */
+  indexName?: string;
+  /** Parágrafos; cada um, texto ou partes com negrito (CaseParagraph). */
+  text?: CaseParagraph[];
+  /** Lista depois dos parágrafos, com o começo de cada item em negrito. */
+  list?: CaseListItem[];
+  link?: CaseLink;
+  media?: Media[];
+  /** 'aside': texto preso nas colunas 4 e 5 e a mídia na coluna 2 (desktop). */
+  layout?: 'aside';
+  /** Divisa do fundo de grid no topo (logo abaixo do vídeo por scroll). Padrão: false (D207). */
+  seam?: boolean;
+  /** Continua a seção anterior (bloco sem título): o topo usa o gap da seção, não o espaço entre seções. */
+  continues?: boolean;
+  /** A próxima seção continua esta: o pé usa o gap da seção. */
+  continued?: boolean;
+}
+
+const {
+  title,
+  number,
+  id,
+  indexName,
+  text = [],
+  list = [],
+  link,
+  media = [],
+  layout,
+  seam = false,
+  continues = false,
+  continued = false,
+} = Astro.props;
+const hasText = text.length > 0 || Boolean(link);
+const strips = media.filter((item): item is Strip => item.type === 'strip');
+const group = media.filter((item) => item.type !== 'strip');
+---
+
+<section
+  class:list={[
+    'case-section',
+    'grid-bg-host',
+    {
+      'case-section--untitled': !title,
+      'case-section--aside': layout === 'aside',
+      'case-section--strip': strips.length > 0,
+      'case-section--continues': continues,
+      'case-section--continued': continued,
+    },
+  ]}
+  aria-labelledby={title ? id : undefined}
+  style={indexName ? `view-timeline-name: ${indexName}` : undefined}
+  data-case-index-subject={indexName ? '' : undefined}
+>
+  <GridBackground {seam} />
+  <div class="grid case-section__grid">
+    {(title || hasText) && (
+      <div class="case-section__block grid-bg-text" data-reveal data-grid-edge>
+        {title && (
+          <h2 class="case-section__title text-h3" id={id}>
+            {number && (
+              <span class="case-section__number text-label" aria-hidden="true">
+                {number}
+              </span>
+            )}
+            <span class="case-section__heading">{title}</span>
+          </h2>
+        )}
+        {hasText && (
+          <div class="case-section__text case-prose">
+            {text.map((paragraph) => (
+              <p>
+                {typeof paragraph === 'string'
+                  ? paragraph
+                  : paragraph.map((part) =>
+                      typeof part === 'string' ? part : <strong>{part.strong}</strong>,
+                    )}
+              </p>
+            ))}
+            {link && (
+              <p class="case-section__link">
+                <TextLink href={link.href} external arrow>
+                  {link.label}
+                </TextLink>
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    )}
+    {list.length > 0 && (
+      <ul class="case-section__list" role="list" data-grid-edge>
+        {list.map((item, index) => (
+          <li
+            class="case-section__list-item"
+            style={`--reveal-delay: calc(var(--enter-stagger) * ${index})`}
+            data-reveal
+          >
+            <BigNumber value={item.strong} size="s" enter={false}>
+              {item.text}
+            </BigNumber>
+          </li>
+        ))}
+      </ul>
+    )}
+    {group.length > 0 && <CaseMedia items={group} />}
+    {strips.map((strip) => (
+      <CaseStrip label={strip.label} items={strip.items} />
+    ))}
+  </div>
+</section>
+
+<style>
+  .case-section {
+    background: var(--color-bg);
+  }
+
+  .case-section__grid {
+    row-gap: var(--case-flow-gap);
+    padding-block: var(--case-block-space);
+  }
+
+  /* Bloco que continua a seção anterior (sem título): o espaço entre os dois
+   * é o gap da seção (--case-flow-gap), o mesmo de texto, caixas e imagem; o
+   * pé da anterior e o topo deste perdem o respiro entre seções. */
+  .case-section--continued .case-section__grid {
+    padding-block-end: 0;
+  }
+
+  .case-section--continues .case-section__grid {
+    padding-block-start: var(--case-flow-gap);
+  }
+
+  /* O bloco: número, título e texto, um embaixo do outro no celular. */
+  .case-section__block {
+    display: grid;
+    grid-column: 1 / -1;
+    row-gap: var(--space-32);
+    align-items: start;
+  }
+
+  .case-section__title {
+    display: grid;
+    justify-items: start;
+    row-gap: var(--space-16);
+    scroll-margin-block-start: var(--case-index-top);
+  }
+
+  .case-section__number {
+    color: var(--color-text-tertiary);
+  }
+
+  .case-section__text {
+    display: grid;
+    row-gap: var(--space-24);
+    justify-items: start;
+  }
+
+  /* Lista em destaque (5c): como os big numbers, um por linha no celular; as
+   * caixas separadas pelo gap do grid. */
+  .case-section__list {
+    /* A largura do texto numa caixa (cqi do .grid; 1 por linha no celular). */
+    --case-list-box: calc(100cqi - 2 * var(--space-24));
+
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--grid-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cada item numa caixa da cor inversa ao fundo (pedido do Nathan): o valor e
+   * a legenda na cor do fundo. O fundo sólido do big number (.grid-bg-text)
+   * fica na cor da caixa. */
+  .case-section__list-item {
+    --grid-bg-backdrop: var(--color-text);
+
+    display: grid;
+    padding: var(--space-64) var(--space-24);
+    border-radius: var(--radius-small);
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .case-section__list-item :global(.big-number__label) {
+    color: inherit;
+  }
+
+  .case-section__list-item :global(.big-number__value) {
+    font-size: min(var(--display-s-size), var(--case-list-box) / 6);
+  }
+
+  /* A seção com a faixa presa: corta o que sai pelas laterais da tela. */
+  .case-section--strip {
+    overflow-x: clip;
+  }
+
+  /* Presa, a faixa desconta das margens o header e o vão acima das telas
+   * (--strip-lead, CaseStrip): o espaço visível é o das outras mídias. */
+  .case-section__grid > :global(.case-strip) {
+    margin-block-start: calc(var(--space-16) - var(--strip-lead, 0px));
+  }
+
+  /* Tablet (D179): o bloco, com o texto abaixo do título, nas colunas 2 e 3. */
+  @media (min-width: 48rem) {
+    .case-section__block {
+      grid-column: 2 / span 2;
+    }
+
+    /* 2 × 2 na largura toda, 2 colunas do grid cada (como os big numbers). */
+    .case-section__list {
+      --case-list-box: calc((100cqi - var(--grid-gap)) / 2 - 2 * var(--space-24));
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* aside, no tablet (empilhado): a mídia começa na coluna 2, alinhada ao
+     * texto, e cabe na altura da tela menos o header fixo (a largura pela proporção). */
+    .case-section--aside .case-section__grid > :global(.case-media) {
+      grid-column: 2 / -1;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case-section--aside :global(.case-media__item) {
+      grid-column: 1 / -1;
+    }
+
+    .case-section--aside :global(.case-media__plate) {
+      justify-items: start;
+    }
+
+    .case-section--aside :global(.lottie) {
+      inline-size: min(100%, (var(--screen-height) - var(--header-height)) * var(--lottie-ratio));
+      max-inline-size: none;
+      margin-inline: 0;
+    }
+  }
+
+  /* Desktop (D179): nas colunas 3 e 4. */
+  @media (min-width: 75rem) {
+    .case-section__block {
+      grid-column: 3 / span 2;
+    }
+
+    /* Nas colunas 2 a 5, uma por item. */
+    .case-section__list {
+      --case-list-box: calc((100cqi - 4 * var(--grid-gap)) / 5 - 2 * var(--space-24));
+
+      grid-column: 2 / -1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* aside: o texto nas colunas 4 e 5, preso até o fim da seção (a linha do
+     * grid tem a altura da mídia), e a mídia na coluna 2, na altura da tela menos
+     * o header fixo. */
+    .case-section--aside .case-section__block {
+      position: sticky;
+      inset-block-start: var(--case-index-top);
+      grid-row: 1;
+      grid-column: 4 / span 2;
+      align-self: start;
+    }
+
+    .case-section--aside .case-section__grid > :global(.case-media) {
+      grid-row: 1;
+      grid-column: 2 / span 2;
+      margin-block-start: 0;
+    }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+// Botão azul, com texto paper. Com href vira link; sem, é um <button>.
+// O azul só entra como fundo; hover inverte para o par texto/fundo.
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'a'> {
+  href?: string;
+  /** Seta à direita, para o CTA. */
+  arrow?: boolean;
+  /** Só no <button>. */
+  disabled?: boolean;
+  type?: 'button' | 'submit';
+}
+
+const {
+  href,
+  arrow = false,
+  disabled = false,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+{href ? (
+  <a class:list={['button', className]} href={href} {...rest}>
+    <slot />
+    {arrow && <Icon />}
+  </a>
+) : (
+  <button class:list={['button', className]} type={type} disabled={disabled} {...(rest as object)}>
+    <slot />
+    {arrow && <Icon />}
+  </button>
+)}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    min-block-size: var(--space-48);
+    padding: var(--space-12) var(--space-24);
+    border: 0;
+    border-radius: var(--radius-small);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-p-size);
+    line-height: var(--text-p-leading);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color var(--duration-short) var(--ease-standard),
+      background-color var(--duration-short) var(--ease-standard);
+  }
+
+  .button:hover,
+  .button[data-force='hover'] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .button:active,
+  .button[data-force='active'] {
+    background: var(--color-pressed);
+    color: var(--color-bg);
+  }
+
+  /* D103: o texto do desabilitado em terciário (desabilitado não precisa de contraste). */
+  .button:disabled {
+    background: var(--color-surface-solid); /* D105 (sugestão): opaco, a mesma cor sobre o fundo */
+    color: var(--color-text-tertiary);
+    cursor: not-allowed;
+  }
+</style>

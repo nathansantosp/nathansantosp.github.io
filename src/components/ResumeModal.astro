@@ -1,0 +1,130 @@
+---
+// Prévia do currículo (D78). Um <dialog> modal com o PDF num <iframe>, e dois
+// botões flutuantes no alto, à direita: baixar (azul) e fechar (inverso).
+// Quem abre é o link do rodapé (data-resume-open), que continua um <a href
+// download> para o PDF. O script (resume-modal.ts) só intercepta o clique
+// onde o navegador mostra PDF na página (navigator.pdfViewerEnabled); no resto
+// (a maioria dos celulares) e sem JavaScript, o link baixa o arquivo direto.
+// O PDF do idioma certo vem do próprio link; o iframe só carrega na abertura,
+// para não pesar a home. Um por página.
+import { getLocale, useTranslations, type Locale } from '../i18n/ui';
+import IconButton from './IconButton.astro';
+
+interface Props {
+  locale?: Locale;
+  /** PDF do exemplo estático (styleguide). Na home, o link que abre define. */
+  href?: string;
+}
+
+const { locale = getLocale(Astro.currentLocale), href } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<dialog class="resume-modal" aria-label={t('resume.title')} data-resume-modal>
+  <iframe class="resume-modal__frame" title={t('resume.frame')} data-resume-frame></iframe>
+  <div class="resume-modal__actions">
+    <IconButton
+      name="download"
+      label={t('resume.download')}
+      href={href ?? '#'}
+      download
+      data-resume-download
+    />
+    <IconButton name="close" variant="inverse" label={t('resume.close')} data-resume-close />
+  </div>
+</dialog>
+
+<script>
+  import { setupResumeModal } from '../scripts/resume-modal';
+
+  setupResumeModal();
+</script>
+
+<style>
+  /* O próprio <dialog> é o painel; o fundo clicável é o ::backdrop. */
+  .resume-modal {
+    box-sizing: border-box;
+    inline-size: min(calc(100% - var(--space-32)), 64rem);
+    block-size: calc(100% - var(--space-32));
+    max-inline-size: none;
+    max-block-size: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    color: var(--color-text);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .resume-modal[data-state='open'] {
+    opacity: 1;
+  }
+
+  .resume-modal[data-state='closing'] {
+    opacity: 0;
+    transition-duration: var(--duration-short);
+    transition-timing-function: var(--ease-exit);
+  }
+
+  .resume-modal::backdrop {
+    background: var(--color-scrim);
+    opacity: 0;
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .resume-modal[data-state='open']::backdrop {
+    opacity: 1;
+  }
+
+  .resume-modal[data-state='closing']::backdrop {
+    opacity: 0;
+    transition-duration: var(--duration-short);
+    transition-timing-function: var(--ease-exit);
+  }
+
+  .resume-modal__frame {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    background: var(--color-surface);
+  }
+
+  /* Por cima do PDF. O recuo à direita deixa a barra de rolagem do leitor livre. */
+  .resume-modal__actions {
+    position: absolute;
+    inset-block-start: var(--space-16);
+    inset-inline-end: var(--space-24);
+    display: flex;
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 48rem) {
+    .resume-modal {
+      block-size: calc(100% - var(--space-64));
+    }
+
+    .resume-modal__actions {
+      inset-inline-end: var(--space-32);
+    }
+  }
+
+  /* O fundo da página não rola com o modal aberto. A calha da barra de rolagem
+     fica reservada, para a página não dar um salto de largura. */
+  :global(html[data-modal-open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* Movimento reduzido (D60): o base.css já deixa só opacidade, com 150ms. */
+  @media (prefers-reduced-motion: reduce) {
+    .resume-modal,
+    .resume-modal::backdrop {
+      transition-duration: var(--duration-short);
+    }
+  }
+</style>

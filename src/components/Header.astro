@@ -1,0 +1,204 @@
+---
+// Header parado, no grid (D62): logo à esquerda; navegação e LangToggle nas
+// últimas colunas, em space-between. Cada um num box. Sem barra
+// sólida: o fundo é só o do box. Fica fixo no topo e fora de qualquer .grid
+// (o container-type do .grid muda o bloco de contenção de position: fixed).
+// Some no scroll para baixo e volta no scroll para cima (src/scripts/header.ts):
+// o script só troca o data-state, e o movimento é deste CSS. Sem JavaScript, fica
+// parado e visível. O header inline (styleguide) não se move.
+import { getLocale, localePath, useTranslations, withBase, type Locale } from '../i18n/ui';
+import LangToggle from './LangToggle.astro';
+import Logo from './Logo.astro';
+import NavLink from './NavLink.astro';
+
+interface Props {
+  locale?: Locale;
+  /** Caminho da página sem o prefixo de idioma, para o LangToggle. */
+  path?: string;
+  /** Item atual da navegação. */
+  current?: 'cases' | 'about';
+  /**
+   * Página de case (D45): o slug do case. O Cases leva ao item dele na timeline
+   * (#cases-<slug>) e fica marcado como a seção atual (aria-current="true", não
+   * "page": o link é para a home).
+   */
+  caseSlug?: string;
+  /** Idiomas em que a página existe, para o LangToggle. Padrão: todos. */
+  alternates?: readonly Locale[];
+  /** Fora de position: fixed, no fluxo da página. Só para documentar. */
+  inline?: boolean;
+}
+
+const {
+  locale = getLocale(Astro.currentLocale),
+  path = '/',
+  current,
+  caseSlug,
+  alternates,
+  inline = false,
+} = Astro.props;
+const t = useTranslations(locale);
+const home = withBase(localePath(locale, '/'));
+const items = [
+  {
+    id: 'cases',
+    href: caseSlug ? `${home}#cases-${caseSlug}` : `${home}#cases`,
+    label: t('nav.cases'),
+  },
+  { id: 'about', href: `${home}#sobre`, label: t('nav.about') },
+] as const;
+---
+
+<header
+  class:list={['header', { 'header--inline': inline }]}
+  data-header-scroll={inline ? undefined : ''}
+>
+  <div class="header__start">
+    <a class="header__box header__logo" href={home} aria-label={t('logo.home')}>
+      <Logo />
+    </a>
+  </div>
+  <div class="header__end">
+    <nav class="header__box" aria-label={t('nav.label')}>
+      <ul class="header__list">
+        {items.map((item) => (
+          <li>
+            <NavLink
+              href={item.href}
+              current={item.id === current ? (caseSlug ? 'true' : true) : false}
+            >
+              {item.label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="header__box">
+      <LangToggle {locale} {path} {alternates} />
+    </div>
+  </div>
+</header>
+
+<script>
+  import { setupHeader } from '../scripts/header';
+
+  // Um por página; a 404 tem um por idioma (só o do idioma ativo aparece).
+  for (const header of document.querySelectorAll<HTMLElement>('[data-header-scroll]'))
+    setupHeader(header);
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--layer-header);
+    /* As mesmas colunas do .grid (D62): o logo no início, e a navegação e o
+     * LangToggle nas últimas colunas, em space-between. */
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--grid-gap);
+    align-items: center;
+    inline-size: 100%;
+    max-inline-size: var(--grid-max);
+    margin-inline: auto;
+    padding: var(--space-16) var(--grid-margin);
+    /* O vazio entre os boxes não bloqueia o clique no que passa por baixo. */
+    pointer-events: none;
+    /* Volta: na hora, com a curva de entrada. */
+    transition:
+      transform var(--duration-short) var(--ease-enter),
+      opacity var(--duration-short) var(--ease-enter);
+    will-change: transform;
+  }
+
+  /* Some: mais devagar que o scroll, com a curva de saída (D61). */
+  .header[data-state='hidden'] {
+    transform: translate3d(0, -100%, 0);
+    transition-duration: var(--duration-long);
+    transition-timing-function: var(--ease-exit);
+  }
+
+  /* D60: sem deslocamento; o header só some num fade de --duration-short (base.css). */
+  @media (prefers-reduced-motion: reduce) {
+    .header[data-state='hidden'] {
+      transform: none;
+      opacity: 0;
+    }
+
+    .header[data-state='hidden'] .header__box {
+      pointer-events: none;
+    }
+  }
+
+  .header--inline {
+    position: relative;
+    transition: none;
+    will-change: auto;
+  }
+
+  .header__box {
+    display: flex;
+    align-items: center;
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border-radius: var(--radius-small);
+    pointer-events: auto;
+  }
+
+  .header__logo {
+    padding: var(--space-8) var(--space-12);
+    color: var(--color-text);
+  }
+
+  /* Celular (3 colunas): as colunas 2 e 3 são mais estreitas que a navegação e o
+   * idioma juntos, então o grupo fica alinhado à direita da linha toda, e o logo
+   * na coluna 1. */
+  .header__start {
+    display: flex;
+    align-items: center;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .header__end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  /* Tablet (4 colunas): logo na 1 e na 2, o resto na 3 e na 4. */
+  @media (min-width: 48rem) {
+    .header__start {
+      grid-column: 1 / span 2;
+    }
+
+    .header__end {
+      grid-column: 3 / -1;
+      justify-self: stretch;
+    }
+  }
+
+  /* Desktop (5 colunas): logo nas 3 primeiras, o resto nas 2 últimas. */
+  @media (min-width: 75rem) {
+    .header__start {
+      grid-column: 1 / span 3;
+    }
+
+    .header__end {
+      grid-column: 4 / -1;
+    }
+  }
+
+  .header__list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+</style>

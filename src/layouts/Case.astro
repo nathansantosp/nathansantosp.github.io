@@ -1,0 +1,301 @@
+---
+// Página de case (etapa 5a). Ordem da seção 9 do PLANO (D4):
+//   1. título e chamada (CaseHero; lado a lado com os anos e a empresa no
+//      desktop e saída no scroll, D165)
+//   2. imagem ou vídeo de destaque (CaseMedia, priority: o LCP), na largura
+//      toda (D177)
+//   3. big numbers (BigNumber, D48), 4. introdução ("Contexto e desafio") e
+//      5. ficha técnica (CaseFacts): três linhas de resumo (CaseRow), sem
+//      rótulo visível (D163)
+//   6. o conteúdo, em blocos (CaseSection, CaseHighlight e, 5c, o vídeo que
+//      avança com o scroll, CaseScrub)
+//   7. case anterior e próximo (CaseNav, D152)
+// Do Impacto ao fim do case, o corpo (.case__body): no desktop de 5 colunas, o
+// índice fixo na coluna 1 (CaseIndex, D162). Colunas (D179, D188): títulos e
+// textos das seções nas colunas 3 e 4 do desktop (Contexto e Ficha nas 2 a 5, D202) e 2 e 3 do
+// tablet; os destaques (big numbers, texto destacado e mídia) nas 2 a 5 do
+// desktop e na largura toda do tablet. O corpo declara o timeline-scope com
+// as view-timelines do índice, para a linha de progresso (D175).
+// D187: as três linhas de resumo são um item só no índice, "00 Introdução": o
+// bloco delas (.case__summary) é a seção do item e a view-timeline dele.
+// Toda imagem é um link para o arquivo grande, em nova aba (D184); com
+// JavaScript, o clique comum abre ampliada com zoom (ImageViewer, D170, D173).
+// Header, rodapé e fundo de grid como na home. O "Cases" do header leva ao item
+// do case na timeline (D45). Prévia de link própria (D41).
+//
+// O idioma vem da rota; a página em inglês (/en/case/…/, etapa 6) usa este mesmo
+// layout com content.en. Um case sem a versão num idioma (nenhum, desde a etapa
+// 6) levaria o PT/EN à home desse idioma e não anunciaria a versão (alternates).
+import BigNumber from '../components/BigNumber.astro';
+import CaseFacts from '../components/CaseFacts.astro';
+import CaseHero from '../components/CaseHero.astro';
+import CaseHighlight from '../components/CaseHighlight.astro';
+import CaseIndex, { type CaseIndexItem } from '../components/CaseIndex.astro';
+import CaseMedia from '../components/CaseMedia.astro';
+import CaseNav from '../components/CaseNav.astro';
+import CaseRow from '../components/CaseRow.astro';
+import CaseScrub from '../components/CaseScrub.astro';
+import CaseSection from '../components/CaseSection.astro';
+import CursorLabel from '../components/CursorLabel.astro';
+import GridBackground from '../components/GridBackground.astro';
+import Header from '../components/Header.astro';
+import ImageViewer from '../components/ImageViewer.astro';
+import ResumeModal from '../components/ResumeModal.astro';
+import SkipLink from '../components/SkipLink.astro';
+import Footer from '../components/sections/Footer.astro';
+import { timelineItemOf } from '../data/cases';
+import type { CaseContent, CaseEntry } from '../data/cases/types';
+import { locales, useTranslations, type Locale } from '../i18n/ui';
+import Base from './Base.astro';
+import '../styles/reveal.css';
+
+interface Props {
+  entry: CaseEntry;
+  content: CaseContent;
+  locale: Locale;
+}
+
+const { entry, content, locale } = Astro.props;
+
+// D205: as 2 linhas do título da abertura têm de formar o título inteiro.
+if (content.titleLines.join(' ') !== content.title) {
+  throw new Error(`Case "${entry.slug}": titleLines não forma o title.`);
+}
+const t = useTranslations(locale);
+const item = timelineItemOf(entry.slug, locale);
+const path = `/case/${entry.slug}/`;
+const alternates = locales.filter((l) => Boolean(entry.content[l]));
+
+/** Nome da view-timeline de uma âncora do índice (D175). */
+const timelineOf = (id: string) => `--case-index-${id}`;
+
+/** Numeração das seções com título: 01, 02… */
+let sectionCount = 0;
+const blocks = content.blocks.map((block) => {
+  if (block.kind !== 'section') return { block };
+  sectionCount += 1;
+  const number = String(sectionCount).padStart(2, '0');
+  return { block, number, id: `secao-${number}` };
+});
+
+/**
+ * Itens do índice (D162, D186, D187): "00 Introdução" (as três linhas de
+ * resumo; a âncora é a primeira, o Impacto) e as seções, com o nome curto de
+ * cada uma (indexLabel), diferente do título.
+ */
+const introTimeline = timelineOf('introducao');
+const indexItems: CaseIndexItem[] = [
+  { id: 'impacto', number: '00', label: t('case.index.intro'), timeline: introTimeline },
+  ...blocks.flatMap(({ block, number, id }) =>
+    block.kind === 'section' && number && id
+      ? [{ id, number, label: block.indexLabel, timeline: timelineOf(id) }]
+      : [],
+  ),
+];
+const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline).join(', ')}`;
+---
+
+<Base
+  title={content.meta.title}
+  description={content.meta.description}
+  {alternates}
+  ogType="article"
+  image={{ src: content.meta.image, alt: content.meta.imageAlt, width: 1200, height: 630 }}
+>
+  <SkipLink />
+  <Header {locale} {path} current="cases" caseSlug={entry.slug} {alternates} />
+  <main id="conteudo" tabindex="-1">
+    <article class="case">
+      <header class="case__top grid-bg-host">
+        <GridBackground />
+        <div class="grid case__top-grid">
+          <CaseHero
+            title={content.titleLines}
+            line={content.line}
+            years={item.years}
+            company={item.company}
+          />
+          <CaseMedia items={[content.feature]} priority wide />
+        </div>
+      </header>
+
+      <div class="case__body" style={timelineScope}>
+        <div
+          class="case__summary grid-bg-host"
+          style={`view-timeline-name: ${introTimeline}`}
+          data-case-index-subject
+        >
+          {/* D207: sem a divisa no topo; as linhas do conteúdo bastam. */}
+          <GridBackground seam={false} />
+          <div class="grid case__summary-grid">
+            <CaseRow label={t('case.impact')} id="impacto" reveal={false}>
+              <div class="case__numbers">
+                {content.numbers.map((number, index) => (
+                  <BigNumber value={number.value} {index} gridEdge>
+                    {number.label}
+                  </BigNumber>
+                ))}
+              </div>
+            </CaseRow>
+            <CaseRow label={t('case.context')} id="contexto" width="text">
+              <div class="case__intro">
+                {content.intro.map((paragraph) => (
+                  <p class="grid-bg-text">{paragraph}</p>
+                ))}
+              </div>
+            </CaseRow>
+            <CaseRow label={t('case.facts')} id="ficha" width="text">
+              <CaseFacts facts={content.facts} role={item.role} />
+            </CaseRow>
+          </div>
+        </div>
+
+        {blocks.map(({ block, number, id }, index) => {
+          // Logo abaixo do vídeo por scroll, a divisa do fundo de grid no topo
+          // do bloco marca o pé do painel (pedido do Nathan).
+          const seam = blocks[index - 1]?.block.kind === 'scrub';
+          // Bloco sem título (texto ou mídia) logo depois de uma seção ou de outro bloco sem título:
+          // continua a seção, com o gap interno dela (--case-flow-gap), não o espaço entre seções.
+          const isFlow = (kind?: string) =>
+            kind === 'section' || kind === 'text' || kind === 'media';
+          const continues =
+            (block.kind === 'text' || block.kind === 'media') &&
+            isFlow(blocks[index - 1]?.block.kind);
+          const next = blocks[index + 1]?.block.kind;
+          const continued = (next === 'text' || next === 'media') && isFlow(block.kind);
+          if (block.kind === 'highlight') return <CaseHighlight text={block.text} {seam} />;
+          if (block.kind === 'scrub')
+            return <CaseScrub src={block.src} label={block.label} colors={block.colors} />;
+          if (block.kind === 'media')
+            return <CaseSection media={block.media} {seam} {continues} {continued} />;
+          if (block.kind === 'text')
+            return <CaseSection text={block.text} {seam} {continues} {continued} />;
+          return (
+            <CaseSection
+              title={block.title}
+              {number}
+              {id}
+              indexName={id ? timelineOf(id) : undefined}
+              text={block.text}
+              list={block.list}
+              link={block.link}
+              media={block.media}
+              layout={block.layout}
+              {seam}
+              {continued}
+            />
+          );
+        })}
+        <CaseIndex items={indexItems} />
+      </div>
+    </article>
+  </main>
+  <CaseNav slug={entry.slug} />
+  <Footer />
+  <CursorLabel />
+  <ResumeModal />
+  <ImageViewer />
+</Base>
+
+<script>
+  import { setupReveal } from '../scripts/reveal';
+
+  setupReveal();
+</script>
+
+<style>
+  .case__top,
+  .case__summary {
+    background: var(--color-bg);
+  }
+
+  /* D165: o que sai pelas laterais na abertura é cortado aqui, sem rolagem
+   * lateral da página. */
+  .case__top {
+    overflow-x: clip;
+  }
+
+  /* A chamada desce mais devagar que o scroll e passa por baixo do destaque. */
+  .case__top-grid > :global(.case-media) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* O índice (CaseIndex) é uma camada absoluta sobre o corpo inteiro. */
+  .case__body {
+    position: relative;
+  }
+
+  /* D175: a view-timeline de cada item do índice lê a passagem da seção dele por
+   * --case-index-line da altura da tela (uma faixa de 1%, para a faixa não
+   * ter altura zero). O nome vem no style da seção (o resumo, aqui, e o
+   * CaseSection). */
+  .case__body :global([data-case-index-subject]) {
+    view-timeline-inset: var(--case-index-line) calc(100% - var(--case-index-line) - 1%);
+  }
+
+  /* Abaixo do header fixo, com o respiro de um bloco. */
+  .case__top-grid {
+    row-gap: var(--space-48);
+    padding-block: calc(var(--header-height) + var(--space-48)) var(--space-48);
+  }
+
+  .case__summary-grid {
+    row-gap: var(--case-block-space);
+    padding-block: var(--case-block-space);
+  }
+
+  /* Big numbers em 2 × 2 do tablet em diante (2 colunas do grid cada, no
+   * desktop as colunas 2 e 3 e as 4 e 5); no celular, um por linha. D236:
+   * cada um com 24px em cima e embaixo e as bordas como linhas do fundo de
+   * grid. Entre as fileiras, um vão de duas espessuras de linha (ajuste fino,
+   * fora da escala de 4px): a linha entre elas é uma só e fica no meio dele,
+   * sem o fundo sólido dos blocos por cima em nenhuma densidade de tela. */
+  .case__numbers {
+    display: grid;
+    row-gap: calc(2 * var(--line-width));
+  }
+
+  .case__numbers > :global(.big-number) {
+    padding-block: var(--space-24);
+  }
+
+  /* Resultado em texto ("Útil desde o dia 1"): linhas equilibradas, sem uma
+   * palavra sozinha na última. */
+  .case__numbers :global(.big-number__value) {
+    text-wrap: balance;
+  }
+
+  .case__intro {
+    display: grid;
+    row-gap: var(--space-24);
+    font-size: var(--text-lead-size);
+    line-height: var(--text-lead-leading);
+  }
+
+  /* D166: "O desafio: …", o último parágrafo, em 600. Continua um <p>, não um
+   * heading. A introdução fica toda na cor principal (sem o .case-prose das
+   * seções, pedido do Nathan). */
+  .case__intro > p:last-child:not(:first-child) {
+    font-weight: var(--weight-semibold);
+    color: var(--color-text);
+  }
+
+  @media (min-width: 48rem) {
+    .case__top-grid {
+      row-gap: var(--space-64);
+      padding-block: calc(var(--header-height) + var(--space-80)) var(--space-64);
+    }
+
+    .case__numbers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .case__top-grid {
+      padding-block: calc(var(--header-height) + var(--space-128)) var(--space-80);
+    }
+  }
+</style>

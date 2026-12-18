@@ -1,0 +1,138 @@
+/*
+ * Slider de comparação das capas da timeline (4c-2, D122). Sugestão nos
+ * detalhes. Comportamento em src/scripts/compare.ts; a ligação com o scroll da
+ * timeline em src/scripts/cover-compare.ts.
+ *
+ * Estrutura, dentro do anfitrião (.compare: position relative e overflow
+ * hidden; na timeline, a .timeline__media):
+ *   - a capa normal (no link para o case, com o rótulo do cursor) e, dentro
+ *     dele, por cima, o lado raio-x: .compare__clip > .compare__inner >
+ *     .compare__layer (a imagem manual ou a planta provisória num canvas);
+ *   - o controle (.compare__handle, role="slider"), irmão do link e não dentro
+ *     dele: só uma barra fina (.compare__line) e o ícone ‹ › (.compare__knob).
+ *
+ * Revelação a partir da borda esquerda (a mesma no desktop e no celular), só
+ * com transform: o .compare__clip (overflow hidden) anda para a esquerda o que
+ * falta revelar e o .compare__inner anda o mesmo para a direita, então o raio-x
+ * fica parado no lugar da capa e só aparece de 0 até a barra. Por padrão, 0%
+ * (a capa normal inteira). O script escreve os transforms em px; nada aqui
+ * depende de medida.
+ *
+ * Sem JavaScript, o lado raio-x e o controle ficam hidden: só a capa normal.
+ */
+
+.compare__clip,
+.compare__inner {
+  position: absolute;
+  inset: 0;
+}
+
+.compare__clip {
+  overflow: hidden;
+  transform: translate3d(-100%, 0, 0);
+  pointer-events: none;
+}
+
+.compare__inner {
+  transform: translate3d(100%, 0, 0);
+}
+
+.compare__layer {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A planta provisória do raio-x (D122, xray-analysis.ts), enquanto não há a
+ * imagem manual: o script lê daqui o fundo, a cor dos contornos (color) e a da
+ * grade (outline-color, sem contorno desenhado). */
+.compare__blueprint {
+  background-color: var(--color-bg);
+  color: var(--color-xray-edge);
+  outline-color: var(--color-xray-grid);
+}
+
+/* Só a capa ativa (a do item atual) ganha camadas próprias enquanto se move. */
+.compare[data-compare-active] :is(.compare__clip, .compare__inner, .compare__handle) {
+  will-change: transform;
+}
+
+/* O controle: uma faixa de --compare-hit (44px) centrada na barra, na altura
+ * da capa, que recebe o arrasto. O gesto horizontal fica com o script; o
+ * vertical continua com o navegador (o scroll da página e da timeline). */
+.compare__handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--compare-hit) / -2);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: var(--compare-hit);
+  color: var(--color-compare-line);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transition:
+    opacity var(--duration-medium) var(--ease-standard),
+    color var(--duration-short) var(--ease-standard);
+}
+
+.compare__handle[hidden] {
+  display: none;
+}
+
+/* Aparece quando o lado raio-x está pronto (o script põe data-ready). */
+.compare__handle[data-ready] {
+  opacity: 1;
+}
+
+/* O contorno de foco fica no ícone, e não na faixa inteira (a capa recorta). */
+.compare__handle:focus-visible {
+  outline: none;
+}
+
+.compare__handle:focus-visible .compare__knob {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Arrastando, com o ponteiro em cima ou com o foco: a barra no tom cheio. */
+.compare__handle[data-dragging],
+.compare__handle:focus-visible {
+  color: var(--color-text);
+}
+
+@media (hover: hover) {
+  .compare__handle:hover {
+    color: var(--color-text);
+  }
+}
+
+.compare__line {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--compare-line-width) / 2);
+  inline-size: var(--compare-line-width);
+  background: currentColor;
+  box-shadow: 0 0 var(--space-4) var(--color-compare-shadow);
+}
+
+/* O ícone ‹ ›: perto das bordas da capa, o script o desloca para dentro, para
+ * ele não ser cortado (a barra continua no lugar). */
+.compare__knob {
+  display: grid;
+  place-items: center;
+  font-size: var(--compare-icon-size);
+  border-radius: var(--radius-small);
+  filter: drop-shadow(0 0 var(--space-4) var(--color-compare-shadow));
+}
+
+/* O ícone em 1em: o --icon-size do componente é 1.25em. */
+.compare__knob .icon {
+  inline-size: 1em;
+  block-size: 1em;
+}

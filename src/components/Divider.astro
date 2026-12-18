@@ -1,0 +1,33 @@
+---
+// Linha de 1px na cor de linha. Horizontal é um <hr>; vertical separa
+// itens lado a lado e ocupa a altura do pai (ex.: o pai com display: flex).
+interface Props {
+  orientation?: 'horizontal' | 'vertical';
+}
+
+const { orientation = 'horizontal' } = Astro.props;
+---
+
+{orientation === 'vertical' ? (
+  <span class="divider divider--vertical" role="separator" aria-orientation="vertical" />
+) : (
+  <hr class="divider" />
+)}
+
+<style>
+  .divider {
+    display: block;
+    border: 0;
+    background: var(--color-line);
+  }
+
+  hr.divider {
+    inline-size: 100%;
+    block-size: var(--line-width);
+  }
+
+  .divider--vertical {
+    inline-size: var(--line-width);
+    align-self: stretch;
+  }
+</style>

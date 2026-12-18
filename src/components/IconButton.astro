@@ -1,0 +1,91 @@
+---
+// Botão só com ícone (D78), o par quadrado do Button. Usado nos dois botões
+// flutuantes da prévia do currículo e nos controles do visualizador de imagem
+// (D173: zoom, ajustar e fechar). Sem texto: o nome acessível vem de
+// "label" (ui.ts), que também vira o title (dica nativa no hover). Com href vira link (com download, se pedido); sem, é um
+// <button>. Alvo de 48px (mínimo de 44). Só token semântico (D80).
+//   accent: fundo azul, ícone paper. O azul só em botão.
+//   inverse: fundo --color-text, ícone --color-bg (o inverso da página).
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'a'> {
+  name: 'download' | 'close' | 'plus' | 'minus' | 'fit';
+  /** Nome acessível, obrigatório: o botão não tem texto. */
+  label: string;
+  variant?: 'accent' | 'inverse';
+  href?: string;
+  /** Só no link: baixa o arquivo em vez de abrir. */
+  download?: boolean | string;
+}
+
+const { name, label, variant = 'accent', href, class: className, ...rest } = Astro.props;
+const classes = ['icon-button', `icon-button--${variant}`, className];
+---
+
+{href ? (
+  <a class:list={classes} href={href} aria-label={label} title={label} {...rest}>
+    <Icon name={name} />
+  </a>
+) : (
+  <button class:list={classes} type="button" aria-label={label} title={label} {...(rest as object)}>
+    <Icon name={name} />
+  </button>
+)}
+
+<style>
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--space-48);
+    block-size: var(--space-48);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    font-size: var(--text-p-size);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color var(--duration-short) var(--ease-standard),
+      background-color var(--duration-short) var(--ease-standard);
+  }
+
+  .icon-button--accent {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .icon-button--inverse {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  /* Hover do azul inverte o par, como no Button; o inverso vai ao pressed. */
+  .icon-button--accent:hover,
+  .icon-button--accent[data-force='hover'] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .icon-button--inverse:hover,
+  .icon-button--inverse[data-force='hover'] {
+    background: var(--color-pressed);
+  }
+
+  .icon-button--accent:active,
+  .icon-button--accent[data-force='active'],
+  .icon-button--inverse:active,
+  .icon-button--inverse[data-force='active'] {
+    background: var(--color-pressed);
+    color: var(--color-bg);
+  }
+
+  /* Sem efeito no momento (o zoom no limite, D173): o visual do Button
+   * desabilitado. aria-disabled, e não disabled, para o foco não se perder. */
+  .icon-button[aria-disabled='true'] {
+    background: var(--color-surface-solid);
+    color: var(--color-text-tertiary);
+    cursor: not-allowed;
+  }
+</style>

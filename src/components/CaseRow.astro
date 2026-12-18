@@ -1,0 +1,83 @@
+---
+// Linha de resumo da página de case (etapa 5a): "Impacto" (big numbers),
+// "Contexto e desafio" e "Ficha técnica" (seção 9 do PLANO, itens 3 a 5).
+//
+// D163: sem rótulo visível, em todas as larguras: no desktop de 5 colunas, o
+// índice fixo (CaseIndex, D162) cumpre esse papel. O nome fica num h2 só para
+// leitor de tela (.visually-hidden), que dá nome à seção.
+//
+// Colunas (D179, D188; width): "wide" (padrão, os big numbers) nas colunas 2 a
+// 5 do desktop (a 1 é do índice) e na largura toda abaixo dele; "text"
+// (Contexto e desafio, Ficha técnica) nas colunas 2 a 5 do desktop, como os big
+// numbers (D202: só estas duas linhas; as seções seguem nas 3 e 4), nas 2 e 3
+// do tablet e na largura toda do celular.
+//
+// O id vai na própria seção: é a âncora do índice, com o respiro do header
+// fixo (scroll-margin, --case-index-top). indexName (opcional) liga a seção à
+// linha de progresso de um item do índice (view-timeline-name; CaseIndex.astro);
+// no case, as três linhas são um item só (D187), e quem liga é o bloco delas
+// (Case.astro).
+//
+// O conteúdo marca as linhas do fundo de grid acima e abaixo dele (D105;
+// sem o rótulo, que marcava antes).
+//
+// Precisa estar dentro de um .grid. O conteúdo entra de baixo para cima ao
+// chegar na tela (src/scripts/reveal.ts), menos o dos big numbers, que têm a
+// entrada própria (D48): reveal={false}.
+interface Props {
+  label: string;
+  /** id da seção: a âncora do índice. O h2 oculto fica com "{id}-titulo". */
+  id: string;
+  /** Nome da linha do tempo de leitura (view-timeline), como "--case-index-impacto". */
+  indexName?: string;
+  /** Entrada ao chegar na tela. Padrão: true. */
+  reveal?: boolean;
+  /** Colunas: "wide" (2 a 5) ou "text" (2 a 5 no desktop, 2 e 3 no tablet). Padrão: "wide". */
+  width?: 'wide' | 'text';
+}
+
+const { label, id, indexName, reveal = true, width = 'wide' } = Astro.props;
+const titleId = `${id}-titulo`;
+---
+
+<section
+  class:list={['case-row', `case-row--${width}`]}
+  {id}
+  aria-labelledby={titleId}
+  style={indexName ? `view-timeline-name: ${indexName}` : undefined}
+  data-case-index-subject={indexName ? '' : undefined}
+>
+  <h2 class="visually-hidden" id={titleId}>
+    {label}
+  </h2>
+  <div class="case-row__body" data-reveal={reveal ? '' : undefined} data-grid-edge>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .case-row {
+    position: relative; /* o h2 oculto (absolute) fica dentro da seção */
+    display: grid;
+    grid-column: 1 / -1;
+    scroll-margin-block-start: var(--case-index-top);
+  }
+
+  .case-row__body {
+    min-inline-size: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .case-row--text {
+      grid-column: 2 / span 2;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    /* D202: a introdução e a ficha também nas 4 colunas, como os big numbers. */
+    .case-row--wide,
+    .case-row--text {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

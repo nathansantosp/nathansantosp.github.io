@@ -1,0 +1,53 @@
+---
+// Link de navegação com estado atual. Atual: fundo e texto invertidos, mais
+// aria-current (o estado não depende só de cor). Serve para a navegação e
+// para o LangToggle.
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'aria-current'> {
+  href: string;
+  /** Marca o item atual. true vira aria-current="page"; 'true' serve ao idioma. */
+  current?: boolean | 'page' | 'true';
+}
+
+const { current = false, class: className, ...rest } = Astro.props;
+const ariaCurrent = current === true ? 'page' : current || undefined;
+---
+
+<a class:list={['nav-link', className]} aria-current={ariaCurrent} {...rest}>
+  <slot />
+</a>
+
+<style>
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-8) var(--space-12);
+    border-radius: var(--radius-small);
+    color: var(--color-text-secondary);
+    font-size: var(--text-small-size);
+    line-height: var(--text-small-leading);
+    font-weight: var(--weight-semibold);
+    text-decoration: none;
+    transition:
+      color var(--duration-short) var(--ease-standard),
+      background-color var(--duration-short) var(--ease-standard);
+  }
+
+  .nav-link:hover,
+  .nav-link[data-force='hover'] {
+    background: var(--color-fill);
+    color: var(--color-text);
+  }
+
+  .nav-link:active,
+  .nav-link[data-force='active'] {
+    background: var(--color-line);
+    color: var(--color-text);
+  }
+
+  .nav-link[aria-current] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+</style>

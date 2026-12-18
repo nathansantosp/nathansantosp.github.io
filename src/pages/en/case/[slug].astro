@@ -1,0 +1,17 @@
+---
+// Páginas de case em EN (etapa 6): /en/case/<slug>/ (D32), uma para cada case
+// com content.en em src/data/cases/, no mesmo layout do PT.
+import { casesIn } from '../../../data/cases';
+import Case from '../../../layouts/Case.astro';
+
+export function getStaticPaths() {
+  return casesIn('en').map(({ entry, content }) => ({
+    params: { slug: entry.slug },
+    props: { entry, content },
+  }));
+}
+
+const { entry, content } = Astro.props;
+---
+
+<Case {entry} {content} locale="en" />

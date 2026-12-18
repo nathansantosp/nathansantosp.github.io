@@ -1,0 +1,801 @@
+/*
+ * Tokens · v0 (etapa 2)
+ *
+ * Fonte única dos valores do site: componentes e páginas usam estas
+ * variáveis, nunca um valor solto. As decisões vêm do PLANO.md da pasta-raiz
+ * (D9 a D14, D27, D28, D35, D58 a D60 e seção 6). Os tokens marcados com
+ * "sugestão" no comentário esperam o D61.
+ *
+ * Pontos de quebra. Media queries não aceitam variáveis: use estes valores,
+ * sempre em rem, em todo lugar. O :root vale para o mobile; cada media query,
+ * no fim do arquivo, só troca o que muda a partir da largura dela.
+ *   mobile    até 47.99rem (< 768px)   3 colunas · gap 24px · margem 16px
+ *                                      títulos um passo abaixo na escala (D28)
+ *   tablet    48rem  (768px)           4 colunas · gap 24px · margem 24px
+ *                                      títulos no passo de cada um
+ *   desktop   75rem  (1200px)          5 colunas · gap 48px · margem 48px
+ *   @media (min-width: 48rem) { … }    @media (min-width: 75rem) { … }
+ *
+ * Superfície clara (sugestão; só a cor do foco é o D35): o escopo
+ * [data-surface='light'] troca a camada semântica de cor. Seção clara só
+ * quando Nathan pedir. Regras: data-surface vai só em contêiner de seção,
+ * nunca no html, no body nem no próprio elemento focável (o contorno de foco
+ * fica fora do elemento e sairia #111111 sobre #111111). O escopo tem a mesma
+ * especificidade do :root e vem antes das media queries dele: dentro dele,
+ * troque o token semântico ou o do nível (--text-h1-size), não a primitiva
+ * nem o passo, porque os derivados já chegam resolvidos do :root.
+ *
+ * O styleguide (src/styleguide/index.astro) lê este arquivo para montar as
+ * tabelas. Ele entende o primeiro bloco :root, o escopo da superfície clara e
+ * o :root de cada media query de largura.
+ */
+:root {
+  /* ── Cor · primitivas ────────────────────────────────────────────────
+   * Só P/B e o azul. As variações usam o mesmo hex, só com opacidade.
+   */
+  --ink: #111111;
+  --ink-96: color-mix(in srgb, var(--ink) 96%, transparent); /* sugestão (D173) */
+  --ink-80: color-mix(in srgb, var(--ink) 80%, transparent);
+  --ink-64: color-mix(in srgb, var(--ink) 64%, transparent);
+  --ink-50: color-mix(in srgb, var(--ink) 50%, transparent);
+  --ink-32: color-mix(in srgb, var(--ink) 32%, transparent);
+  --ink-16: color-mix(in srgb, var(--ink) 16%, transparent);
+  --ink-05: color-mix(in srgb, var(--ink) 5%, transparent);
+
+  --paper: #f3f3ff;
+  --paper-80: color-mix(in srgb, var(--paper) 80%, transparent);
+  --paper-64: color-mix(in srgb, var(--paper) 64%, transparent);
+  --paper-50: color-mix(in srgb, var(--paper) 50%, transparent);
+  --paper-32: color-mix(in srgb, var(--paper) 32%, transparent);
+  --paper-16: color-mix(in srgb, var(--paper) 16%, transparent);
+  --paper-10: color-mix(in srgb, var(--paper) 10%, transparent); /* sugestão (D128) */
+  --paper-05: color-mix(in srgb, var(--paper) 5%, transparent);
+
+  --accent: #0000ff; /* fundo e elemento de apoio; nunca texto (2,2:1 sobre --ink) */
+  /* D33 (c): as cores neon do modo outline da lente saem só do azul, com opacidade
+   * (sugestão: os passos seguem os do P/B; só os usados existem, crie --accent-32 ou
+   * --accent-16 quando houver uso). Só em borda e fundo, nunca em texto. */
+  --accent-80: color-mix(in srgb, var(--accent) 80%, transparent);
+  --black: #000000; /* só na chamada (D10) e no fundo do compilado da timeline (D150) */
+  --white: #ffffff; /* só quando Nathan pedir; os quadradinhos da lente usam --paper (D33) */
+
+  /* ── Cor · semântica ─────────────────────────────────────────────────
+   * O que a base e os componentes usam. Base escura em tudo (D10). A
+   * superfície clara troca estes tokens no escopo logo depois do :root (D35).
+   */
+  --color-bg: var(--ink); /* fundo da página */
+  --color-bg-call: var(
+    --black
+  ); /* sugestão: fundo da chamada, o #000000 pontual (D10), e do compilado da timeline depois que as linhas aparecem (D150); nos componentes, só este, nunca o --black */
+  --color-surface: var(--paper-05); /* painéis e molduras sobre o fundo */
+  --color-surface-solid: color-mix(
+    in srgb,
+    var(--paper) 5%,
+    var(--ink)
+  ); /* sugestão (D105): a superfície já composta sobre o fundo, opaca: a capa sem imagem e o botão desabilitado, para as linhas do grid não passarem por trás */
+  --color-text: var(--paper); /* texto principal */
+  --color-text-secondary: var(--paper-64); /* texto secundário (D13) */
+  --color-text-tertiary: var(
+    --paper-32
+  ); /* D102: texto terciário, um passo abaixo do secundário, só no que não precisa de leitura perfeita (rótulos, números de seção, empresa e cargo); fica abaixo do contraste AA de propósito */
+  --color-line: var(--paper-16); /* linhas e divisores decorativos */
+  --color-fill: var(--paper-16); /* sugestão: preenchimento do item em hover */
+  --color-pressed: var(--paper-80); /* sugestão: botão pressionado */
+  --color-accent: var(--accent); /* fundo de destaque: botão, progresso, marcadores */
+  --color-on-accent: var(--paper); /* texto sobre o destaque */
+  --color-scrim: var(--ink-80); /* sugestão: véu atrás do modal da prévia do currículo (D78) */
+  --color-viewer-scrim: var(
+    --ink-96
+  ); /* sugestão (D173, D183): fundo do visualizador de imagem ampliada, o fundo da página quase opaco */
+  --color-focus: var(--paper); /* contorno de foco, na cor do texto principal (D35) */
+
+  /* Lente (D15, D33, D108) e fundo de grid (etapa 4c). Sugestão, menos o que
+   * as decisões fixaram: frame azul, quadradinhos em #F3F3FF e neon só do azul.
+   * As cores do vidro ficam com os tokens dele, mais abaixo. */
+  --color-lens-frame: var(--accent); /* D33: borda do frame de seleção por fora do vidro (D108) */
+  --color-lens-handle: var(--paper); /* D33 (b): quadradinhos dos cantos do frame */
+  --color-outline-text: var(--paper); /* sugestão: contorno das letras no modo outline (P/B) */
+  --color-outline-box: var(--accent-80); /* D33 (c): borda das caixas no modo outline */
+  --color-spec-label: var(
+    --accent
+  ); /* sugestão (D121, D136): fundo da etiqueta de especificação (.spec-label: a legenda da lente e as etiquetas do hero em spec), com o texto em --color-on-accent */
+  --color-xray-edge: var(
+    --paper-80
+  ); /* sugestão (D122): contornos da capa na planta provisória do raio-x */
+  --color-xray-grid: var(
+    --paper-16
+  ); /* sugestão (D122): grade de construção da planta provisória, módulos quadrados alinhados à arte */
+  --color-compare-line: var(
+    --paper-80
+  ); /* sugestão (D122): barra e ícone do slider de comparação das capas, em repouso */
+  --color-compare-shadow: var(
+    --ink-50
+  ); /* sugestão (D122): sombra curta da barra e do ícone, para aparecerem sobre capas claras */
+  --color-grid-line: var(
+    --paper-05
+  ); /* sugestão: linhas do fundo de grid (D105), mais sutis que --color-line */
+  --color-grid-line-call: var(
+    --paper-10
+  ); /* D128: linhas do grid na chamada (com a máscara das bordas, mais contraste) */
+  --color-grid-divider: var(
+    --paper-16
+  ); /* sugestão (D130): a linha que separa hero / chamada / timeline, reforçando a troca de cor */
+  --color-grid-glow: var(
+    --paper-32
+  ); /* sugestão: trechos de luz que correm pelas linhas do fundo */
+
+  /* ── Tipo · família e pesos ──────────────────────────────────────────
+   * --font-titillium vem do <Font /> do Astro, com fallback de métricas ajustadas.
+   */
+  --font-sans: var(--font-titillium);
+  --font-sans-cap-center: 0.3075; /* sugestão (D165): métrica da Titillium Web, em em, do meio da linha ao topo das maiúsculas, ((1133 + 388) / 2 − (1133 − 680)) / 1000; alinha pelo topo das maiúsculas textos de tamanhos diferentes */
+
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 900;
+
+  /* ── Tipo · Content ──────────────────────────────────────────────────
+   * Leitura e headings. Razão ×1,272 a partir do p (D11). Entrelinhas em
+   * múltiplos de 4px: perto de 120% no texto e de 110% nos títulos; no p,
+   * 24px (D27). caption, small e p valem em todas as larguras.
+   */
+  --text-caption-size: 0.6875rem; /* 11px */
+  --text-caption-leading: 0.75rem; /* 12px · 109% */
+  --text-caption-weight: var(--weight-regular);
+  --text-caption-tracking: 0.02em;
+
+  /* label · rótulo de seção ("01 · Sobre"), D58: small, peso 600, 0,08em, caixa alta. */
+  --text-label-size: var(--text-small-size);
+  --text-label-leading: var(--text-small-leading);
+  --text-label-weight: var(--weight-semibold);
+  --text-label-tracking: 0.08em;
+  --text-label-case: uppercase;
+
+  --text-small-size: 0.875rem; /* 14px */
+  --text-small-leading: 1rem; /* 16px · 114% */
+  --text-small-weight: var(--weight-regular);
+  --text-small-tracking: 0em;
+
+  --text-p-size: 1.125rem; /* 18px (D12) */
+  --text-p-leading: 1.5rem; /* 24px · 133% (D27) */
+  --text-p-weight: var(--weight-regular);
+  --text-p-tracking: 0em;
+
+  /* Escala dos títulos. Cada passo é o anterior ×1,272, arredondado, e o
+   * passo 0 é o tamanho do p. Tamanho e entrelinha andam juntos; a
+   * entrelinha mira 110%, no múltiplo de 4px mais próximo. Os passos não
+   * mudam com a largura: muda o passo para onde cada título aponta.
+   */
+  --text-step-0-size: var(--text-p-size); /* 18px */
+  --text-step-0-leading: 1.25rem; /* 20px · 111%: sugestão do orquestrador (D28) */
+  --text-step-1-size: 1.4375rem; /* 23px */
+  --text-step-1-leading: 1.5rem; /* 24px · 104% */
+  --text-step-2-size: 1.8125rem; /* 29px */
+  --text-step-2-leading: 2rem; /* 32px · 110% */
+  --text-step-3-size: 2.3125rem; /* 37px */
+  --text-step-3-leading: 2.5rem; /* 40px · 108% */
+  --text-step-4-size: 2.9375rem; /* 47px */
+  --text-step-4-leading: 3.25rem; /* 52px · 111% */
+  --text-step-5-size: 3.75rem; /* 60px */
+  --text-step-5-leading: 4rem; /* 64px · 107% */
+  --text-step-6-size: 4.75rem; /* 76px */
+  --text-step-6-leading: 5.25rem; /* 84px · 111% */
+
+  /* Títulos no mobile: um passo abaixo do seu (D28). A partir de 48rem, a
+   * media query no fim do arquivo põe cada um no próprio passo, do h6 no 1
+   * ao h1 no 6. Peso e tracking são de cada nível e não mudam.
+   */
+  --text-h6-size: var(--text-step-0-size);
+  --text-h6-leading: var(--text-step-0-leading);
+  --text-h6-weight: var(--weight-semibold);
+  --text-h6-tracking: 0em;
+
+  --text-h5-size: var(--text-step-1-size);
+  --text-h5-leading: var(--text-step-1-leading);
+  --text-h5-weight: var(--weight-semibold);
+  --text-h5-tracking: -0.01em;
+
+  --text-h4-size: var(--text-step-2-size);
+  --text-h4-leading: var(--text-step-2-leading);
+  --text-h4-weight: var(--weight-semibold);
+  --text-h4-tracking: -0.01em;
+
+  --text-h3-size: var(--text-step-3-size);
+  --text-h3-leading: var(--text-step-3-leading);
+  --text-h3-weight: var(--weight-bold);
+  --text-h3-tracking: -0.02em;
+
+  --text-h2-size: var(--text-step-4-size);
+  --text-h2-leading: var(--text-step-4-leading);
+  --text-h2-weight: var(--weight-bold);
+  --text-h2-tracking: -0.02em;
+
+  --text-h1-size: var(--text-step-5-size);
+  --text-h1-leading: var(--text-step-5-leading);
+  --text-h1-weight: var(--weight-bold);
+  --text-h1-tracking: -0.02em;
+
+  /* ── Tipo · Display ──────────────────────────────────────────────────
+   * Sempre em span. Fluida com a largura do conteúdo: cqi é 1% da largura
+   * do container mais próximo (o .grid, sem as margens). Assim o tamanho
+   * para de crescer em 1920px e a barra de rolagem do Windows não estoura
+   * a largura, como aconteceria com vw.
+   *
+   * l e m: crescem em linha reta do mínimo, em 375px de janela (343px de
+   * conteúdo), ao máximo, em 1920px (1824px de conteúdo):
+   *   inclinação = (máx − mín) ÷ 1481px · base = mín − inclinação × 343px
+   */
+
+  /* display-hero · "nathan / santos". Na largura do conteúdo, mas com teto de
+   * altura (D43): as 2 linhas do nome ocupam no máximo metade da altura
+   * disponível da janela (a altura menos o header). Referência: o nome do
+   * helloimfeijo.com ocupa 43% de 900px de altura em 1440px (2 linhas com
+   * entrelinha de 88%); aqui o teto é de 50%.
+   * Medido no navegador (Titillium Web 700, tracking −4%, depois de
+   * document.fonts.ready, varrendo os pixels de um canvas em 1000px):
+   *   nathan: caixa 2,805em · desenho 2,726em · respiro 0,062em à esquerda e 0,017em à direita
+   *   santos: caixa 2,664em · desenho 2,633em · respiro 0,036em à esquerda
+   * Pela largura, o desenho de "nathan", a palavra mais larga, ocupa 100cqi:
+   * tamanho = 100cqi ÷ 2,726. Os recuos óticos de cada linha (o respiro da
+   * primeira letra de "nathan" e da última de "santos") são ajuste local do
+   * Hero (D54), em src/components/sections/hero-offsets.ts. Mudou peso ou
+   * tracking: meça de novo. O teto (42rem) só age sem container. */
+  --display-hero-fit: 2.726;
+  /* D254: a largura que o desenho de "nathan" pode ocupar. No celular e no
+   * tablet, o conteúdo inteiro; no desktop, 4 das 5 colunas (o bloco de 75rem,
+   * abaixo): a coluna 5 fica para o LinkedIn, ao lado de "nathan". "santos"
+   * usa o mesmo tamanho (o tamanho é um só para as duas linhas). */
+  --display-hero-room: 100cqi;
+  --display-hero-size-width: min(var(--display-hero-room) / var(--display-hero-fit), 42rem);
+  --display-hero-height-share: 0.5; /* sugestão (D43): fração da altura disponível que as 2 linhas do nome podem ocupar */
+  --display-hero-leading: 0.8;
+  --display-hero-size-height: calc(
+    (var(--screen-height) - var(--header-height)) * var(--display-hero-height-share) /
+      (2 * var(--display-hero-leading))
+  );
+  --display-hero-size: min(var(--display-hero-size-width), var(--display-hero-size-height));
+  --display-hero-weight: var(--weight-bold);
+  --display-hero-tracking: -0.04em;
+
+  /* display-xl · a chamada em 3 linhas na largura do conteúdo, com a primeira
+   * linha recuada em uma coluna mais um gap (D57: peso 700 e recuo). A frase em
+   * PT, Bold com −2%, fecha em 3 linhas com o recuo e até 100cqi ÷ 24,6; a
+   * partir de 66rem (1056px). Abaixo de 40px o texto ganha linhas, e o recuo
+   * sai (Chamada.astro). Outra frase (o EN, na etapa 6) troca só o --display-xl-fit, no :root (ex.: :root:lang(en)): o var() resolve onde a propriedade é declarada, e um valor posto na seção não muda nada. */
+  --display-xl-fit: 24.6;
+  --display-xl-min: 2.5rem; /* 40px */
+  --display-xl-max: 5.25rem; /* 84px; só age sem container */
+  --display-xl-size: clamp(
+    var(--display-xl-min),
+    100cqi / var(--display-xl-fit),
+    var(--display-xl-max)
+  );
+  --display-xl-leading: 1;
+  --display-xl-weight: var(--weight-bold);
+  --display-xl-tracking: -0.02em;
+  --display-xl-indent: calc(
+    (100% + var(--grid-gap)) / 5
+  ); /* recuo da primeira linha (D57): uma coluna mais um gap, o início da coluna 2 */
+
+  /* display-call · a chamada da home a partir de 66rem (D210, sugestão). A
+   * frase do D209 é mais longa que a do --display-xl-fit: com o recuo, fecha em
+   * 3 linhas com 100cqi ÷ 26,5, e o piso desce a 36px para caber entre 1056px
+   * e 1130px. Abaixo de 66rem, a chamada segue no display-xl (40px). O texto
+   * destacado dos cases continua no display-xl. */
+  --display-call-fit: 26.5;
+  --display-call-min: 2.25rem; /* 36px */
+  --display-call-size: clamp(
+    var(--display-call-min),
+    100cqi / var(--display-call-fit),
+    var(--display-xl-max)
+  );
+
+  /* display-xxl · o "10+" do Sobre (D68), sozinho nas colunas 1 e 2. Sugestão.
+   * 300px em 1440px (a presentation tem uns 300px em 1920px de tela). Cresce em
+   * linha reta e cabe em 2 colunas do desktop (a caixa de "10+" mede 1,53em;
+   * o desenho começa 0,04em depois da caixa). */
+  --display-xxl-min: 7rem; /* 112px */
+  --display-xxl-max: 25rem; /* 400px */
+  --display-xxl-size: clamp(var(--display-xxl-min), 1.25rem + 20.83cqi, var(--display-xxl-max));
+  --display-xxl-leading: 0.8;
+  --display-xxl-weight: var(--weight-black);
+  --display-xxl-tracking: -0.04em;
+  --display-xxl-offset: -0.04em; /* respiro da primeira letra, para o traço encostar na margem */
+
+  /* display-l · ano da timeline. 134px em 1440px (Heading Jumbo 1). */
+  --display-l-min: 5rem; /* 80px */
+  --display-l-max: 10rem; /* 160px */
+  --display-l-size: clamp(var(--display-l-min), 3.842rem + 5.4018cqi, var(--display-l-max));
+  --display-l-leading: 0.9;
+  --display-l-weight: var(--weight-black);
+  --display-l-tracking: -0.04em; /* D59: o mesmo do hero */
+
+  /* display-m · big numbers. 75px em 1440px (Heading Jumbo 2 tem 76px). */
+  --display-m-min: 3rem; /* 48px */
+  --display-m-max: 5.5rem; /* 88px */
+  --display-m-size: clamp(var(--display-m-min), 2.421rem + 2.7009cqi, var(--display-m-max));
+  --display-m-leading: 1;
+  --display-m-weight: var(--weight-bold);
+  --display-m-tracking: -0.02em;
+
+  /* display-s · sugestão (5c): a lista em destaque de uma seção de case ("O
+   * gatilho" do Klubi), um passo abaixo dos big numbers, com uma palavra longa
+   * ("Atendimento") cabendo numa coluna do desktop: 32px até 1200px, ~39px em
+   * 1440px, ~52px em 1920px. */
+  --display-s-min: 2rem; /* 32px */
+  --display-s-max: 3.5rem; /* 56px */
+  --display-s-size: clamp(var(--display-s-min), 0.125rem + 2.75cqi, var(--display-s-max));
+  --display-s-leading: 1;
+  --display-s-weight: var(--weight-bold);
+  --display-s-tracking: -0.02em;
+
+  /* ── Espaço ──────────────────────────────────────────────────────────
+   * Múltiplos de 4px. O nome diz o valor em px.
+   */
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+  --space-96: 6rem;
+  --space-128: 8rem;
+  --space-160: 10rem;
+  --space-200: 12.5rem;
+
+  /* ── Layout e grid (D14) ─────────────────────────────────────────────
+   * Full bleed até 1920px; acima disso, centralizado. As três faixas
+   * ficam aqui; as media queries no fim do arquivo só trocam a faixa ativa.
+   */
+  --grid-max: 120rem; /* 1920px, com as margens */
+
+  --grid-columns-mobile: 3;
+  --grid-gap-mobile: var(--space-24);
+  --grid-margin-mobile: var(--space-16);
+
+  --grid-columns-tablet: 4;
+  --grid-gap-tablet: var(--space-24);
+  --grid-margin-tablet: var(--space-24);
+
+  --grid-columns-desktop: 5;
+  --grid-gap-desktop: var(--space-48);
+  --grid-margin-desktop: var(--space-48);
+
+  --grid-columns: var(--grid-columns-mobile);
+  --grid-gap: var(--grid-gap-mobile);
+  --grid-margin: var(--grid-margin-mobile);
+
+  --screen-height: 100svh; /* altura de tela que não pula no mobile */
+  --hero-min-height-mobile: 0.8; /* D115: o hero no celular ocupa no mínimo 80% da tela */
+  --header-height: 4.5rem; /* sugestão: altura do header fixo, para descontar da janela (72px; medido: 73px) */
+
+  /* ── Linha e foco ────────────────────────────────────────────────────
+   * Só o que a base e o styleguide usam. Raio, bordas e camadas: etapa 3.
+   */
+  --line-width: 0.0625rem; /* 1px */
+  --focus-width: 0.125rem; /* 2px */
+  --display-stroke-width: 0.05em; /* sugestão (D131): contorno dos números de display, proporcional ao tamanho: ~14px (0.875rem) no "10+" a 1440px, ~6px no celular, ~20px a 1920px */
+  --focus-offset: 0.125rem; /* 2px */
+
+  /* ── Forma e camadas (etapa 3) ───────────────────────────────────────
+   * Valores simples, todos sugestão até o D61.
+   */
+  --radius-small: 0.25rem; /* sugestão: boxes do header, botão e tag (4px) */
+  --layer-header: 100; /* sugestão: o header fixo fica acima do conteúdo da página */
+  --icon-size: 1.25em; /* sugestão: ícone cresce com o texto ao redor */
+
+  /* ── Cortina e cursor (etapa 4a) ─────────────────────────────────────
+   * Sugestão. A chamada fica em --layer-page, e os cases (a timeline, logo
+   * depois dela: D111) passam por cima dela em --layer-curtain (D17). Ela não
+   * para na tela: o texto rola a --curtain-rate da página (D67). O rótulo do
+   * cursor fica acima de tudo.
+   */
+  --layer-page: 0; /* sugestão: a chamada, por baixo da cortina */
+  --layer-curtain: 1; /* sugestão: os cases, que passam por cima da chamada (D111) */
+  --curtain-rate: 0.1; /* D113, D137 (10%: no topo, o texto fica escondido atrás da hero e só aparece a faixa preta; a timeline o cobre inteiro ao subir): velocidade do texto da chamada em relação à página (D67); 1 = rola junto */
+  --curtain-rate-mobile: 0; /* sugestão (D137): no celular, o texto (mais alto) fica parado, para caber atrás da hero no topo */
+  --call-grid-focus: 32%; /* sugestão (D119): área do meio da chamada com as linhas do grid inteiras */
+  --sticky-top: calc(
+    var(--header-height) + var(--space-24)
+  ); /* sugestão: onde a chamada do Sobre gruda, abaixo do header (D73): 96px */
+  --about-photo-ratio: 3 / 5; /* sugestão: proporção da foto do Sobre, largura / altura (D77) */
+  --layer-cursor: 150; /* sugestão: rótulo "Ver case" que acompanha o ponteiro, acima do header */
+
+  /* ── Timeline dos cases (etapa 4b) ───────────────────────────────────
+   * Sugestão. A seção fica presa na tela enquanto o scroll passa pelos itens,
+   * um a cada --timeline-step (D46). A troca de imagem (D39) leva
+   * --timeline-swap-duration; o texto troca em --timeline-content-duration.
+   */
+  --timeline-step: calc(
+    var(--screen-height) / 2
+  ); /* sugestão: quanto de scroll cada item ocupa no celular e no tablet (D46: meia tela) */
+  --timeline-step-desktop: calc(
+    var(--screen-height) * 0.6
+  ); /* D89: no desktop, 60% da tela por item, para a troca de 600ms acabar antes do próximo com a roda do mouse */
+  --timeline-media-ratio: 1.5; /* sugestão: proporção da imagem na lista (3:2, como na 4a); na seção presa, a imagem preenche o espaço (D85) */
+  --timeline-media-min: 0.4; /* sugestão: no celular e no tablet, a imagem preenche a altura que sobra, mas não fica mais baixa que esta fração da largura em 3:2; abaixo disso, a timeline vira lista */
+  --timeline-year-size: min(
+    var(--display-l-size),
+    var(--screen-height) * 0.12
+  ); /* sugestão: o ano em display-l, com teto de 12% da altura da tela, para caber em telas baixas */
+  --timeline-shrink: 0.9; /* sugestão: tamanho da imagem que sai, antes de sumir (D39) */
+  --timeline-swap-duration: var(
+    --duration-long
+  ); /* sugestão: troca de imagem entre os itens (D39: 600ms) */
+  --timeline-content-duration: var(
+    --duration-medium
+  ); /* sugestão: troca do texto e das linhas da pilha */
+  --timeline-content-shift: var(
+    --space-24
+  ); /* sugestão: de quanto o texto sobe ao sair e vem de baixo ao entrar */
+  --timeline-dot-size: var(--space-12); /* sugestão: marcador de cada item na linha */
+  --timeline-fill-width: calc(
+    var(--line-width) + 2px
+  ); /* pedido: a parte cheia da linha passa 1px de cada lado da linha base */
+  --timeline-summary-stagger: 60ms; /* sugestão: atraso entre as linhas da trajetória consolidada ao entrar (D87) */
+  --timeline-dark-duration: var(
+    --duration-long
+  ); /* sugestão (D150): o fundo do compilado vai de #111111 a #000000 (e volta) */
+
+  /* ── Navegação entre cases (D152) ────────────────────────────────────
+   * A faixa no fim de cada case (CaseNav.astro) leva ao case vizinho com uma
+   * troca entre páginas (CSS @view-transition): a página atual some no preto
+   * da faixa e o case novo sobe --case-nav-shift e aparece, no topo.
+   */
+  --case-nav-duration: 700ms; /* D152: a troca curta (~0,7s) entre um case e o vizinho */
+  --case-nav-shift: var(--space-64); /* sugestão: de quanto o case novo sobe ao entrar */
+
+  /* ── Página de case (etapa 5a) ───────────────────────────────────────
+   * Sugestão. As imagens dos cases têm fundo transparente ou branco e foram
+   * feitas para fundo claro (01 a 05, 11 a 14 e 18 somem no #111111): cada uma
+   * fica numa placa clara, com um respiro em volta (CaseMedia.astro). Na mesma
+   * fileira, as placas têm a mesma altura e a imagem fica centrada, inteira.
+   * Os textos e as placas entram de baixo para cima ao chegar na tela, com os
+   * tokens do big number (D48); com movimento reduzido, aparecem prontos.
+   */
+  --color-media-plate: var(
+    --paper
+  ); /* sugestão (5a): placa clara atrás das imagens dos cases, para as transparentes não sumirem no escuro */
+  --case-media-inset: var(
+    --space-16
+  ); /* sugestão (5a): respiro da imagem dentro da placa (16px no celular, 24px no tablet, 32px no desktop) */
+  --case-block-space: var(
+    --space-80
+  ); /* sugestão (5a): espaço vertical de cada bloco da página de case (80px no celular, 128px no tablet, 160px no desktop) */
+  --case-flow-gap: var(
+    --space-80
+  ); /* sugestão: espaço entre os elementos de uma mesma seção do case (texto, caixas, imagem, texto continuado), em qualquer largura */
+  --text-lead-size: var(
+    --text-p-size
+  ); /* sugestão (5a): texto de abertura (a chamada do case e o "Contexto e desafio"): 18px no celular, 23px (passo 1) do tablet em diante */
+  --text-lead-leading: var(
+    --text-p-leading
+  ); /* sugestão (5a): 24px no celular, 32px (139%) do tablet em diante, para um parágrafo de várias linhas */
+
+  /* Índice fixo do case (D162, D163) e saída da abertura (D165). O índice
+   * (CaseIndex.astro) gruda em --case-index-top, na coluna 1 do desktop, por
+   * cima das seções (--layer-case-index); a seção ativa é a última cujo topo
+   * passou de --case-index-line da altura da tela, e a linha de progresso do
+   * item dela enche enquanto ela passa por essa altura. A abertura
+   * (CaseHero.astro) sai nos primeiros --case-hero-exit de scroll; a chamada
+   * desce --case-hero-drift do scroll (sobe na tela mais devagar).
+   */
+  /* Faixa de telas presa e vídeo por scroll (5c; CaseStrip.astro,
+   * CaseScrub.astro). A faixa: telas na maior altura que cabe abaixo do header
+   * (com --space-24 de respiro em cima e embaixo), desde que caibam
+   * --case-strip-fit telas na largura do grid. O vídeo por scroll: um painel
+   * do tamanho da tela, preso por --case-scrub-screens telas de scroll; no fim
+   * (--case-scrub-fade), o fundo vai ao da página. */
+  --case-strip-fit: 1.2; /* Nathan (5c): no mínimo ~1,2 telas na largura no celular, 2,5 no tablet e 3,5 no desktop */
+  --case-scrub-screens: 6; /* sugestão (5c), como no portfólio atual: o vídeo por scroll avança em 5 alturas de tela (o painel preso por 6) */
+  --case-scrub-fade: 0.06; /* sugestão (5c, pedido do Nathan): a parte final do progresso do vídeo (0,3 tela de scroll), a partir da saída da tela de celular no vídeo (que vai ao branco), em que ela some e o fundo do painel vai até o fundo da página (--color-bg); o vídeo não muda de velocidade */
+  --case-phone-radius: 14% / 6.5%; /* sugestão (5c): canto da tela de celular do vídeo por scroll, ~40px numa tela de 616px de altura, como no portfólio atual */
+
+  --case-index-top: calc(
+    var(--header-height) + var(--space-48)
+  ); /* sugestão (D162): onde o índice do case gruda, abaixo do header fixo, e o respiro das âncoras dele (scroll-margin): 120px */
+  --case-index-line: 30%; /* sugestão (D162, D175): altura da tela, do topo, em que uma seção vira a ativa do índice */
+  --layer-case-index: 1; /* sugestão (D162): o índice sobre as seções do case (abaixo do header) */
+  --layer-case-scrub: 2; /* sugestão (5c, pedido do Nathan): o painel do vídeo por scroll acima do índice do case (nenhum quadro do fade do índice por cima dele) */
+  --case-hero-exit: calc(
+    var(--screen-height) * 0.5
+  ); /* sugestão (D165, D178): o trecho de scroll, do topo da página, em que a abertura do case sai: meia tela */
+  --case-hero-drift: 0.5; /* sugestão (D165): a chamada desce a metade do scroll, então sobe na tela na metade da velocidade */
+
+  /* ── Lente e fundo de grid (etapa 4c) ────────────────────────────────
+   * Sugestão. A lente (Lens.astro, src/scripts/lens.ts) é uma janela de vidro
+   * com o frame de seleção por fora (D15, D33, D108): segue o ponteiro com um atraso de
+   * --lens-follow, passeia sozinha numa volta de --lens-tour quando não há
+   * ponteiro e, no clique ou toque, cresce --lens-zoom (o conteúdo aproxima
+   * junto). No toque, fica aumentada por --lens-hold. O tamanho acompanha a
+   * largura da tela (D114).
+   * O fundo de grid (GridBackground.astro, D105) segue o layout: verticais nas
+   * bordas de cada coluna do grid da página (os tokens de grid acima) e
+   * horizontais nas bordas dos elementos, seção por seção. Os trechos de luz
+   * medem --grid-bg-run-length e andam 5 vezes isso a cada --grid-bg-run.
+   */
+  /* D156: no celular (até 767px), a lente da foto do Sobre volta a 160 × 100
+   * (8:5, em paisagem, como no D114). Do tablet em diante, em retrato, 3:4
+   * (D151): a altura acompanha a largura da tela (1/6 dela), de 240px
+   * (180 × 240 até cerca de 1500px) a 320px (240 × 320 em 1920px); ver o bloco
+   * de 48rem e o de round() no fim do arquivo. */
+  --lens-height: 10rem; /* D159: 160px no celular, na vertical */
+  --lens-width: 6.25rem; /* D159: 100px no celular (5:8, retrato) */
+  --lens-zoom: 1.25; /* sugestão: quanto a lente e o conteúdo crescem no clique ou toque */
+  --lens-handle: var(--space-8); /* sugestão: lado dos quadradinhos dos cantos */
+  --lens-frame-offset: 0px; /* D108: o frame encosta no vidro. Com unidade: calc(0 * -1) sem unidade invalida o inset */
+  --lens-follow: var(--duration-short); /* sugestão: atraso da lente atrás do ponteiro */
+  --lens-glide: var(--duration-long); /* sugestão: atraso ao voltar a passear sozinha */
+  --lens-tour: 18s; /* sugestão: uma volta inteira do passeio sozinha */
+  --lens-hold: 1.2s; /* sugestão: tempo da lente aumentada depois de um toque */
+  --lens-glass-opacity: 0.64; /* sugestão: força do brilho difuso do vidro em repouso (o passo de 64% do P/B) */
+  --lens-glass-opacity-zoom: 1; /* sugestão: força do brilho difuso no clique ou toque */
+  --lens-zoom-duration: var(--duration-medium); /* sugestão: crescer e voltar no clique */
+  --layer-lens: 2; /* sugestão: a lente sobre o conteúdo do anfitrião (abaixo do header) */
+  --layer-grid-bg: -1; /* sugestão: o fundo de grid entre o fundo da seção e o conteúdo */
+  --grid-bg-run: 14s; /* sugestão: ciclo de um trecho que corre pela linha (anda na primeira metade) */
+  --grid-bg-run-length: var(--space-96); /* sugestão: comprimento de um trecho de luz */
+
+  /* ── Hero em spec (D125, D136) ───────────────────────────────────────
+   * Sugestão, menos o que o D136 fixou. O hero da home (Hero.astro,
+   * src/scripts/hero-spec.ts): a caixa e a etiqueta de cada elemento aparecem e
+   * somem num fade de --hero-spec-fade, com o texto sempre a 100% (D154); sem
+   * mouse, um por vez, por --hero-spec-step no nome e --hero-spec-step-long na
+   * chamada e no local. A lupa (src/scripts/hero-loupe.ts), só no Chromium, com
+   * o mouse ou com o dedo (D141): zoom de --hero-loupe-zoom no ponteiro, caindo
+   * até o normal em --hero-loupe-radius (olho de peixe), com as linhas do grid,
+   * o texto e o spec desenhados em vetor (D148, D153). O fundo dentro dela (as
+   * linhas e o halftone) aumenta bem menos, --hero-loupe-zoom-back (D146).
+   */
+  --hero-spec-step: 2.5s; /* D136: tempo de "nathan" e de "santos" em spec no loop */
+  --hero-spec-step-long: 3.5s; /* D136: tempo da chamada e do local em spec no loop (mais texto para ler) */
+  --hero-spec-fade: var(
+    --duration-long
+  ); /* sugestão (D125, D154): a caixa e a etiqueta do spec aparecem e somem */
+  --layer-hero-spec: 1; /* sugestão (D125): a camada spec sobre o hero normal */
+  --layer-hero-loupe: 2; /* sugestão (D125): a lupa sobre a camada spec (abaixo do header) */
+  --hero-loupe-zoom: 1.15; /* sugestão (D211: um pouco menos que o 1,2 do D136, ainda acima do --hero-loupe-zoom-back): zoom no centro do ponteiro */
+  --hero-loupe-name-outline: var(
+    --color-accent
+  ); /* D211: contorno de --line-width em "nathan" e "santos" dentro da lupa */
+  --hero-loupe-radius: var(
+    --hero-loupe-radius-mobile
+  ); /* sugestão (D125, D114, D145): no celular, o --hero-loupe-radius-mobile; do tablet em diante, o --hero-loupe-radius-wide */
+  --hero-loupe-radius-mobile: var(
+    --space-96
+  ); /* sugestão (D145): lupa menor no celular, 96px de raio (círculo de 192px; antes, 320px numa tela de 375px) */
+  --hero-loupe-radius-wide: clamp(
+    10rem,
+    16.6667vw,
+    20rem
+  ); /* D114, D145: do tablet em diante, 1/6 da largura da tela, entre 160 e 320px (240px em 1440px); era a largura da lente antes do D151 */
+  --hero-loupe-zoom-back: 1.05; /* sugestão (D146): zoom do fundo no centro da lupa, bem sutil (as linhas do grid no olho de peixe, em vetor, D148; o halftone, uniforme); o texto e o spec ficam no --hero-loupe-zoom */
+  --hero-loupe-fade: var(--duration-medium); /* sugestão (D125): a lupa aparece e some */
+  --hero-loupe-touch-hold: 1s; /* sugestão (D141): depois de um toque curto, a lupa fica no ponto por este tempo antes de sumir */
+  --color-grid-line-loupe: var(
+    --paper
+  ); /* D139: dentro da lupa, as linhas do grid a 100%, realçando o ponto do mouse (a borda esfumada da lupa faz a transição) */
+  --color-grid-line-spec: var(
+    --paper-16
+  ); /* sugestão (D155): as linhas do grid da hero na área de pontos, enquanto o spec é exibido (mais visíveis que os 5% do --color-grid-line; a máscara da área esmaece até a borda) */
+
+  /* Halftone no fundo do hero (D143, variação 2; src/scripts/hero-halftone.ts):
+   * uma área de pontos que segue o mouse ou o dedo e, sem eles, o elemento em
+   * spec do loop. A grade de pontos é a da foto do Sobre (--xray-halftone).
+   * D149: o grid da hero só aparece dentro desta área (e na lupa). */
+  --color-hero-halftone: var(
+    --paper-16
+  ); /* sugestão (D143): cor dos pontos, o #F3F3FF com pouca opacidade */
+  --hero-halftone-spot: calc(
+    var(--hero-loupe-radius) * 1.5
+  ); /* sugestão (D143): raio da área de pontos (1,5 vez o da lupa; no celular, acompanha a lupa menor, D145) */
+  --hero-halftone-follow: var(
+    --duration-short
+  ); /* sugestão (D143): atraso da área de pontos atrás do mouse ou do dedo */
+  --hero-halftone-glide: var(
+    --duration-long
+  ); /* sugestão (D143): a área de pontos indo de um elemento em spec ao próximo no loop */
+
+  /* ── Vidro da lente (D106 a D108) ────────────────────────────────────
+   * Sugestão nos valores. A lente escolhida (D108, Lens.astro) é inspirada no
+   * vidro do iOS: véu translúcido com desfoque leve e saturação do que está
+   * atrás, borda com reflexo especular, brilho difuso no alto, sombra suave,
+   * cantos bem arredondados, a vista um pouco aumentada (lupa) e, só no
+   * Chromium com mouse, refração na faixa da borda (src/scripts/lens-glass.ts).
+   */
+  --lens-glass-radius: 2rem; /* sugestão: 32px, cantos bem arredondados */
+  --lens-glass-blur: 0.5rem; /* sugestão: 8px, desfoque leve do hero atrás do véu (pequeno: roda a cada quadro) */
+  --lens-glass-saturate: 1.8; /* sugestão: saturação do que está atrás, como no iOS */
+  --lens-glass-magnify: 1.1; /* sugestão: aumento da vista dentro do vidro, como lupa */
+  --lens-glass-bevel: 1.5rem; /* sugestão: 24px, faixa da borda que refrata */
+  --lens-glass-refraction: 12; /* sugestão: desvio máximo na borda, em px (número, vai para o filtro SVG) */
+  --lens-glass-shadow: 0 0.5rem 2rem var(--ink-64); /* sugestão: sombra suave (8px abaixo, 32px de desfoque) */
+  --color-lens-glass-tint: var(
+    --ink-80
+  ); /* sugestão: véu do vidro; o hero atrás aparece a 20%, desfocado */
+  --color-lens-glass-rim: var(
+    --paper-64
+  ); /* sugestão: reflexo especular no alto e na base da borda */
+  --color-lens-glass-rim-soft: var(--paper-16); /* sugestão: o resto da borda e o brilho interno */
+  --color-lens-glass-sheen: var(--paper-16); /* sugestão: brilho difuso no alto do vidro */
+
+  /* ── Raio-x (4c-2, D16, D19, D109, D122) ────────────────────────────
+   * Sugestão. Foto do Sobre: a lente de vidro (do tamanho da do hero, D122),
+   * opaca, com o halftone colorido sobre a foto em P/B (src/scripts/photo-xray.ts)
+   * e a legenda azul embaixo (D121). Capas da timeline: o slider de comparação
+   * (src/scripts/compare.ts, src/styles/compare.css); o lado raio-x é a imagem
+   * manual do item (xray, em src/data/home.ts) ou, enquanto ela não existe, a
+   * planta provisória gerada da própria capa (src/scripts/xray-analysis.ts).
+   */
+  --lens-caption-gap: var(
+    --space-8
+  ); /* sugestão (D121): da borda de baixo do frame à legenda da lente (os quadradinhos passam 4px) */
+  --xray-image-brightness: 0.12; /* sugestão: força do eco da capa sobre o fundo, na planta provisória (0 a 1; pintada no canvas) */
+  --xray-grid-columns: 12; /* sugestão: módulos da grade de construção da planta, na largura da arte */
+  --xray-halftone: var(
+    --space-4
+  ); /* sugestão: distância entre os pontos do halftone da foto do Sobre */
+  --xray-photo-base: 0.64; /* sugestão (D157): a foto colorida por baixo dos pontos, na lente do Sobre (0 a 1; pintada no canvas) */
+  --xray-dots-opacity: 0.64; /* sugestão (D157): peso dos pontos do halftone sobre a foto (0 a 1; pintado no canvas) */
+  --xray-photo-filter: grayscale(
+    1
+  ); /* D19: a foto do Sobre em P/B fora da lente (e sem JavaScript) */
+
+  /* ── Slider de comparação das capas (4c-2, D122) ─────────────────────
+   * Sugestão. Só uma barra fina e um ícone pequeno (‹ ›), sem caixa nem
+   * rótulo; a área de toque e clique tem 44px de largura, sem aumentar o
+   * visual. Na timeline presa, o scroll leva a barra de 0 até a largura de uma
+   * coluna do grid entre --compare-scroll-start e --compare-scroll-end da
+   * etapa do item.
+   */
+  --compare-hit: 2.75rem; /* sugestão: 44px, área de toque e clique da barra */
+  --compare-line-width: var(--line-width); /* sugestão: 1px */
+  --compare-icon-size: 1.5rem; /* sugestão: 24px, o ícone ‹ › no meio da barra */
+  --compare-follow: var(
+    --duration-medium
+  ); /* sugestão: atraso da barra atrás do scroll (suaviza os saltos da roda do mouse) */
+  --compare-scroll-start: 0.1; /* sugestão: fração da etapa em que a barra começa a andar */
+  --compare-scroll-end: 0.7; /* sugestão: fração da etapa em que ela chega à coluna (antes da troca) */
+
+  /* ── Movimento ───────────────────────────────────────────────────────
+   * curta: hover, foco e o header voltando na hora (com a curva de entrada).
+   * média: troca de estado e de texto.
+   * longa: o header sumindo mais devagar que o scroll (com a curva de saída),
+   *        a troca de itens da timeline e a lente.
+   * Movimento reduzido (D60): o base.css corta só o que se move e deixa um
+   * fade de 150ms em opacidade e cor. As durações abaixo seguem valendo.
+   */
+  --duration-short: 150ms;
+  --duration-medium: 300ms;
+  --duration-long: 600ms;
+  --duration-instant: 0.01ms; /* corte seco do que se move, no movimento reduzido (base.css) */
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* sai rápido e assenta devagar */
+  --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1); /* entrada: chega quase na hora */
+  --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15); /* saída: começa devagar e acelera */
+
+  /* Entrada do big number (D48) e tempo do "Copiado!" (D52). */
+  --enter-distance: var(--space-24); /* sugestão: de quanto o big number sobe ao entrar */
+  --enter-duration: var(--duration-long); /* sugestão: duração da entrada */
+  --enter-stagger: 100ms; /* sugestão: intervalo entre big numbers que entram juntos */
+  /* Hero (4a): entrada ao carregar e saída ligada ao scroll. As faixas são a
+   * parte da passagem do hero pela janela (0% = topo do hero no topo da tela,
+   * 100% = pé do hero no topo) em que cada movimento acontece. */
+  --hero-exit-name: 70%; /* sugestão: o nome termina de sair pelas laterais */
+  --hero-exit-text: 30%; /* sugestão: a chamada e o local terminam de sumir, bem antes do hero sair */
+  --hero-enter-shift: 30vw; /* sugestão: de quanto o nome está deslocado no primeiro quadro da entrada (parte dele já na tela, por causa do LCP) */
+  --hero-lift: var(
+    --space-24
+  ); /* sugestão: deslocamento vertical da chamada e do local (sobem ao sair, vêm de baixo ao entrar) */
+  --copied-duration: 2s; /* sugestão: quanto tempo o "Copiado!" fica na tela (tempo de leitura) */
+}
+
+/* Etapa 6: a chamada em EN (outra frase, src/data/home.ts) fecha em 3 linhas com
+ * outro divisor. Medido como o do PT: o maior divisor que mantém 3 linhas em
+ * 1440px, mais a mesma folga do PT (0,5; a frase do rascunho quebra em 4 com
+ * 25). Mudou a frase EN: meça de novo (styleguide, display-call). */
+:root:lang(en) {
+  --display-call-fit: 25.5;
+}
+
+/* Superfície clara (D35). Seção clara só quando Nathan pedir (D10): o escopo
+   fica pronto para ela. Troca só a camada semântica; o base.css pinta o fundo
+   e o texto do elemento. O azul e o texto sobre ele não mudam. */
+[data-surface='light'] {
+  --color-bg: var(--paper);
+  --color-surface: var(--ink-05);
+  --color-surface-solid: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --color-text: var(--ink);
+  --color-text-secondary: var(--ink-64);
+  --color-text-tertiary: var(--ink-32);
+  --color-line: var(--ink-16);
+  --color-fill: var(--ink-16);
+  --color-pressed: var(--ink-80);
+  --color-focus: var(--ink);
+
+  /* Lente e fundo de grid na superfície clara (D80): o P/B inverte. O azul do
+   * frame e das caixas e colunas do outline não muda. */
+  --color-lens-handle: var(--paper);
+  --color-lens-glass-tint: var(--paper-80); /* sugestão (D106): véu claro do vidro */
+  --color-lens-glass-rim-soft: var(--ink-16); /* sugestão (D106) */
+  --color-outline-text: var(--ink);
+  --color-xray-edge: var(--ink-80);
+  --color-xray-grid: var(--ink-16);
+  --color-grid-line: var(--ink-05);
+  --color-grid-glow: var(--ink-32);
+  --color-grid-divider: var(--ink-16);
+  --color-media-plate: color-mix(
+    in srgb,
+    var(--ink) 5%,
+    var(--paper)
+  ); /* sugestão (5a): no fundo claro, a placa vira a superfície opaca, para não sumir */
+}
+
+/* Tablet: 768px. O grid ganha a 4ª coluna e cada título volta ao próprio
+   passo da escala (D28). */
+@media (min-width: 48rem) {
+  :root {
+    --hero-loupe-radius: var(
+      --hero-loupe-radius-wide
+    ); /* D145: do tablet em diante, a lupa como antes */
+    /* D151: a lente em retrato, 3:4, de 180 × 240 a 240 × 320. */
+    --lens-height: clamp(15rem, 16.6667vw, 20rem);
+    --lens-width: calc(var(--lens-height) * 0.75);
+    --grid-columns: var(--grid-columns-tablet);
+    --grid-gap: var(--grid-gap-tablet);
+    --grid-margin: var(--grid-margin-tablet);
+    --case-media-inset: var(--space-24);
+    --case-block-space: var(--space-128);
+    --case-strip-fit: 2.5;
+    --text-lead-size: var(--text-step-1-size);
+    --text-lead-leading: var(--space-32);
+
+    --text-h6-size: var(--text-step-1-size);
+    --text-h6-leading: var(--text-step-1-leading);
+    --text-h5-size: var(--text-step-2-size);
+    --text-h5-leading: var(--text-step-2-leading);
+    --text-h4-size: var(--text-step-3-size);
+    --text-h4-leading: var(--text-step-3-leading);
+    --text-h3-size: var(--text-step-4-size);
+    --text-h3-leading: var(--text-step-4-leading);
+    --text-h2-size: var(--text-step-5-size);
+    --text-h2-leading: var(--text-step-5-leading);
+    --text-h1-size: var(--text-step-6-size);
+    --text-h1-leading: var(--text-step-6-leading);
+  }
+}
+
+/* Desktop: 1200px */
+@media (min-width: 75rem) {
+  :root {
+    --grid-columns: var(--grid-columns-desktop);
+    --grid-gap: var(--grid-gap-desktop);
+    --grid-margin: var(--grid-margin-desktop);
+    /* D254: 4 colunas e 3 gaps de 5 colunas: (100cqi − 4 gaps) × 4/5 + 3 gaps. */
+    --display-hero-room: calc(80cqi - var(--grid-gap) * 0.2);
+    --case-media-inset: var(--space-32);
+    --case-block-space: var(--space-160);
+    --case-strip-fit: 3.5;
+  }
+}
+
+/* D114, D151: tamanho da lente e da lupa do hero arredondado, onde o navegador
+   tem round(). A altura da lente (do tablet em diante) fica em múltiplos de
+   16px e a largura em múltiplos de 12px: bordas de 1px nítidas. */
+@supports (width: round(down, 1px, 1px)) {
+  :root {
+    --hero-loupe-radius-wide: clamp(10rem, round(down, 16.6667vw, 0.5rem), 20rem);
+  }
+
+  @media (min-width: 48rem) {
+    :root {
+      --lens-height: clamp(15rem, round(down, 16.6667vw, 1rem), 20rem);
+    }
+  }
+}
