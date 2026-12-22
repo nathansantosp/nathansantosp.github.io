@@ -787,6 +787,16 @@ const stageTokens = [
   },
   { name: '--case-nav-shift', use: 'De quanto o case novo sobe ao entrar na troca entre cases.' },
   {
+    name: '--color-call-burst',
+    use: 'Chamada: o brilho de "encanta". #0000FF na etiqueta clara do tema escuro, #FFFFFF na etiqueta escura do claro.',
+    mark: 'D291',
+  },
+  {
+    name: '--color-call-marker',
+    use: 'Chamada: onde começa o marca-texto, que vai até o azul. #000000 no escuro, #111111 no claro; o texto por cima é sempre #F3F3FF.',
+    mark: 'D291',
+  },
+  {
     name: '--color-media-plate',
     use: 'Placa clara atrás das imagens dos cases (5a): as de fundo transparente ou branco não somem no escuro. No fundo claro, a superfície opaca.',
   },
@@ -1698,12 +1708,14 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
             Sobre o azul, o texto é <code>--paper</code> ({ratioLabel(textOnAccent)}).
           </li>
           <li>
-            O #000000 só na chamada (D10) e no fundo do compilado da timeline, depois que a última
-            linha aparece (D150), e pelo token semântico <code>--color-bg-call</code>:
+            O #000000 é o apoio do tema escuro: a chamada (D10), o compilado da timeline, depois que
+            a última linha aparece (D150), e a faixa entre cases (D152). Sempre pelo token semântico{' '}
+            <code>--color-bg-call</code>, que no claro é #F3F3FF (D291):
             <code>--black</code> não aparece em componente.
           </li>
           <li>
-            <code>--white</code> só quando Nathan pedir. Os quadradinhos do frame da lente usam
+            <code>--white</code> é o fundo do tema claro (D291); no escuro, só quando Nathan pedir.
+            Os quadradinhos do frame da lente usam
             <code>--paper</code> até o D33.
           </li>
           <li>
@@ -1716,8 +1728,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
 
       <div class="sg-block">
         <h3 class="text-h6">
-          Tema claro e escuro{' '}
-          <span class="text-small text-secondary">· D80 e D288 · sugestão nas cores do claro</span>
+          Tema claro e escuro <span class="text-small text-secondary">· D80, D288 e D291</span>
         </h3>
         <p class="sg-measure text-secondary">
           O escuro é o padrão, e o botão no canto da tela (<a href="#c-theme">ThemeToggle</a>)
@@ -1727,10 +1738,14 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           <code>--paper</code>, <code>--black</code>, <code>--accent</code> nem hex solto.
         </p>
         <p class="sg-measure text-secondary">
-          Iguais nos dois temas: o azul, o texto sobre ele e as seções com{' '}
-          <code>data-surface="dark"</code>, que são a chamada e a faixa entre cases (em #000000) e a
-          foto do Sobre (o fundo dela é preto). O <code>--color-bg-deep</code> é o fundo que vai ao
-          preto só no escuro: o do compilado da timeline e o da troca entre cases.
+          O fundo e o apoio se invertem entre os temas (D291). No escuro, o fundo é #111111 e o
+          apoio (<code>--color-bg-call</code>) é o preto puro, #000000. No claro, o fundo é o branco
+          puro, #FFFFFF, e o apoio é #F3F3FF. O apoio está na chamada, no compilado da timeline e na
+          faixa e na troca entre cases; no claro, também nos painéis e na placa das imagens.
+        </p>
+        <p class="sg-measure text-secondary">
+          Iguais nos dois temas: o azul, o texto sobre ele e a foto do Sobre, com{' '}
+          <code>data-surface="dark"</code>, porque o fundo dela é preto.
         </p>
       </div>
 
@@ -3082,14 +3097,14 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         </p>
         <p class="sg-measure text-secondary">
           D150: no compilado (o fim do scroll), a seção entra em #111111 e, quando a última linha
-          termina de aparecer, o fundo vai ao #000000 (<code>--color-bg-call</code>) em{' '}
-          <code>--timeline-dark-duration</code>; fica preto até o Sobre. Ao voltar o scroll e sair
-          do compilado, volta ao #111111 junto com as linhas que saem; vindo do Sobre para cima, a
-          seção entra preta. O preto é uma camada que só muda de opacidade. D158: as linhas do
-          compilado não têm o fundo sólido atrás do texto (<code>.grid-bg-text</code>, D105); nas
-          etapas, ele fica e troca de cor com a mesma curva, duração e atraso da camada, sem
-          aparecer como bloco. Na lista (sem JavaScript, movimento reduzido, tela baixa), o fundo
-          fica no #111111.
+          termina de aparecer, o fundo vai ao apoio (<code>--color-bg-call</code>, #000000 no
+          escuro) em <code>--timeline-dark-duration</code>; fica preto até o Sobre. Ao voltar o
+          scroll e sair do compilado, volta ao #111111 junto com as linhas que saem; vindo do Sobre
+          para cima, a seção entra preta. O preto é uma camada que só muda de opacidade. D158: as
+          linhas do compilado não têm o fundo sólido atrás do texto (<code>.grid-bg-text</code>,
+          D105); nas etapas, ele fica e troca de cor com a mesma curva, duração e atraso da camada,
+          sem aparecer como bloco. Na lista (sem JavaScript, movimento reduzido, tela baixa), o
+          fundo fica no #111111.
         </p>
         <pre
           class="sg-code"
@@ -3104,8 +3119,8 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         </h3>
         <p class="sg-measure text-secondary">
           <code>CaseNav.astro</code>, para o fim de cada página de case (as páginas vêm na próxima
-          etapa). Uma faixa em #000000 (<code>--color-bg-call</code>, como a chamada) com o
-          resultado destaque do case vizinho em <code>display-s</code> (pedido do Nathan; era
+          etapa). Uma faixa no apoio (<code>--color-bg-call</code>, como a chamada) com o resultado
+          destaque do case vizinho em <code>display-s</code> (pedido do Nathan; era
           <code>display-m</code>), em até 2 linhas, equilibrado (<code>text-wrap: balance</code>) e
           sem reticências (D247); o texto inteiro fica no link (nome acessível) e no
           <code>title</code>. Os vizinhos saem de <code>caseNeighbors(slug, locale)</code> (

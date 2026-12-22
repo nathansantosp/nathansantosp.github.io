@@ -64,9 +64,11 @@ const render = {
   target: (word: string) =>
     `<span class="call-mark call-target" data-unit data-gap="target">${word}` +
     `<span class="call-target__box" aria-hidden="true" data-gap-size>${icons.target}</span></span>`,
+  // Como na etiqueta: a cópia sai na cor do texto sobre o azul e é recortada com a tinta.
   marker: (text: string) =>
-    '<span class="call-mark call-marker" data-unit><span class="call-marker__ink" aria-hidden="true"></span>' +
-    `<span class="call-marker__text">${text}</span></span>`,
+    '<span class="call-mark call-marker" data-unit><span class="call-marker__text">' +
+    `${text}</span>` +
+    `<span class="call-marker__ink" aria-hidden="true" data-word="${text}"></span></span>`,
 };
 
 // Em texto, e não no template: assim não entra espaço entre a palavra e o ponto.
@@ -202,7 +204,7 @@ const html = Astro.props.parts
     inset-block-start: 0.01em;
     inset-inline-end: 0.12em;
     block-size: 1em;
-    color: var(--color-accent);
+    color: var(--color-call-burst);
   }
 
   .call-ray {
@@ -239,9 +241,17 @@ const html = Astro.props.parts
 
   .call-marker__ink {
     position: absolute;
-    inset: 0.04em -0.14em 0.02em 0;
-    border-radius: 0 var(--radius-small) var(--radius-small) 0;
-    background: linear-gradient(to right, transparent, var(--color-accent));
+    inset: 0.04em -0.14em 0.02em -0.1em;
+    padding-inline-start: 0.1em;
+    border-radius: var(--radius-small);
+    background: linear-gradient(to right, var(--color-call-marker), var(--color-accent));
+    color: var(--color-on-accent);
+  }
+
+  .call-marker__ink::before {
+    content: attr(data-word);
+    position: relative;
+    inset-block-start: -0.04em;
   }
 
   /* ── Movimento, uma vez só ──────────────────────────────────────────────

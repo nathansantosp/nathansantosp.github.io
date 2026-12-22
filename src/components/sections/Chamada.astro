@@ -1,5 +1,6 @@
 ---
-// Chamada (D18): frase em display-xl sobre #000000 (--color-bg-call), em 3 linhas
+// Chamada (D18): frase em display-xl sobre --color-bg-call (#000000 no escuro,
+// #F3F3FF no claro, D291), em 3 linhas
 // de 1056px em diante; abaixo disso fica em 40px (36px no celular) e ganha linhas
 // (D56). Os trechos marcados, com ícones e movimento, são do CallPhrase (D279).
 // Cortina (D17, D67, D111): a seção fica no fluxo, logo abaixo do hero, e não para
@@ -16,7 +17,7 @@ import GridBackground from '../GridBackground.astro';
 const chamada = chamadaText[getLocale(Astro.currentLocale)];
 ---
 
-<section class="chamada grid-bg-host" data-curtain data-surface="dark">
+<section class="chamada grid-bg-host" data-curtain>
   <GridBackground divider />
   <div class="grid chamada__grid" data-curtain-layer data-grid-stage>
     <p class="chamada__text grid-bg-text" data-grid-edge>

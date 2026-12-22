@@ -1,5 +1,5 @@
 ---
-// Navegação entre cases (D152): a faixa preta no fim de cada página de case,
+// Navegação entre cases (D152): a faixa de apoio (--color-bg-call) no fim de cada página de case,
 // com o resultado destaque (highlight) do case vizinho em display-s (pedido do
 // Nathan; era display-m), em até 2 linhas equilibradas, sem cortar (D247). Do tablet em diante, metade da largura para cada lado (50/50,
 // fora do grid geral, sem divisa); no primeiro ou no último case, o vizinho
@@ -18,7 +18,7 @@
 //
 // A troca entre os cases é CSS puro (@view-transition entre documentos, sem
 // JavaScript): vale entre duas páginas que têm este componente, ou seja, de um
-// case para outro; a página atual some no preto e o case novo sobe e aparece,
+// case para outro; a página atual some no fundo da faixa e o case novo sobe e aparece,
 // sempre no topo (é uma navegação comum). Navegador sem suporte ou movimento
 // reduzido: troca de página normal. Sem JavaScript: links comuns.
 import Icon from './Icon.astro';
@@ -54,7 +54,7 @@ const links = [
 ---
 
 {links.length > 0 && (
-  <nav class="case-nav" data-surface="dark" aria-label={t('caseNav.label')}>
+  <nav class="case-nav" aria-label={t('caseNav.label')}>
     <div class="grid">
       <ul class="case-nav__list" data-count={links.length}>
         {links.map(({ dir, item, year }) => (
@@ -186,7 +186,7 @@ const links = [
   /* O preto da faixa por trás da troca (no tema claro, o fundo da página): a
      página atual some nele. */
   ::view-transition {
-    background-color: var(--color-bg-deep);
+    background-color: var(--color-bg-call);
   }
 
   ::view-transition-old(root) {

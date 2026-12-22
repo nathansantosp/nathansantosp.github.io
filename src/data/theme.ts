@@ -5,4 +5,4 @@ export type Theme = 'dark' | 'light';
 export const THEME_STORAGE_KEY = 'theme';
 
 /** A cor da barra do navegador em cada tema: o --color-bg (tokens.css). */
-export const themeColors: Record<Theme, string> = { dark: '#111111', light: '#f3f3ff' };
+export const themeColors: Record<Theme, string> = { dark: '#111111', light: '#ffffff' };

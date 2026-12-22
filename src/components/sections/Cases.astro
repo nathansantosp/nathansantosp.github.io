@@ -910,7 +910,7 @@ const count = caseItems.length;
     }
 
     /* D150: fundo do compilado. A seção entra em #111111; quando a última linha
-     * termina de aparecer, o fundo vai ao #000000 (--color-bg-deep; no tema claro, não muda) em
+     * termina de aparecer, o fundo vai ao #000000 (--color-bg-call; #F3F3FF no claro, D291) em
      * --timeline-dark-duration e fica assim até o Sobre. Ao sair do compilado
      * (scroll para cima, de volta ao último item), volta ao #111111 na hora, junto
      * com as linhas que saem; vindo do Sobre para cima, a seção entra preta. O
@@ -924,7 +924,7 @@ const count = caseItems.length;
       position: absolute;
       inset: 0;
       z-index: calc(var(--layer-grid-bg) - 1);
-      background: var(--color-bg-deep);
+      background: var(--color-bg-call);
       opacity: 0;
       pointer-events: none;
       transition: opacity var(--timeline-dark-duration) var(--ease-standard);
@@ -936,7 +936,7 @@ const count = caseItems.length;
     }
 
     .cases:not([data-timeline='off'])[data-summary] {
-      --grid-bg-backdrop: var(--color-bg-deep);
+      --grid-bg-backdrop: var(--color-bg-call);
       /* A última linha começa em (linhas − 1) × stagger e leva o tempo do texto. */
       --timeline-dark-delay: calc(
         (var(--timeline-rows) - 1) * var(--timeline-summary-stagger) +
