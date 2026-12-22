@@ -35,9 +35,11 @@ const chamada = chamadaText[getLocale(Astro.currentLocale)];
 </script>
 
 <style>
-  /* D128: com a máscara das bordas, as linhas do grid daqui têm mais contraste. */
+  /* As linhas do grid daqui ficam inteiras, com os pontos nos cruzamentos. D128: com
+   * a máscara das bordas, os pontos têm mais contraste. */
   .chamada {
-    --color-grid-line: var(--color-grid-line-call);
+    --grid-line-paint: var(--color-grid-line);
+    --color-grid-dot: var(--color-grid-dot-call);
 
     position: relative;
     z-index: var(--layer-page);

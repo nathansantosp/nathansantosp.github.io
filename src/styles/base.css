@@ -355,6 +355,8 @@ figcaption,
 
 .grid-bg-text {
   background-color: var(--grid-bg-backdrop, var(--color-bg));
+  /* O fundo passa 4px da caixa: esconde os pontos que encostariam nas letras. */
+  box-shadow: 0 0 0 var(--space-4) var(--grid-bg-backdrop, var(--color-bg));
 }
 
 /* Texto só para leitor de tela (D65: aviso de link externo, título de seção sem visual). */

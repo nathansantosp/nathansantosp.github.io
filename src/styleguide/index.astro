@@ -938,7 +938,7 @@ const stageTokens = [
   },
   {
     name: '--color-grid-line-spec',
-    use: 'Linhas do grid da hero dentro da área de pontos, enquanto o spec é exibido: #F3F3FF a 16% (nas outras seções, 5%); a máscara da área esmaece até a borda.',
+    use: 'Linhas do grid da hero dentro da área de pontos, enquanto o spec é exibido: #F3F3FF a 16% (nas outras seções, as linhas não aparecem); a máscara da área esmaece até a borda.',
     mark: 'D155',
   },
   {
@@ -1031,10 +1031,12 @@ const stageTokens = [
     name: '--layer-grid-bg',
     use: 'O fundo de grid entre o fundo da seção e o conteúdo (no contexto da seção).',
   },
-  { name: '--grid-bg-run', use: 'Ciclo de um trecho de luz do fundo (anda na primeira metade).' },
+  { name: '--grid-dot', use: 'Fundo de grid: o ponto em cada cruzamento.' },
+  { name: '--grid-beam-length', use: 'Fundo de grid: o rastro de um feixe de luz.' },
+  { name: '--grid-beam-speed', use: 'Fundo de grid: a velocidade de um feixe, em px por segundo.' },
   {
-    name: '--grid-bg-run-length',
-    use: 'Comprimento de um trecho de luz; ele anda 5 vezes isso pela linha.',
+    name: '--grid-beam-dot-scale',
+    use: 'Fundo de grid: quanto o ponto cresce quando um feixe passa por ele.',
   },
 ].map(({ name, use, ...rest }) => ({
   name,
@@ -3200,13 +3202,14 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           <code>--case-index-top</code>). A ficha é um
           <code>&lt;dl&gt;</code> com empresa e setor num item só ("Klubi · Fintech", sob o rótulo
           "Empresa"; EN "Company"), papel (<code>role</code>, opcional, D250), time e quando: em 2 ×
-          2 do tablet em diante (nas duas colunas do texto), um por linha no celular, cada par com
-          uma linha em cima. D164: Time e Quando em linhas (<code>string[]</code>, um{' '}
-          <code>&lt;dd&gt;</code> por linha): cada área do time numa linha e o fim do período ("—
-          mai/2023") na linha de baixo. O setor entra junto da empresa (sugestão; os docs falam em
-          Empresa, Time e Quando).
+          2 do tablet em diante (nas duas colunas do texto), um por linha no celular. A linha em
+          cima de cada par é a do fundo de grid, inteira (<code>data-grid-edge="line"</code>). D164:
+          Time e Quando em linhas (<code>string[]</code>, um <code>&lt;dd&gt;</code> por linha):
+          cada área do time numa linha e o fim do período ("— mai/2023") na linha de baixo. O setor
+          entra junto da empresa (sugestão; os docs falam em Empresa, Time e Quando).
         </p>
-        <div class="sg-case-nav">
+        <div class="sg-case-nav grid-bg-host">
+          <GridBackground seam={false} />
           <div class="grid sg-case-demo">
             <CaseRow label="Ficha técnica" id="sg-ficha" width="text">
               <CaseFacts facts={suitcasePt.facts} />
@@ -3510,7 +3513,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           baixo dele. Fim (pedido do Nathan): dentro do mesmo trecho, sem mudar a velocidade do
           vídeo, nos últimos <code>--case-scrub-fade</code> do progresso (a saída da tela de celular
           no vídeo), a tela de celular some e o fundo vai da cor do vídeo ao fundo da página. Abaixo
-          do painel, uma linha do fundo de grid: a divisa no topo do bloco seguinte (
+          do painel, uma linha do fundo de grid: a divisa no topo do bloco seguinte, inteira (
           <code>seam</code>
           no CaseSection e no CaseHighlight, ligado pelo Case.astro logo depois de um
           <code>scrub</code>). Cores: as do vídeo, como vêm dele, inclusive o branco puro{' '}
@@ -3586,7 +3589,8 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           nada medido no scroll). Rolagem suave no clique, só sem movimento reduzido.
         </p>
         <p class="sg-measure text-secondary">
-          Linha de progresso (sugestão, D175): um trilho à esquerda da lista; no item ativo, a linha
+          Linha de progresso (sugestão, D175): o trilho é a vertical do fundo de grid à esquerda da
+          coluna; as duas verticais dela ficam inteiras no corpo do case. No item ativo, a linha
           enche enquanto a seção dele passa por <code>--case-index-line</code> (CSS
           <code>animation-timeline</code> com a <code>view-timeline</code> de cada seção e o
           <code>timeline-scope</code> no corpo do case). Sem esse suporte ou com movimento reduzido,
@@ -3806,9 +3810,9 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           escala de 4px): as fileiras ficam a 0,875 do passo (3,5px com o passo de 4px), e não a
           0,866 do hexágono, para duas fileiras somarem 7px inteiros e a área andar presa à grade.
           D144: no hero, sem o fundo sólido atrás do texto (D105); as linhas e os pontos passam por
-          trás das letras. D149: o grid da hero (colunas, horizontais e trechos de luz) fica oculto
-          e só aparece dentro dessa área, com o mesmo crossfade e uma máscara radial que esmaece até
-          a borda dela, como os pontos (uma cópia do grid que anda ao contrário da área, só por
+          trás das letras. D149: o grid da hero (colunas, horizontais) fica oculto e só aparece
+          dentro dessa área, com o mesmo crossfade e uma máscara radial que esmaece até a borda
+          dela, como os pontos (uma cópia do grid que anda ao contrário da área, só por
           <code>transform</code>: as linhas ficam paradas), em <code>--color-grid-line-spec</code>{' '}
           (16%, D155), e dentro da lupa. Com movimento reduzido, só na área parada; sem JavaScript,
           sem grid na hero. Nas outras seções, o grid continua igual.
@@ -3953,39 +3957,46 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         </h3>
         <p class="sg-measure text-secondary">
           <code>GridBackground.astro</code> e <code>src/scripts/grid-background.ts</code>. D105: o
-          grid acompanha o layout, como um canvas de design por cima da página. Na vertical, uma
-          linha em <code>--color-grid-line</code> em cada borda de cada coluna do
-          <code>.grid</code> (por fora dela) e nas bordas externas das margens, com as mesmas
-          colunas, gap, margem e largura máxima (5, 4 e 3 colunas); só CSS, existe sem JavaScript.
-          Na horizontal, linhas presas ao conteúdo, medidas seção por seção: o pé do header no topo
-          da página, a divisa entre as seções, a divisa no pé da última seção com o grid (o rodapé é
-          sólido, sem o fundo de grid: D112) e as bordas de cada elemento com
+          grid acompanha o layout, como um canvas de design por cima da página. Há um ponto (
+          <code>--grid-dot</code>, em <code>--color-grid-dot</code>) em todo lugar onde uma vertical
+          e uma horizontal se cruzam. As linhas só ficam inteiras (<code>--color-grid-line</code>,
+          10%, por baixo dos pontos) na chamada, nas duas verticais do índice dos cases e em cima
+          dos elementos com <code>data-grid-edge="line"</code> (a ficha técnica) e no pé do vídeo
+          por scroll; no hero e na 404, dentro da área de pontos. As verticais ficam em cada borda
+          de cada coluna do <code>.grid</code> (por fora dela), com as mesmas colunas, gap, margem e
+          largura máxima (5, 4 e 3 colunas). Na horizontal, linhas presas ao conteúdo, medidas seção
+          por seção: o pé do header no topo da página, a divisa entre as seções, a divisa no pé da
+          última seção com o grid (o rodapé é sólido, sem o fundo de grid: D112) e as bordas de cada
+          elemento com
           <code>data-grid-edge</code> (em <code>"glyph"</code>, os limites das letras desenhadas,
-          como acima e abaixo de "nathan" e "santos"). Linhas a menos de 4px viram uma só. As de uma
-          área presa ficam dentro dela: <code>data-grid-stage</code> (o palco da timeline, com as
-          linhas do item atual, e o texto da chamada) e <code>data-grid-sticky</code> (a chamada e o
-          texto do Sobre). Leitura: todo bloco de texto tem fundo sólido (<code>.grid-bg-text</code>
-          , na cor de fundo da seção; na chamada, o #000000), e as linhas passam por trás dele; no
-          hero, não (D144); lá, o grid fica oculto e só aparece na área de pontos e na lupa (D149,
-          em "Hero em spec"). Poucos trechos em <code>--color-grid-glow</code> correm pelas linhas,
-          só com <code>transform</code> e <code>opacity</code>; pausam fora da tela e com a aba
-          escondida. Com movimento reduzido, o grid fica parado. D120: com <code>cut</code>(
-          <code>&lt;GridBackground cut /&gt;</code>, na timeline), as verticais internas param na
-          última horizontal da seção (o pé do rótulo "01 · Cases", medido pelo script em
+          como acima e abaixo de "nathan" e "santos"). As linhas ficam a 12px do elemento, e as que
+          ficariam a menos de 16px uma da outra viram uma só, no meio do vão quando os blocos quase
+          encostam (no hero e na 404, rentes e 4px). As de uma área presa ficam dentro dela:{' '}
+          <code>data-grid-stage</code> (o palco da timeline, com as linhas do item atual, e o texto
+          da chamada) e <code>data-grid-sticky</code> (a chamada e o texto do Sobre). Leitura: todo
+          bloco de texto tem fundo sólido (<code>.grid-bg-text</code>, na cor de fundo da seção; na
+          chamada, o #000000), e as linhas passam por trás dele; no hero, não (D144); lá, o grid
+          fica oculto e só aparece na área de pontos e na lupa (D149, em "Hero em spec"). As outras
+          linhas só são vistas quando um feixe de luz (<code>src/scripts/grid-beams.ts</code>, em{' '}
+          <code>--color-grid-glow</code>) corre de um cruzamento a outro: em cada ponto ele segue ou
+          vira, e o ponto acende. No máximo 4 feixes por vez (2 no celular), só com{' '}
+          <code>transform</code> e <code>opacity</code>, nas seções que estão na tela e com a aba
+          visível. Com movimento reduzido, só os pontos, parados. Sem JavaScript, nada aparece.
+          D120: com <code>cut</code>(<code>&lt;GridBackground cut /&gt;</code>, na timeline), as
+          verticais internas param na última horizontal da seção (o pé do rótulo "01 · Cases",
+          medido pelo script em
           <code>--grid-cut</code>); abaixo, ficam inteiras só as duas de cada lado (a borda da caixa
-          e a borda de fora da primeira e da última coluna). Sem JavaScript, todas inteiras. D130:
-          com
+          e a borda de fora da primeira e da última coluna). D130: com
           <code>divider</code>, a linha do topo da seção vira a divisa forte, em
           <code>--color-grid-divider</code> (hero / chamada / timeline). D207: com
           <code>seam={false}</code>, a seção não ganha a divisa comum no topo (nas páginas de case:
-          as linhas abaixo da seção anterior e acima da próxima bastam). D128: na chamada, as linhas
-          ficam em <code>--color-grid-line-call</code> (10%), por causa da máscara das bordas. D126
-          e D127: <code>.text-outline</code> (base.css) deixa um texto em contorno, como o "10+" do
-          Sobre; a espessura vem de <code>--text-outline-width</code> (
-          <code>--display-stroke-width</code>, 0.05em, no "10+"). D212: o ano do item atual da
-          timeline voltou a ser preenchido, sem contorno. A divisa forte ocupa a largura toda da
-          tela (D132). Abaixo, as colunas da página na largura desta caixa e um bloco de texto com
-          as linhas dele.
+          as linhas abaixo da seção anterior e acima da próxima bastam). Na chamada, os pontos ficam
+          em <code>--color-grid-dot-call</code> (50%), por causa da máscara das bordas. D126 e D127:{' '}
+          <code>.text-outline</code> (base.css) deixa um texto em contorno, como o "10+" do Sobre; a
+          espessura vem de <code>--text-outline-width</code> (<code>--display-stroke-width</code>,
+          0.05em, no "10+"). D212: o ano do item atual da timeline voltou a ser preenchido, sem
+          contorno. A divisa forte ocupa a largura toda da tela (D132). Abaixo, as colunas da página
+          na largura desta caixa e um bloco de texto com as linhas dele.
         </p>
         <div class="sg-grid-bg-demo grid-bg-host">
           <GridBackground />

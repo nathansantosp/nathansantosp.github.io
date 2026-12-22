@@ -40,7 +40,9 @@
 //
 // Fundo de grid: o índice fica numa camada por cima das seções (cada uma com o
 // próprio GridBackground), sem fundo próprio; só a lista tem o fundo sólido
-// (.grid-bg-text), e as linhas passam por trás dela, como atrás dos textos.
+// (.grid-bg-text), e as linhas passam por trás dela, como atrás dos textos. As
+// duas verticais da coluna dele ficam inteiras (Case.astro): a lista redesenha as
+// duas no próprio fundo, no mesmo lugar, e a da esquerda é o trilho do progresso.
 // A camada não recebe o ponteiro (só a lista), e a coluna 1 do corpo fica
 // vazia no desktop.
 //
@@ -145,10 +147,26 @@ const t = useTranslations(getLocale(Astro.currentLocale));
       row-gap: var(--space-24);
       max-block-size: calc(var(--screen-height) - var(--case-index-top) - var(--space-24));
       margin-block: var(--case-block-space);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
+      grid-template-rows: auto minmax(0, 1fr);
+      /* As duas verticais do grid, desenhadas como nas colunas dele (por fora), sobre
+       * uma sombra que cobre os pontos que passam por trás. O fundo sólido fica no
+       * ::before: no próprio nav, a linha ganharia meio pixel com a tela a 125%. */
+      isolation: isolate;
+      background: none;
+      box-shadow:
+        calc(var(--line-width) * -1) 0 0 var(--color-grid-line),
+        var(--line-width) 0 0 var(--color-grid-line),
+        calc(var(--line-width) * -2) 0 0 var(--grid-bg-backdrop, var(--color-bg)),
+        calc(var(--line-width) * 2) 0 0 var(--grid-bg-backdrop, var(--color-bg));
       pointer-events: auto;
+    }
+
+    .case-index__nav::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--grid-bg-backdrop, var(--color-bg));
     }
   }
 
@@ -176,6 +194,7 @@ const t = useTranslations(getLocale(Astro.currentLocale));
     align-content: end;
     block-size: calc(var(--text-h6-leading) * 2);
     margin: 0;
+    padding-inline-start: var(--space-16); /* na linha dos números, longe da vertical do grid */
   }
 
   .case-index__current > span {
@@ -191,14 +210,21 @@ const t = useTranslations(getLocale(Astro.currentLocale));
     visibility: hidden;
   }
 
+  /* Numa tela baixa, só a lista rola. Ela começa 1px antes da coluna, para a linha
+   * de progresso, que fica sobre a vertical do grid, não ser cortada. */
   .case-index__list {
     margin: 0;
+    margin-inline-start: calc(var(--line-width) * -1);
     padding: 0;
+    padding-inline-start: var(--line-width);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     list-style: none;
   }
 
-  /* Cada item: o número numa coluna estreita e o nome; o trilho à esquerda.
-   * Sem espaço entre os itens, o trilho é uma linha só. */
+  /* Cada item: o número numa coluna estreita e o nome; à esquerda, o trilho, que é
+   * a vertical do grid. */
   .case-index__link {
     position: relative;
     display: grid;
@@ -214,15 +240,6 @@ const t = useTranslations(getLocale(Astro.currentLocale));
   /* O contorno de foco por dentro: a lista rola (overflow) e cortaria o de fora. */
   .case-index__link:focus-visible {
     outline-offset: calc(var(--focus-width) * -1);
-  }
-
-  .case-index__link::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    inline-size: var(--line-width);
-    background: var(--color-line);
   }
 
   .case-index__number {
@@ -260,7 +277,7 @@ const t = useTranslations(getLocale(Astro.currentLocale));
   .case-index__bar {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: 0;
+    inset-inline-start: calc(var(--line-width) * -1); /* sobre a vertical do grid */
     inline-size: var(--line-width);
     background: var(--color-text);
     transform: scaleY(0);

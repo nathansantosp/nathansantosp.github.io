@@ -135,7 +135,7 @@ const group = media.filter((item) => item.type !== 'strip');
   style={indexName ? `view-timeline-name: ${indexName}` : undefined}
   data-case-index-subject={indexName ? '' : undefined}
 >
-  <GridBackground {seam} />
+  <GridBackground seam={seam && 'line'} />
   <div class="grid case-section__grid">
     {(title || hasText) && (
       <div class="case-section__block grid-bg-text" data-reveal data-grid-edge>

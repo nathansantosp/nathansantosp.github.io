@@ -19,7 +19,7 @@ const { text, seam = false } = Astro.props;
 ---
 
 <section class="case-highlight grid-bg-host">
-  <GridBackground {seam} />
+  <GridBackground seam={seam && 'line'} />
   <div class="grid case-highlight__grid">
     <p class="case-highlight__text" data-reveal>
       <span class="display-xl grid-bg-text" data-grid-edge>

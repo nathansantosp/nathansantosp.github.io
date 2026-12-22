@@ -152,7 +152,7 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
 
         {blocks.map(({ block, number, id }, index) => {
           // Logo abaixo do vídeo por scroll, a divisa do fundo de grid no topo
-          // do bloco marca o pé do painel (pedido do Nathan).
+          // do bloco marca o pé do painel, com a linha inteira (pedido do Nathan).
           const seam = blocks[index - 1]?.block.kind === 'scrub';
           // Bloco sem título (texto ou mídia) logo depois de uma seção ou de outro bloco sem título:
           // continua a seção, com o gap interno dela (--case-flow-gap), não o espaço entre seções.
@@ -240,6 +240,14 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
     padding-block: calc(var(--header-height) + var(--space-48)) var(--space-48);
   }
 
+  /* Desktop: as duas verticais da coluna do índice ficam inteiras no corpo do case
+   * (pedido do Nathan). Atrás do índice, ele mesmo as continua (CaseIndex.astro). */
+  @media (min-width: 75rem) {
+    .case__body :global(.grid-bg__col:first-child) {
+      --grid-line-paint: var(--color-grid-line);
+    }
+  }
+
   .case__summary-grid {
     row-gap: var(--case-block-space);
     padding-block: var(--case-block-space);
@@ -248,16 +256,17 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
   /* Big numbers em 2 × 2 do tablet em diante (2 colunas do grid cada, no
    * desktop as colunas 2 e 3 e as 4 e 5); no celular, um por linha. D236:
    * cada um com 24px em cima e embaixo e as bordas como linhas do fundo de
-   * grid. Entre as fileiras, um vão de duas espessuras de linha (ajuste fino,
-   * fora da escala de 4px): a linha entre elas é uma só e fica no meio dele,
-   * sem o fundo sólido dos blocos por cima em nenhuma densidade de tela. */
+   * grid. Entre as fileiras, um vão de 4px, onde cabe o ponto do cruzamento: a
+   * linha entre elas é uma só e fica no meio dele, sem o fundo sólido dos blocos
+   * por cima em nenhuma densidade de tela. */
   .case__numbers {
     display: grid;
-    row-gap: calc(2 * var(--line-width));
+    row-gap: var(--space-4); /* cabe um ponto do fundo de grid */
   }
 
   .case__numbers > :global(.big-number) {
     padding-block: var(--space-24);
+    box-shadow: none; /* não cobre os pontos do vão: o respiro já é do padding */
   }
 
   /* Resultado em texto ("Útil desde o dia 1"): linhas equilibradas, sem uma

@@ -2,8 +2,13 @@
 // Fundo de grid (D105; CLAUDE.md, "Hero"; PLANO, seção 7). Etapa 4c, sugestão
 // nos detalhes que o D105 não fixou.
 //
-// Um canvas de design por cima do layout real, seção por seção:
-//   - Verticais (só CSS, existem sem JavaScript): uma linha em cada borda de
+// Um canvas de design por cima do layout real, seção por seção. Todo cruzamento
+// tem um ponto. As linhas são transparentes e só aparecem enquanto um feixe de
+// luz corre por elas, menos onde --grid-line-paint as deixa inteiras: no hero e
+// na 404 (na área de pontos), na chamada, nas duas verticais do índice dos cases
+// (Case.astro) e em cima de cada elemento com data-grid-edge="line" (a ficha)
+// e no pé do vídeo por scroll (seam="line").
+//   - Verticais (só CSS): uma linha em cada borda de
 //     cada coluna do .grid da página (as duas bordas de cada vão, por fora da
 //     coluna) e nas bordas externas das margens. A camada repete o .grid (as
 //     mesmas colunas, gap, margem e largura máxima centralizada), então cai
@@ -28,18 +33,11 @@
 // conteúdo, com z-index -1). A camada é absolute: rola com a seção. Fica em
 // todas as seções da home, menos no rodapé, que é sólido (D112).
 //
-// Movimento: poucos trechos de luz (--color-grid-glow) correm pelas linhas,
-// só transform e opacity; pausam fora da tela e com a aba escondida (o
-// script). Movimento reduzido (D60): o grid fica parado, sem trechos. Sem
-// JavaScript, só as verticais e os trechos delas. Decorativo: aria-hidden.
+// Movimento: poucos feixes (src/scripts/grid-beams.ts, --color-grid-glow) correm
+// de um cruzamento a outro, só transform e opacity, nas seções que estão na tela.
+// Movimento reduzido (D60): só os pontos, parados. Sem JavaScript, nada aparece.
+// Decorativo: aria-hidden.
 
-// Trechos nas verticais: col é a coluna (1 a 3 existem em todas as larguras);
-// edge, a borda dela; top, a altura de partida em % da seção; speed e delay,
-// em frações do ciclo (--grid-bg-run); reverse corre para cima.
-const runners = [
-  { col: 2, edge: 'start', top: 12, speed: 1, delay: -0.2, reverse: false },
-  { col: 3, edge: 'end', top: 58, speed: 1.2, delay: -0.65, reverse: true },
-] as const;
 const columns = [1, 2, 3, 4, 5];
 
 interface Props {
@@ -61,9 +59,9 @@ interface Props {
    * D207: a divisa comum no topo da seção (a linha entre ela e a de cima).
    * Padrão: true. Nas páginas de case, false: o conteúdo já marca a linha
    * abaixo da seção anterior e a acima desta, e a do meio não separa nada a
-   * mais.
+   * mais. "line": a divisa com a linha inteira (abaixo do vídeo por scroll).
    */
-  seam?: boolean;
+  seam?: boolean | 'line';
 }
 
 const { cut = false, divider = false, seam = true } = Astro.props;
@@ -74,25 +72,11 @@ const { cut = false, divider = false, seam = true } = Astro.props;
   aria-hidden="true"
   data-grid-bg
   data-grid-cut={cut ? '' : undefined}
-  data-grid-seam={seam ? undefined : 'off'}
+  data-grid-seam={seam === true ? undefined : seam || 'off'}
 >
   <div class="grid-bg__cols">
-    {columns.map((col) => (
-      <span class="grid-bg__col">
-        {runners
-          .filter((r) => r.col === col)
-          .map((r) => (
-            <span
-              class:list={[
-                'grid-bg__run',
-                'grid-bg__run--y',
-                `grid-bg__run--${r.edge}`,
-                { 'grid-bg__run--reverse': r.reverse },
-              ]}
-              style={`--run-top: ${r.top}%; --run-speed: ${r.speed}; --run-delay: ${r.delay}`}
-            />
-          ))}
-      </span>
+    {columns.map(() => (
+      <span class="grid-bg__col" />
     ))}
   </div>
   <div class="grid-bg__lines" data-grid-lines></div>
@@ -106,7 +90,7 @@ const { cut = false, divider = false, seam = true } = Astro.props;
 </script>
 
 <style is:global>
-  /* Global: as linhas horizontais, os trechos delas e os contêineres das áreas
+  /* Global: as linhas horizontais, os feixes e os contêineres das áreas
    * presas são criados pelo script, fora do escopo deste componente. */
 
   /* A caixa do .grid da página: largura total até --grid-max, centralizada
@@ -130,8 +114,8 @@ const { cut = false, divider = false, seam = true } = Astro.props;
     overflow: clip;
     pointer-events: none;
     box-shadow:
-      inset var(--line-width) 0 0 var(--color-grid-line),
-      inset calc(var(--line-width) * -1) 0 0 var(--color-grid-line);
+      inset var(--line-width) 0 0 var(--grid-line-paint, transparent),
+      inset calc(var(--line-width) * -1) 0 0 var(--grid-line-paint, transparent);
   }
 
   /* As colunas, com o mesmo grid do .grid: cada coluna desenha a linha de fora
@@ -147,14 +131,13 @@ const { cut = false, divider = false, seam = true } = Astro.props;
   .grid-bg__col {
     position: relative;
     box-shadow:
-      calc(var(--line-width) * -1) 0 0 var(--color-grid-line),
-      var(--line-width) 0 0 var(--color-grid-line);
+      calc(var(--line-width) * -1) 0 0 var(--grid-line-paint, transparent),
+      var(--line-width) 0 0 var(--grid-line-paint, transparent);
   }
 
   /* D120 (cut): as bordas das colunas viram traços de 1px (::before na borda
    * de fora do começo, ::after na do fim), que param em --grid-cut; a primeira
-   * borda da primeira coluna e a última da última continuam inteiras. Os
-   * trechos de luz das verticais saem (correriam por linhas cortadas). */
+   * borda da primeira coluna e a última da última continuam inteiras. */
   .grid-bg[data-grid-cut] .grid-bg__col {
     box-shadow: none;
   }
@@ -165,7 +148,7 @@ const { cut = false, divider = false, seam = true } = Astro.props;
     inset-block-start: 0;
     inline-size: var(--line-width);
     block-size: var(--grid-cut, 100%);
-    background: var(--color-grid-line);
+    background: var(--grid-line-paint, transparent);
     content: '';
   }
 
@@ -200,10 +183,6 @@ const { cut = false, divider = false, seam = true } = Astro.props;
     .grid-bg[data-grid-cut] .grid-bg__col:nth-child(5)::after {
       block-size: 100%;
     }
-  }
-
-  .grid-bg[data-grid-cut] .grid-bg__run--y {
-    display: none;
   }
 
   /* 3 colunas no celular e 4 no tablet: as que sobram saem (os pontos de quebra
@@ -243,7 +222,12 @@ const { cut = false, divider = false, seam = true } = Astro.props;
     inset-block-start: 0;
     inset-inline: 0;
     block-size: var(--line-width);
-    background: var(--color-grid-line);
+    background: var(--grid-line-paint, transparent);
+  }
+
+  /* A linha de cima de um elemento com data-grid-edge="line": inteira. */
+  .grid-line[data-solid] {
+    --grid-line-paint: var(--color-grid-line);
   }
 
   /* Na área presa da timeline, as linhas acompanham a troca dos itens. */
@@ -261,108 +245,97 @@ const { cut = false, divider = false, seam = true } = Astro.props;
     pointer-events: none;
   }
 
-  /* Trechos de luz: um --grid-bg-run-length de comprimento, andam 5 vezes isso
-   * pela linha na primeira metade do ciclo; na outra metade, ficam apagados. */
-  .grid-bg__run {
+  /* Os cruzamentos: um ponto em cada vertical, na altura da horizontal. O script
+   * mede as verticais uma vez por seção (--grid-dots): cada horizontal tem um
+   * elemento só, e os pontos são sombras dele. */
+  .grid-line::before {
     position: absolute;
-    display: none;
+    inset-block-start: calc((var(--line-width) - var(--grid-dot)) / 2);
+    inset-inline-start: calc((var(--line-width) - var(--grid-dot)) / 2 - 100px); /* DOT_ORIGIN */
+    inline-size: var(--grid-dot);
+    block-size: var(--grid-dot);
+    border-radius: 50%;
+    box-shadow: var(--grid-dots, none);
+    color: var(--color-grid-dot);
+    content: '';
   }
 
-  .grid-bg__run--y {
-    inset-block-start: var(--run-top);
-    inline-size: var(--line-width);
-    block-size: var(--grid-bg-run-length);
-    background: linear-gradient(to bottom, transparent, var(--color-grid-glow));
-  }
-
-  .grid-bg__run--start {
-    inset-inline-start: calc(var(--line-width) * -1);
-  }
-
-  .grid-bg__run--end {
-    inset-inline-end: calc(var(--line-width) * -1);
-  }
-
-  .grid-bg__run--x {
+  /* Os feixes (src/scripts/grid-beams.ts): cada trecho reto recorta o rastro que
+   * passa por dentro dele. */
+  .grid-beam {
+    position: absolute;
     inset-block-start: 0;
-    inset-inline-start: var(--run-x);
-    inline-size: var(--grid-bg-run-length);
+    inset-inline-start: 0;
+    contain: layout style;
+  }
+
+  .grid-beam__segment {
+    position: absolute;
+    overflow: clip;
+    inline-size: var(--line-width);
     block-size: var(--line-width);
-    background: linear-gradient(to right, transparent, var(--color-grid-glow));
   }
 
-  /* Ao contrário, a cabeça clara fica do outro lado. */
-  .grid-bg__run--y.grid-bg__run--reverse {
-    background: linear-gradient(to top, transparent, var(--color-grid-glow));
+  .grid-beam__ray {
+    --grid-ray-to: right;
+
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: linear-gradient(to var(--grid-ray-to), transparent, var(--color-grid-glow));
   }
 
-  .grid-bg__run--x.grid-bg__run--reverse {
-    background: linear-gradient(to left, transparent, var(--color-grid-glow));
+  .grid-beam__segment--x .grid-beam__ray {
+    inline-size: var(--grid-beam-length);
   }
 
-  /* Só sem movimento reduzido (D60): lá, o grid fica parado. */
-  @media (prefers-reduced-motion: no-preference) {
-    .grid-bg__run {
-      display: block;
-      opacity: 0;
-      animation-duration: calc(var(--grid-bg-run) * var(--run-speed));
-      animation-delay: calc(var(--grid-bg-run) * var(--run-speed) * var(--run-delay));
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
+  .grid-beam__segment--y .grid-beam__ray {
+    --grid-ray-to: bottom;
 
-    .grid-bg__run--x {
-      animation-name: grid-bg-run-x;
-    }
-
-    .grid-bg__run--y {
-      animation-name: grid-bg-run-y;
-    }
-
-    .grid-bg__run--reverse {
-      animation-direction: reverse;
-    }
-
-    /* Fora da tela ou com a aba escondida (o script). */
-    [data-grid-bg-paused] .grid-bg__run,
-    :root[data-grid-bg-hidden] .grid-bg__run {
-      animation-play-state: paused;
-    }
+    block-size: var(--grid-beam-length);
   }
 
-  @keyframes grid-bg-run-x {
-    0% {
-      opacity: 0;
-      transform: translate3d(-100%, 0, 0);
-    }
-
-    10%,
-    40% {
-      opacity: 1;
-    }
-
-    50%,
-    100% {
-      opacity: 0;
-      transform: translate3d(500%, 0, 0);
-    }
+  /* A cabeça clara vai na frente. */
+  .grid-beam__segment--back .grid-beam__ray {
+    --grid-ray-to: left;
   }
 
-  @keyframes grid-bg-run-y {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, -100%, 0);
-    }
+  .grid-beam__segment--y.grid-beam__segment--back .grid-beam__ray {
+    --grid-ray-to: top;
+  }
 
-    10%,
-    40% {
-      opacity: 1;
-    }
+  /* Sem cruzamento na ponta, a luz nasce ou some aos poucos. Só nas verticais. A
+   * máscara só conta pelo alfa. */
+  .grid-beam__segment--to {
+    mask-image: linear-gradient(to bottom, var(--color-bg) 30%, transparent);
+  }
 
-    50%,
-    100% {
-      opacity: 0;
-      transform: translate3d(0, 500%, 0);
-    }
+  .grid-beam__segment--to.grid-beam__segment--back,
+  .grid-beam__segment--from {
+    mask-image: linear-gradient(to top, var(--color-bg) 30%, transparent);
+  }
+
+  .grid-beam__segment--from.grid-beam__segment--back {
+    mask-image: linear-gradient(to bottom, var(--color-bg) 30%, transparent);
+  }
+
+  .grid-beam__segment--from.grid-beam__segment--to {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-bg) 30%,
+      var(--color-bg) 70%,
+      transparent
+    );
+  }
+
+  .grid-beam__dot {
+    position: absolute;
+    inline-size: var(--grid-dot);
+    block-size: var(--grid-dot);
+    margin: calc((var(--line-width) - var(--grid-dot)) / 2);
+    border-radius: 50%;
+    background: var(--color-text);
+    opacity: 0;
   }
 </style>

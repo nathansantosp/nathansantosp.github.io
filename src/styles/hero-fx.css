@@ -52,10 +52,10 @@
 /* As linhas dentro da área: a mesma máscara radial dos pontos (somem até a
  * borda), e a opacidade (o crossfade) é a da área. A cópia do grid, do tamanho
  * da seção, anda ao contrário da área (só transform, pelo script): as linhas
- * ficam paradas no lugar delas. D155: mais visíveis que o grid das outras
- * seções (--color-grid-line-spec no lugar do --color-grid-line). */
+ * ficam paradas no lugar delas. D155: em --color-grid-line-spec, com os
+ * pontos dos cruzamentos por cima, como no resto da página. */
 [data-hero-fx] .hero-halftone__grid {
-  --color-grid-line: var(--color-grid-line-spec);
+  --grid-line-paint: var(--color-grid-line-spec);
 
   position: absolute;
   inset: 0;

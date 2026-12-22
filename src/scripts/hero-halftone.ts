@@ -16,7 +16,7 @@
  * Grid da hero (D149): o grid de fundo da hero fica oculto (Hero.astro) e só
  * aparece dentro desta área, com o mesmo crossfade dos pontos e uma máscara
  * radial que esmaece até a borda dela, como os pontos. A área leva uma cópia
- * aria-hidden do grid (colunas, horizontais e trechos de luz), refeita quando o
+ * aria-hidden do grid (colunas, horizontais e pontos), refeita quando o
  * grid é redesenhado (grid-bg:drawn); a cópia anda ao contrário da área, só por
  * transform, e as linhas ficam paradas no lugar delas na seção.
  *
@@ -86,7 +86,7 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
     if (page) page.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
   };
 
-  /** A cópia do grid dentro da área (D149), com os trechos de luz. */
+  /** A cópia do grid dentro da área (D149). */
   const copyGrid = () => {
     if (!linesWindow || !grid) return;
     const copy = grid.cloneNode(true) as HTMLElement;

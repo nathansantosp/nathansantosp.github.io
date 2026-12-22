@@ -5,8 +5,8 @@
 // valores, dos docs. A ficha fica nas colunas 2 a 5 do desktop (D202) e 2 e 3
 // do tablet (CaseRow width="text"): no desktop, os 4 pares lado a lado (3, sem papel), um por
 // coluna; no tablet, em 2 × 2; no celular, um por linha, com o rótulo à
-// esquerda. Cada par tem uma linha em cima (--color-line), como as
-// "caixas" da ficha dos docs (sugestão).
+// esquerda. A linha em cima de cada par é a do fundo de grid, inteira
+// (data-grid-edge="line"; pedido do Nathan): sem borda própria.
 //
 // D164: o valor vem em linhas (string[]): cada linha é um <dd> próprio, e o
 // leitor de tela lê o rótulo com a lista de valores ("Time: 2 designers,
@@ -33,7 +33,7 @@ const rows = [
 
 <dl class="case-facts">
   {rows.map(({ label, lines }) => (
-    <div class="case-facts__item grid-bg-text">
+    <div class="case-facts__item grid-bg-text" data-grid-edge="line">
       <dt class="text-small text-secondary">{label}</dt>
       {lines.map((line) => (
         <dd>{line}</dd>
@@ -45,7 +45,7 @@ const rows = [
 <style>
   .case-facts {
     display: grid;
-    gap: 0;
+    gap: var(--space-24); /* a linha do fundo de grid passa no meio do vão */
   }
 
   /* Celular: rótulo e valor na mesma linha, o rótulo numa coluna de 3; as
@@ -54,8 +54,6 @@ const rows = [
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     column-gap: var(--grid-gap);
-    padding-block: var(--space-12);
-    border-block-start: var(--line-width) solid var(--color-line);
   }
 
   .case-facts__item dt {
@@ -76,7 +74,7 @@ const rows = [
     .case-facts__item {
       grid-template-columns: minmax(0, 1fr);
       align-content: start;
-      padding-block: var(--space-16) 0;
+      padding-block: var(--space-4) 0; /* com os 12px até a linha, 16px */
     }
 
     .case-facts__item dt {

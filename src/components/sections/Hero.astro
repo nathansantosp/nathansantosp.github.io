@@ -213,14 +213,10 @@ const linkedin = footerText[locale].linkedin;
 
   /* D149: o grid da hero fica oculto; só aparece dentro da área de pontos (a
    * cópia abaixo) e na lupa. O original continua medido pelo script (as
-   * horizontais e a cópia saem dele); os trechos de luz dele não rodam. Sem
+   * horizontais e a cópia saem dele); os feixes de luz não correm nele. Sem
    * JavaScript, a área não aparece: a hero fica sem grid. */
   .hero > :global([data-grid-bg]) {
     visibility: hidden;
-  }
-
-  .hero > :global([data-grid-bg] .grid-bg__run) {
-    display: none;
   }
 
   /* Saída ligada ao scroll (animation-timeline), só com suporte e sem movimento

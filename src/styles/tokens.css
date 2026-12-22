@@ -40,6 +40,7 @@
   --ink-50: color-mix(in srgb, var(--ink) 50%, transparent);
   --ink-32: color-mix(in srgb, var(--ink) 32%, transparent);
   --ink-16: color-mix(in srgb, var(--ink) 16%, transparent);
+  --ink-10: color-mix(in srgb, var(--ink) 10%, transparent);
   --ink-05: color-mix(in srgb, var(--ink) 5%, transparent);
 
   --paper: #f3f3ff;
@@ -111,18 +112,25 @@
   --color-compare-shadow: var(
     --ink-50
   ); /* sugestão (D122): sombra curta da barra e do ícone, para aparecerem sobre capas claras */
+  --color-grid-dot: color-mix(
+    in srgb,
+    var(--paper) 32%,
+    var(--color-bg)
+  ); /* sugestão: os pontos onde as linhas do fundo de grid se cruzam (as linhas não aparecem). Opaco: dois no mesmo lugar (um bloco preso e a seção) não somam brilho */
+  --color-grid-dot-call: color-mix(
+    in srgb,
+    var(--paper) 50%,
+    var(--color-bg-call)
+  ); /* sugestão: os mesmos pontos na chamada (com a máscara das bordas, mais contraste; era o D128) */
   --color-grid-line: var(
-    --paper-05
-  ); /* sugestão: linhas do fundo de grid (D105), mais sutis que --color-line */
-  --color-grid-line-call: var(
     --paper-10
-  ); /* D128: linhas do grid na chamada (com a máscara das bordas, mais contraste) */
+  ); /* sugestão: as linhas do fundo de grid que ficam inteiras (chamada, coluna do índice e ficha dos cases); os pontos continuam por cima */
   --color-grid-divider: var(
     --paper-16
   ); /* sugestão (D130): a linha que separa hero / chamada / timeline, reforçando a troca de cor */
   --color-grid-glow: var(
-    --paper-32
-  ); /* sugestão: trechos de luz que correm pelas linhas do fundo */
+    --paper-64
+  ); /* sugestão: a cabeça dos feixes, que revelam as linhas do fundo de um cruzamento a outro */
 
   /* ── Tipo · família e pesos ──────────────────────────────────────────
    * --font-titillium vem do <Font /> do Astro, com fallback de métricas ajustadas.
@@ -521,8 +529,11 @@
    * largura da tela (D114).
    * O fundo de grid (GridBackground.astro, D105) segue o layout: verticais nas
    * bordas de cada coluna do grid da página (os tokens de grid acima) e
-   * horizontais nas bordas dos elementos, seção por seção. Os trechos de luz
-   * medem --grid-bg-run-length e andam 5 vezes isso a cada --grid-bg-run.
+   * horizontais nas bordas dos elementos, seção por seção. Todo cruzamento
+   * tem um ponto (--grid-dot). As linhas só ficam inteiras (--color-grid-line)
+   * na chamada, nas duas verticais do índice e na ficha dos cases; nas outras,
+   * os feixes de luz (grid-beams.ts) as revelam de um ponto a outro, com um
+   * rastro de --grid-beam-length.
    */
   /* D156: no celular (até 767px), a lente da foto do Sobre volta a 160 × 100
    * (8:5, em paisagem, como no D114). Do tablet em diante, em retrato, 3:4
@@ -543,8 +554,10 @@
   --lens-zoom-duration: var(--duration-medium); /* sugestão: crescer e voltar no clique */
   --layer-lens: 2; /* sugestão: a lente sobre o conteúdo do anfitrião (abaixo do header) */
   --layer-grid-bg: -1; /* sugestão: o fundo de grid entre o fundo da seção e o conteúdo */
-  --grid-bg-run: 14s; /* sugestão: ciclo de um trecho que corre pela linha (anda na primeira metade) */
-  --grid-bg-run-length: var(--space-96); /* sugestão: comprimento de um trecho de luz */
+  --grid-dot: 3px; /* sugestão: o ponto em cada cruzamento */
+  --grid-beam-length: 160px; /* sugestão: rastro de um feixe */
+  --grid-beam-speed: 220; /* sugestão: px por segundo */
+  --grid-beam-dot-scale: 2; /* sugestão: quanto o ponto cresce quando o feixe passa */
 
   /* ── Hero em spec (D125, D136) ───────────────────────────────────────
    * Sugestão, menos o que o D136 fixou. O hero da home (Hero.astro,
@@ -587,7 +600,7 @@
   ); /* D139: dentro da lupa, as linhas do grid a 100%, realçando o ponto do mouse (a borda esfumada da lupa faz a transição) */
   --color-grid-line-spec: var(
     --paper-16
-  ); /* sugestão (D155): as linhas do grid da hero na área de pontos, enquanto o spec é exibido (mais visíveis que os 5% do --color-grid-line; a máscara da área esmaece até a borda) */
+  ); /* sugestão (D155): as linhas do grid da hero na área de pontos, enquanto o spec é exibido (com os pontos dos cruzamentos, como no resto da página; a máscara da área esmaece até a borda) */
 
   /* Halftone no fundo do hero (D143, variação 2; src/scripts/hero-halftone.ts):
    * uma área de pontos que segue o mouse ou o dedo e, sem eles, o elemento em
@@ -731,8 +744,9 @@
   --color-outline-text: var(--ink);
   --color-xray-edge: var(--ink-80);
   --color-xray-grid: var(--ink-16);
-  --color-grid-line: var(--ink-05);
-  --color-grid-glow: var(--ink-32);
+  --color-grid-dot: color-mix(in srgb, var(--ink) 32%, var(--paper));
+  --color-grid-glow: var(--ink-64);
+  --color-grid-line: var(--ink-10);
   --color-grid-divider: var(--ink-16);
   --color-media-plate: color-mix(
     in srgb,

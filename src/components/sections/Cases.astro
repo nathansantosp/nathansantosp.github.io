@@ -932,6 +932,7 @@ const count = caseItems.length;
 
     .cases:not([data-timeline='off']) .grid-bg-text {
       transition: background-color var(--timeline-dark-duration) var(--ease-standard);
+      box-shadow: none; /* sem pontos por perto (D118), e o fundo troca de cor (D150) */
     }
 
     .cases:not([data-timeline='off'])[data-summary] {

@@ -124,7 +124,7 @@ function wrap(element: Element, className: string, tag = 'span'): HTMLElement {
 
 /**
  * Cópia decorativa: sem id, sem h1 e sem p (viram div), fora das medidas do
- * grid de fundo, sem os trechos de luz do grid (começariam fora de fase com os
+ * grid de fundo, sem os feixes de luz do grid (começariam fora de fase com os
  * originais).
  */
 function decorativeCopy(element: HTMLElement): HTMLElement {
@@ -136,7 +136,7 @@ function decorativeCopy(element: HTMLElement): HTMLElement {
     node.removeAttribute('data-grid-lines');
   for (const node of copy.querySelectorAll('[data-grid-edge]'))
     node.removeAttribute('data-grid-edge');
-  for (const node of copy.querySelectorAll('.grid-bg__run')) node.remove();
+  for (const node of copy.querySelectorAll('.grid-beam')) node.remove();
   // Os links ficam como espaço reservado (o mesmo layout do original), sem
   // aparecer, sem foco e fora da saída pelo scroll e da lupa.
   for (const node of copy.querySelectorAll<HTMLElement>('[data-fx-skip]')) {

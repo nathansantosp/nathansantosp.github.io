@@ -332,6 +332,7 @@ export function createHeroLoupe(
     Math.max(1, Number.parseFloat(tokens.getPropertyValue('--hero-loupe-zoom-back')) || 1),
   );
   const lineWidth = toPx(tokens.getPropertyValue('--line-width')) || 1;
+  const dotRadius = (toPx(tokens.getPropertyValue('--grid-dot')) || 3) / 2;
   // D211: a cor do contorno do nome na lupa, resolvida pelo navegador (o token é hex).
   const outlineProbe = document.createElement('span');
   outlineProbe.style.color = 'var(--hero-loupe-name-outline)';
@@ -585,7 +586,7 @@ export function createHeroLoupe(
     warpY = cy + dy * k;
   };
 
-  /** As linhas do grid, deformadas pelo olho do fundo (D148). */
+  /** As linhas do grid e o ponto de cada cruzamento, deformados pelo olho do fundo (D148). */
   const paintLines = (ctx: CanvasRenderingContext2D, left: number, top: number) => {
     if (!gridLines) return;
     const cx = left + radius;
@@ -621,6 +622,20 @@ export function createHeroLoupe(
     ctx.lineWidth = lineWidth;
     ctx.strokeStyle = lineColor;
     ctx.stroke();
+
+    ctx.beginPath();
+    for (const lineX of gridLines.xs) {
+      for (const lineY of gridLines.ys) {
+        const x = lineX + middle;
+        const y = lineY + middle;
+        if (Math.hypot(x - cx, y - cy) >= radius) continue;
+        warp(ratiosBack, x, y, cx, cy);
+        ctx.moveTo(warpX - left + dotRadius, warpY - top);
+        ctx.arc(warpX - left, warpY - top, dotRadius, 0, Math.PI * 2);
+      }
+    }
+    ctx.fillStyle = lineColor;
+    ctx.fill();
   };
 
   /** O texto e o spec (D153), deformados pelo olho do texto, com a saída pelo scroll. */
