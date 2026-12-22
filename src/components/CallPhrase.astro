@@ -2,7 +2,7 @@
 // A frase da chamada, com quatro trechos marcados (D279). Fica dentro de um
 // span.display-xl e herda dele o tamanho.
 //   select: seleção do Figma, com o ícone de caminho (vetor com dois nós).
-//   label:  etiqueta clara, com o ícone de brilho.
+//   label:  etiqueta clara, com o estalo: um ponto e 8 raios.
 //   target: a palavra e, depois dela, a caixa azul com o alvo.
 //   marker: marca-texto azul, de 0% a 100%.
 // As formas se criam uma vez por visita, quando a frase aparece inteira
@@ -16,11 +16,14 @@ interface Props {
 }
 
 // Os três ícones usam a grade de 24 e enchem a altura toda, com traço fino e um
-// detalhe cheio (os nós, a estrela menor, o centro do alvo).
+// detalhe cheio (os nós, o ponto do estalo, o centro do alvo).
 const CURVE = 'M2.5 21.5C2.5 2.5 21.5 21.5 21.5 2.5';
 const svg = (name: string, shapes: string) =>
   `<svg class="call-icon call-icon--${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${shapes}</svg>`;
 const node = (extra = '') => `<rect ${extra} x="-2.5" y="-2.5" width="5" height="5"/>`;
+// Cada raio vai do centro à borda; o tracejado (CSS) deixa à vista só a parte de fora.
+const ray = (turn: number, extra = '') =>
+  `<path class="call-ray${extra}" transform="rotate(${turn} 12 12)" d="M12 12V.5"/>`;
 const icons = {
   path: svg(
     'path',
@@ -28,10 +31,11 @@ const icons = {
       `<g transform="translate(2.5 21.5)">${node('class="call-node"')}</g>` +
       node(`class="call-node call-node--walk" style="offset-path: path('${CURVE}')"`),
   ),
-  spark: svg(
-    'spark',
-    '<path class="call-spark" d="M10 2.5C10.8 10.4 13.1 12.7 20.5 13.5C13.1 14.3 10.8 16.6 10 24C9.2 16.6 6.9 14.3-.5 13.5C6.9 12.7 9.2 10.4 10 2.5Z"/>' +
-      '<path class="call-spark call-spark--small" d="M19.5.5C19.8 3.9 20.6 4.7 24 5C20.6 5.3 19.8 6.1 19.5 9.5C19.2 6.1 18.4 5.3 15 5C18.4 4.7 19.2 3.9 19.5.5Z"/>',
+  burst: svg(
+    'burst',
+    [0, 90, 180, 270].map((turn) => ray(turn)).join('') +
+      [45, 135, 225, 315].map((turn) => ray(turn, ' call-ray--short')).join('') +
+      '<circle class="call-core" cx="12" cy="12" r="2.2"/>',
   ),
   target: svg(
     'target',
@@ -56,7 +60,7 @@ const render = {
   label: (word: string) =>
     `<span class="call-mark call-label" data-unit data-gap="label">${word}` +
     '<span class="call-label__space" data-gap-size></span>' +
-    `<span class="call-label__box" aria-hidden="true" data-word="${word}">${icons.spark}</span></span>`,
+    `<span class="call-label__box" aria-hidden="true" data-word="${word}">${icons.burst}</span></span>`,
   target: (word: string) =>
     `<span class="call-mark call-target" data-unit data-gap="target">${word}` +
     `<span class="call-target__box" aria-hidden="true" data-gap-size>${icons.target}</span></span>`,
@@ -110,7 +114,7 @@ const html = Astro.props.parts
   }
 
   .call-node,
-  .call-spark--small,
+  .call-core,
   .call-dot {
     fill: currentColor;
     stroke: none;
@@ -193,12 +197,20 @@ const html = Astro.props.parts
     inset-block-start: -0.05em;
   }
 
-  .call-icon--spark {
+  .call-icon--burst {
     position: absolute;
     inset-block-start: 0.01em;
     inset-inline-end: 0.12em;
     block-size: 1em;
     color: var(--color-accent);
+  }
+
+  .call-ray {
+    stroke-dasharray: 0 5.5 6 12;
+  }
+
+  .call-ray--short {
+    stroke-dasharray: 0 7 4.5 12;
   }
 
   /* 3. target */
@@ -292,14 +304,23 @@ const html = Astro.props.parts
       animation: call-open 900ms var(--at-label) backwards;
     }
 
-    .call-phrase[data-motion] .call-spark {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: call-jump 900ms calc(var(--at-label) + 650ms) backwards;
+    /* O ponto aparece, os raios se desenham a partir dele (os curtos logo depois) e,
+     * com o desenho completo, o ícone pisca uma vez. */
+    .call-phrase[data-motion] .call-core {
+      transform-origin: 12px 12px;
+      animation: call-pop 250ms var(--ease-enter) calc(var(--at-label) + 600ms) backwards;
     }
 
-    .call-phrase[data-motion] .call-spark--small {
-      animation-delay: calc(var(--at-label) + 800ms);
+    .call-phrase[data-motion] .call-ray {
+      animation: call-ray 500ms var(--ease-standard) calc(var(--at-label) + 800ms) backwards;
+    }
+
+    .call-phrase[data-motion] .call-ray--short {
+      animation-delay: calc(var(--at-label) + 950ms);
+    }
+
+    .call-phrase[data-motion] .call-icon--burst {
+      animation: call-blink 360ms linear calc(var(--at-label) + 1550ms) backwards;
     }
 
     /* 3. A caixa se abre, e o alvo nasce do centro, já no lugar dele. */
@@ -422,48 +443,26 @@ const html = Astro.props.parts
     }
   }
 
-  @keyframes call-jump {
-    0% {
-      opacity: 0;
-      translate: 0 9px;
-      scale: 0.2;
-      rotate: -40deg;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
-    }
-
-    20% {
-      opacity: 1;
-    }
-
-    35% {
-      opacity: 1;
-      translate: 0 -3px;
-      scale: 1.08;
-      rotate: 8deg;
-      animation-timing-function: ease-in;
+  /* O raio sai do ponto e se solta dele no fim. */
+  @keyframes call-ray {
+    from {
+      stroke-dasharray: 0 2 0 12;
     }
 
     55% {
-      opacity: 1;
-      translate: 0 0.8px;
-      scale: 1.06 0.9;
-      rotate: 0deg;
+      stroke-dasharray: 0 2 6 12;
     }
+  }
 
-    68% {
-      opacity: 1;
-      translate: 0 0;
-      scale: 1;
-    }
-
-    82% {
-      opacity: 0.35;
-      scale: 0.7;
-    }
-
+  @keyframes call-blink {
+    0%,
     100% {
       opacity: 1;
-      scale: 1;
+    }
+
+    35%,
+    60% {
+      opacity: 0;
     }
   }
 
