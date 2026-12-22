@@ -374,16 +374,56 @@ figcaption,
 }
 
 /* ── Superfície ────────────────────────────────────────────────────────────
- * Seção clara só quando Nathan pedir (D10). O data-surface='light' troca a
- * camada semântica (tokens.css); aqui o elemento pinta o próprio fundo e o
- * texto com ela, e os controles nativos do navegador seguem o claro. Só em
+ * O data-surface ('light' ou 'dark') fixa a seção numa superfície, qualquer que seja
+ * o tema da página (D288): troca a camada semântica (tokens.css), e aqui o
+ * elemento pinta o próprio fundo e o texto com ela; os controles nativos do
+ * navegador seguem a superfície. Seção clara só quando Nathan pedir (D10). Só em
  * contêiner de seção: nunca no html, no body nem no elemento focável.
  */
 
-[data-surface='light'] {
-  color-scheme: light;
+[data-surface] {
   background-color: var(--color-bg);
   color: var(--color-text);
+}
+
+[data-surface='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-theme='light'],
+[data-surface='light'] {
+  color-scheme: light;
+}
+
+/* ── Troca de tema (D288; src/scripts/theme.ts) ────────────────────────────
+ * Durante a troca, sem as transições de cor dos componentes: tudo muda junto,
+ * e a página nova aparece por cima da atual num fade só.
+ */
+
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+:root[data-theme-switching]::view-transition {
+  background: none;
+}
+
+:root[data-theme-switching]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-theme-switching]::view-transition-new(root) {
+  animation: theme-in var(--theme-duration) var(--ease-standard) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes theme-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ── Foco ──────────────────────────────────────────────────────────────────

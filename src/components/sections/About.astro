@@ -41,7 +41,7 @@ const about = aboutText[locale];
         {about.lead}
       </span>
     </h3>
-    <div class="about__photo" data-grid-edge="frame" data-photo-xray>
+    <div class="about__photo" data-surface="dark" data-grid-edge="frame" data-photo-xray>
       <CasePicture
         class="about__image xray-mono"
         src={photo}
@@ -144,7 +144,8 @@ const about = aboutText[locale];
 
   /* O fundo é o da página (e não a superfície): com o lighten da foto, o fundo
    * dela, mais escuro, vira o da página (D19, observação do PLANO). A camada
-   * isolada faz o blend só com este fundo, sem o grid de fundo por trás. */
+   * isolada faz o blend só com este fundo, sem o grid de fundo por trás. No tema
+   * claro (D288), a foto fica num quadro escuro (data-surface): o fundo dela é preto. */
   .about__photo {
     position: relative;
     aspect-ratio: 3 / 4;

@@ -3,7 +3,9 @@ import { Font } from 'astro:assets';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import ScrollTop from '../components/ScrollTop.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import { REFERRER_STORAGE_KEY } from '../data/analytics';
+import { THEME_STORAGE_KEY, themeColors } from '../data/theme';
 import {
   defaultLocale,
   getLocale,
@@ -138,7 +140,19 @@ const redirectTarget = withBase(localePath('en', '/'));
         <script type="application/ld+json" set:html={JSON.stringify(data)} />
       ))}
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content={themeColors.dark} />
+    {/* D288: o tema guardado, antes de pintar (sem flash do outro). O escuro é o padrão. */}
+    <script is:inline define:vars={{ themeKey: THEME_STORAGE_KEY, themeColors }}>
+      var theme = 'dark';
+      try {
+        if (localStorage.getItem(themeKey) === 'light') theme = 'light';
+      } catch (error) {}
+      document.documentElement.dataset.theme = theme;
+      if (theme === 'light') {
+        document.querySelector('meta[name="color-scheme"]').content = theme;
+        document.querySelector('meta[name="theme-color"]').content = themeColors[theme];
+      }
+    </script>
     <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
@@ -157,6 +171,10 @@ const redirectTarget = withBase(localePath('en', '/'));
   </head>
   <body>
     <slot />
+    {/* D290: o tema, no canto inferior esquerdo. A 404 põe um por idioma. */}
+    <slot name="theme">
+      <ThemeToggle />
+    </slot>
     {/* D189: voltar ao topo, em todas as páginas (só abaixo de 75rem). */}
     <ScrollTop />
   </body>

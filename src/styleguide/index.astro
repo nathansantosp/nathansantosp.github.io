@@ -36,6 +36,7 @@ import Icon from '../components/Icon.astro';
 import IconButton from '../components/IconButton.astro';
 import ImageViewer from '../components/ImageViewer.astro';
 import LangToggle from '../components/LangToggle.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import Lens from '../components/Lens.astro';
 import Logo from '../components/Logo.astro';
 import NavLink from '../components/NavLink.astro';
@@ -100,6 +101,16 @@ const lightScope = declarations(lightBlock);
 for (const name of lightScope.keys()) {
   if (!name.startsWith('--color-') || !declared.has(name)) {
     throw new Error(`tokens.css: a superfície clara só troca a camada semântica, não ${name}`);
+  }
+}
+
+/** Seção escura no tema claro (D288): os mesmos tokens do bloco claro, com os valores do :root. */
+const darkBlock = css.match(/\[data-surface='dark'\]\s*\{([^}]*)\}/)?.[1];
+if (!darkBlock) throw new Error("tokens.css: escopo [data-surface='dark'] não encontrado");
+const darkScope = declarations(darkBlock);
+for (const name of new Set([...lightScope.keys(), ...darkScope.keys()])) {
+  if (!lightScope.has(name) || darkScope.get(name) !== declared.get(name)) {
+    throw new Error(`tokens.css: [data-surface='dark'] precisa de ${name} com o valor do :root`);
   }
 }
 
@@ -422,7 +433,7 @@ const lightPairs = darkPairs.filter(({ text, on }) => {
   );
 });
 const contrastGroups = [
-  { label: 'Fundo escuro · padrão', surface: undefined, levels: base, pairs: darkPairs },
+  { label: 'Fundo escuro · padrão', surface: 'dark', levels: base, pairs: darkPairs },
   { label: 'Superfície clara · sugestão', surface: 'light', levels: onLight, pairs: lightPairs },
 ].map(({ pairs, ...group }) => ({
   ...group,
@@ -920,6 +931,11 @@ const stageTokens = [
     mark: 'D284',
   },
   {
+    name: '--hero-ink-press',
+    use: 'Mancha de tinta do hero: quanto a gota cresce no clique ou no toque.',
+    mark: 'D290',
+  },
+  {
     name: '--hero-ink-touch-hold',
     use: 'Mancha de tinta do hero: depois de um toque curto, quanto tempo a gota fica no ponto antes de secar (D141).',
   },
@@ -1068,6 +1084,12 @@ import ScrollTop from '../components/ScrollTop.astro';
 
 {/* Uma vez por página: já está no Base.astro (todas as páginas). */}
 <ScrollTop />`,
+  theme: `---
+import ThemeToggle from '../components/ThemeToggle.astro';
+---
+
+{/* Uma vez por página: já está no Base.astro (todas as páginas). */}
+<ThemeToggle />`,
   lang: `---
 import LangToggle from '../components/LangToggle.astro';
 import NavLink from '../components/NavLink.astro';
@@ -1645,7 +1667,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
                     )}
                   </td>
                   <td>
-                    <span class="sg-dot" style={`--sg-dot: var(${s.name})`} />
+                    <span class="sg-dot" data-surface="dark" style={`--sg-dot: var(${s.name})`} />
                     <code>{s.dark}</code>
                   </td>
                   <td>
@@ -1694,20 +1716,21 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
 
       <div class="sg-block">
         <h3 class="text-h6">
-          Tema claro e escuro no futuro <span class="text-small text-secondary">· D80</span>
+          Tema claro e escuro{' '}
+          <span class="text-small text-secondary">· D80 e D288 · sugestão nas cores do claro</span>
         </h3>
         <p class="sg-measure text-secondary">
-          Ainda não existe seletor nem troca pela preferência do sistema, mas as camadas já estão
-          separadas para isso. Componente e seção só usam token semântico (<code>--color-*</code>):
-          nunca <code>--ink</code>, <code>--paper</code>, <code>--black</code>,{' '}
-          <code>--accent</code>
-          nem hex solto. Quando o tema entrar, só a camada semântica troca, num escopo no
-          <code>tokens.css</code>, sem mexer em componente: um
-          <code>[data-theme='light']</code> no <code>html</code> (o seletor) e um
-          <code>@media (prefers-color-scheme: light)</code> aplicado quando não houver escolha salva
-          (o sistema). O <code>[data-surface='light']</code> acima já é esse mecanismo, só que por
-          seção. O que fica igual nos dois temas: o azul e o texto sobre ele, e o fundo da chamada (
-          <code>--color-bg-call</code>).
+          O escuro é o padrão, e o botão no canto da tela (<a href="#c-theme">ThemeToggle</a>)
+          alterna. O tema é o <code>data-theme</code> do <code>html</code>: com <code>light</code>,
+          só a camada semântica troca, no mesmo bloco da superfície clara. Por isso, componente e
+          seção só usam token semântico (<code>--color-*</code>): nunca <code>--ink</code>,{' '}
+          <code>--paper</code>, <code>--black</code>, <code>--accent</code> nem hex solto.
+        </p>
+        <p class="sg-measure text-secondary">
+          Iguais nos dois temas: o azul, o texto sobre ele e as seções com{' '}
+          <code>data-surface="dark"</code>, que são a chamada e a faixa entre cases (em #000000) e a
+          foto do Sobre (o fundo dela é preto). O <code>--color-bg-deep</code> é o fundo que vai ao
+          preto só no escuro: o do compilado da timeline e o da troca entre cases.
         </p>
       </div>
 
@@ -1723,7 +1746,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           3:1.
         </p>
         <div class="sg-surfaces">
-          <div class="sg-surface">
+          <div class="sg-surface" data-surface="dark">
             <p class="text-small">Fundo escuro · padrão</p>
             <p class="text-small text-secondary">
               <code>--color-focus</code> aponta para <code>{focusDark.to}</code> ·{' '}
@@ -2390,10 +2413,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           Decorativo por padrão; com <code>label</code>, vira imagem com nome.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 <span class="sg-state">
@@ -2416,7 +2439,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           Header <span class="text-small text-secondary">· sugestão</span>
         </h3>
         <p class="sg-measure text-secondary">
-          Logo, LangToggle e navegação, cada um num box, sem barra sólida: o box usa{' '}
+          Logo, navegação e LangToggle, cada um num box, sem barra sólida: o box usa{' '}
           <code>--color-bg</code>, sem borda, e <code>--radius-small</code>. Fica fixo no topo (
           <code>position: fixed</code>, <code>--layer-header</code>) e fora de qualquer{' '}
           <code>.grid</code>; o vazio entre os boxes não bloqueia o clique. Parado nesta etapa: o
@@ -2476,10 +2499,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           home em PT, num script pequeno no começo do <code>&lt;head&gt;</code>, antes de pintar).
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 <span class="sg-state">
@@ -2527,6 +2550,46 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         <pre class="sg-code" tabindex="0" aria-label="Código de uso"><code>{usage.lang}</code></pre>
       </div>
 
+      <div class="sg-block" id="c-theme">
+        <h3 class="text-h6">
+          ThemeToggle{' '}
+          <span class="text-small text-secondary">· D288 e D290 · sugestão nos detalhes</span>
+        </h3>
+        <p class="sg-measure text-secondary">
+          Flutua no canto inferior esquerdo, em todas as páginas, num box de 32px, com a mesma
+          margem e os mesmos estados do ScrollTop, que fica no direito. No toque, a área clicável
+          tem 44px. Some com um <code>dialog</code> aberto e, abaixo de 75rem, enquanto a timeline
+          ou o LinkedIn da hero passa pelo pé da tela. Aqui, em <code>inline</code>, no fluxo da
+          página. O ícone mostra o tema para onde o clique leva: sol no escuro, lua no claro. Os
+          dois são o mesmo contorno (<code>src/scripts/theme-glyph.ts</code>), então um vira o outro
+          em <code>--theme-morph</code>, enquanto os raios recolhem. A página nova aparece por cima
+          da atual em <code>--theme-duration</code>. Nome acessível em <code>ui.ts</code>, que troca
+          com o tema.
+        </p>
+        <p class="sg-measure text-secondary">
+          A escolha fica no <code>localStorage</code> (<code>THEME_STORAGE_KEY</code>) e vale para
+          todas as páginas e abas; um script do <code>&lt;head&gt;</code> a aplica antes de pintar.
+          Quem desenha em canvas ouve o evento <code>theme:change</code>. Movimento reduzido: troca
+          na hora. Sem JavaScript: a página fica no escuro e o botão não aparece. Clique para ver
+          nesta página:
+        </p>
+        <div class="sg-surface__samples">
+          <span class="sg-state">
+            <ThemeToggle locale="pt" inline />
+            <span class="text-small text-secondary">padrão</span>
+          </span>
+          <span class="sg-state">
+            <ThemeToggle locale="en" inline />
+            <span class="text-small text-secondary">nome em EN</span>
+          </span>
+        </div>
+        <pre
+          class="sg-code"
+          tabindex="0"
+          aria-label="Código de uso"
+        ><code>{usage.theme}</code></pre>
+      </div>
+
       <div class="sg-block" id="c-button">
         <h3 class="text-h6">
           Button <span class="text-small text-secondary">· sugestão</span>
@@ -2538,10 +2601,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           na superfície (5%), sem azul. A seta é opcional, para o CTA.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 <span class="sg-state">
@@ -2603,10 +2666,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           <code>data-astro-prefetch="false"</code>.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 <span class="sg-state">
@@ -2675,10 +2738,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           não muda. Textos em <code>ui.ts</code> (EN: "Copied!").
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 <span class="sg-state">
@@ -2720,10 +2783,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           Altura de 32px, contorno de 1px e raio de 4px. Não é interativa: agrupe numa lista.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <ul class="sg-surface__samples sg-tags">
                 <li>
@@ -2762,10 +2825,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           tokens e da página.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 <SectionLabel number="01">Sobre</SectionLabel>
@@ -2788,10 +2851,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           separador que ocupa a altura do pai.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <Divider />
               <div class="sg-divider-row">
@@ -2866,10 +2929,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           <code>label</code>, vira imagem com nome.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 {(['right', 'up', 'down', 'left', 'up-right'] as const).map((direction) => (
@@ -2925,10 +2988,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           o foco dentro do PDF, o Esc é do leitor do navegador.
         </p>
         <div class="sg-surfaces">
-          {[undefined, 'light'].map((surface) => (
+          {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
               <p class="text-small text-secondary">
-                {surface ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
+                {surface === 'light' ? 'Fundo claro · sugestão' : 'Fundo escuro · padrão'}
               </p>
               <div class="sg-surface__samples">
                 {(['accent', 'inverse'] as const).map((variant) => (
@@ -3775,6 +3838,12 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           secar. Dois dedos param a tinta (o zoom da página é do navegador).
         </p>
         <p class="sg-measure text-secondary">
+          Clique ou toque (D290): a gota cresce <code>--hero-ink-press</code> (1,5 vez) e respinga
+          para os lados enquanto o botão ou o dedo está apertado; ao soltar, volta ao tamanho
+          normal. Arrastando com o mouse apertado, a tinta sai mais grossa. Em cima de um link, o
+          clique é só do link.
+        </p>
+        <p class="sg-measure text-secondary">
           Mancha de tinta (<code>src/scripts/hero-ink.ts</code>, D284, no lugar da lupa do D136): o
           mouse ou o dedo deixa tinta em <code>--color-hero-ink</code> por onde passa, com uma gota
           de raio <code>--hero-ink-radius</code>. Ela escorre, seca das bordas para dentro em{' '}
@@ -3786,9 +3855,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           simulação de fluido em WebGL2, que roda só enquanto há tinta na tela; a planta é desenhada
           só no resize. A caixa de cada elemento cai em cima das linhas do grid (D287), dentro e
           fora da tinta: a do nome e a do "404" abraçam o desenho das letras (
-          <code>src/scripts/glyph-ink.ts</code>). Sem WebGL2 ou sem placa de vídeo, ficam o spec e o
-          halftone. Movimento reduzido (D60, também se mudar com a página aberta) e sem JavaScript:
-          o hero normal, sem loop e sem tinta.
+          <code>src/scripts/glyph-ink.ts</code>). Num computador lento ou sem placa de vídeo, a
+          qualidade da simulação desce sozinha. Sem WebGL2, ficam o spec e o halftone. Movimento
+          reduzido (D60, também se mudar com a página aberta) e sem JavaScript: o hero normal, sem
+          loop e sem tinta.
         </p>
         <p class="sg-measure text-secondary">
           Halftone no fundo (D143, variação 2; <code>src/scripts/hero-halftone.ts</code>): a grade

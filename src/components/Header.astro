@@ -151,6 +151,12 @@ const items = [
     color: var(--color-text);
   }
 
+  /* O contorno do foco por dentro do box: por fora, no tema claro, some sobre o
+   * preto da chamada (D288). */
+  .header__logo:focus-visible {
+    outline-offset: calc(var(--focus-width) * -1);
+  }
+
   /* Celular (3 colunas): as colunas 2 e 3 são mais estreitas que a navegação e o
    * idioma juntos, então o grupo fica alinhado à direita da linha toda, e o logo
    * na coluna 1. */

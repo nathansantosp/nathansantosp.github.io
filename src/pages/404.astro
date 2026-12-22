@@ -35,6 +35,7 @@
 // no "404". Sem JavaScript: a página normal, sem pontos.
 import GridBackground from '../components/GridBackground.astro';
 import Header from '../components/Header.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
 import SkipLink from '../components/SkipLink.astro';
 import TextLink from '../components/TextLink.astro';
 import { notFound, notFoundMeta } from '../data/not-found';
@@ -97,6 +98,11 @@ const headVars = {
     <div class="nf-only" data-nf-only={locale}>
       <SkipLink {locale} />
       <Header {locale} path="/" />
+    </div>
+  ))}
+  {locales.map((locale) => (
+    <div class="nf-only" data-nf-only={locale} slot="theme">
+      <ThemeToggle {locale} />
     </div>
   ))}
   <main id="conteudo" tabindex="-1">

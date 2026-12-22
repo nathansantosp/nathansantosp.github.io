@@ -112,6 +112,14 @@ export function setupCoverCompare(section: HTMLElement): CoverCompare | null {
     ready.then(() => cover.compare.setReady()).catch(() => undefined);
   };
 
+  // Outro tema (D288): a planta provisória é pintada de novo, com as cores dele.
+  document.addEventListener('theme:change', () => {
+    for (const cover of covers) {
+      if (cover?.prepared && cover.layer instanceof HTMLCanvasElement)
+        paintBlueprint(cover.layer, cover.image).catch(() => undefined);
+    }
+  });
+
   // Na lista, o raio-x de cada capa é preparado quando ela chega perto da tela.
   const near = new IntersectionObserver(
     (entries) => {

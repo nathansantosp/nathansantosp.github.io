@@ -34,5 +34,8 @@ const { kind = 'sector' } = Astro.props;
   .tag--skill {
     background: var(--color-text);
     color: var(--color-bg);
+    /* D288: um filete na cor da página, para a tag aparecer sobre a foto do Sobre no
+     * tema claro (preto sobre preto). Sobre a página, não se vê. */
+    box-shadow: 0 0 0 var(--line-width) var(--color-bg);
   }
 </style>

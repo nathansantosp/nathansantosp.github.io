@@ -196,10 +196,12 @@ export function drawBlueprint(
   if (!context) return 0;
   const [br, bg, bb] = parseColor(colors.background);
   const [er, eg, eb, ea] = parseColor(colors.edge);
+  // No fundo claro (D288), o eco escurece o papel onde a arte é escura.
+  const light = br + bg + bb > 382;
   const image = context.createImageData(w, h);
   const out = image.data;
   for (let i = 0, p = 0; i < edges.length; i++, p += 4) {
-    const echo = (luma[i] ?? 0) * colors.brightness;
+    const echo = ((luma[i] ?? 0) - (light ? 255 : 0)) * colors.brightness;
     const r = br + echo;
     const g = bg + echo;
     const b = bb + echo;

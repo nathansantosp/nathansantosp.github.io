@@ -1,0 +1,157 @@
+---
+// Troca de tema (D288): alterna entre o escuro (o padrão, D10) e o claro, e guarda a
+// escolha no navegador. O ícone mostra o tema para onde o clique leva: sol no
+// escuro, lua no claro, com o contorno de um virando o outro
+// (src/scripts/theme.ts). O nome acessível troca junto, pelo data-theme do
+// <html>. Sem JavaScript não há data-theme, e o botão não aparece: a página fica
+// no escuro.
+//
+// D290: flutua no canto inferior esquerdo, em todas as páginas (Base.astro), o par
+// do ScrollTop, que fica no direito: a mesma margem e os mesmos
+// estados, num box menor, de 32px; no toque, a área clicável continua com 44px. Some com um <dialog> aberto e, abaixo de 75rem, enquanto a
+// timeline ou o LinkedIn da hero passa pelo pé da tela (data-scroll-top-avoid,
+// scroll-top.ts), para não cobrir o "Ver case" nem o link.
+import { themeGlyph } from '../scripts/theme-glyph';
+import { getLocale, useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale?: Locale;
+  /** Fora de position: fixed, no fluxo da página. Só para documentar. */
+  inline?: boolean;
+}
+
+const { locale = getLocale(Astro.currentLocale), inline = false } = Astro.props;
+const t = useTranslations(locale);
+const rays = Array.from({ length: 8 }, (_, i) => {
+  const angle = (i * Math.PI) / 4;
+  const at = (radius: number) =>
+    `${(12 + radius * Math.cos(angle)).toFixed(2)} ${(12 + radius * Math.sin(angle)).toFixed(2)}`;
+  return `M${at(8.25)}L${at(9.75)}`;
+}).join('');
+---
+
+<div class:list={['theme-float', { 'theme-float--inline': inline }]} data-theme-float>
+  <button class="theme-toggle" type="button" data-theme-toggle>
+    <span class="visually-hidden theme-toggle__to-light">{t('theme.light')}</span>
+    <span class="visually-hidden theme-toggle__to-dark">{t('theme.dark')}</span>
+    <svg
+      class="theme-toggle__icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path class="theme-toggle__sun" data-theme-shape d={themeGlyph(0)}></path>
+      <path class="theme-toggle__moon" data-theme-shape d={themeGlyph(1)}></path>
+      <g class="theme-toggle__rays" data-theme-rays>
+        <path d={rays} stroke-linecap="square"></path>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import { setupTheme } from '../scripts/theme';
+
+  setupTheme();
+</script>
+
+<style>
+  .theme-float {
+    position: fixed;
+    inset-block-end: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
+    inset-inline-start: calc(var(--grid-margin) + env(safe-area-inset-left, 0px));
+    z-index: var(--layer-header);
+    display: flex;
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border-radius: var(--radius-small);
+    transition:
+      opacity var(--duration-medium) var(--ease-standard),
+      visibility 0s linear 0s;
+  }
+
+  .theme-float--inline {
+    position: static;
+  }
+
+  :global(:root:not([data-theme])) .theme-float {
+    display: none;
+  }
+
+  :global(html[data-modal-open]) .theme-float:not(.theme-float--inline) {
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, var(--duration-medium);
+  }
+
+  @media (max-width: 74.9375rem) {
+    .theme-float[data-avoid] {
+      opacity: 0;
+      visibility: hidden;
+      transition-delay: 0s, var(--duration-medium);
+    }
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* 24px no box de 32px. */
+    position: relative;
+    inline-size: var(--space-24);
+    block-size: var(--space-24);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition:
+      color var(--duration-short) var(--ease-standard),
+      background-color var(--duration-short) var(--ease-standard);
+  }
+
+  /* No toque, a área clicável passa do box: 44px. */
+  @media (any-pointer: coarse) {
+    .theme-toggle::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--space-24) - 2.75rem) / 2);
+    }
+  }
+
+  .theme-toggle:hover,
+  .theme-toggle[data-force='hover'] {
+    background: var(--color-fill);
+    color: var(--color-text);
+  }
+
+  .theme-toggle:active,
+  .theme-toggle[data-force='active'] {
+    background: var(--color-line);
+    color: var(--color-text);
+  }
+
+  .theme-toggle__icon {
+    inline-size: var(--space-16);
+    block-size: var(--space-16);
+  }
+
+  .theme-toggle__rays {
+    transform-origin: 12px 12px;
+  }
+
+  /* Os dois contornos recebem o mesmo desenho durante a troca; aparece o do tema atual. */
+  :global(:root[data-theme='light']) :is(.theme-toggle__to-light, .theme-toggle__sun),
+  :global(:root:not([data-theme='light'])) :is(.theme-toggle__to-dark, .theme-toggle__moon) {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .theme-toggle__rays {
+    opacity: 0;
+  }
+</style>

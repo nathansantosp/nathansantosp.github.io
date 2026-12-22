@@ -170,6 +170,10 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
 
   copyGrid();
   section.addEventListener('grid-bg:drawn', copyGrid);
+  // Outro tema (D288): os pontos são desenhados de novo, na cor dele.
+  document.addEventListener('theme:change', () => {
+    if (radius) draw();
+  });
 
   return {
     aim(x, y, pointer) {

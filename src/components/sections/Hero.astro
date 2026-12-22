@@ -24,6 +24,8 @@
 // "nathan"); no tablet e no celular, abaixo do conteúdo. Não marca linhas do grid.
 // Fica acima da tinta e fora da cópia em spec (data-fx-skip): a planta não
 // desenha o sublinhado nem a seta, e o link continua nítido e clicável.
+// Num celular baixo, ele fica no pé da tela: o botão de tema some enquanto isso
+// (data-scroll-top-avoid, D290).
 // D245: o CSS do efeito (halftone, spec e tinta) é o src/styles/hero-fx.css,
 // o mesmo da 404.
 import { footer as footerText, hero as heroText } from '../../data/home';
@@ -89,7 +91,7 @@ const linkedin = footerText[locale].linkedin;
         {hero.placeLast}
       </span>
     </p>
-    <p class="hero__link" data-hero-exit="text" data-fx-skip>
+    <p class="hero__link" data-hero-exit="text" data-fx-skip data-scroll-top-avoid>
       <span class="hero__in hero__in--rise hero__in--link">
         <TextLink
           href={linkedin}

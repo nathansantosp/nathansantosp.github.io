@@ -19,7 +19,8 @@
  *
  * Desempenho: roda só enquanto há tinta na tela; seca, para de vez. Com o
  * ponteiro parado por --hero-ink-rest, ele também para de pintar, a tinta seca e o texto
- * volta; no próximo movimento, pinta de novo. Nada de layout por quadro. Sem
+ * volta; no próximo movimento, pinta de novo. Nada de layout por quadro. Quadros
+ * lentos descem a qualidade (LEVELS). Sem
  * WebGL2 ou sem textura de meia precisão, não há mancha: ficam o spec e o
  * halftone. Movimento reduzido (D60): o hero-spec.ts não a cria, e o CSS a esconde.
  */
@@ -31,6 +32,9 @@ export interface HeroInk {
   moveTo(x: number, y: number): void;
   show(): void;
   hide(): void;
+  /** Clique ou toque: a gota cresce --hero-ink-press e respinga; release() a devolve. */
+  press(): void;
+  release(): void;
   /** Uma gota corre sozinha uma vez, para mostrar que dá para pintar. */
   hint(): void;
   /** Mede de novo e refaz a planta (chame depois do resize). */
@@ -54,16 +58,33 @@ interface GridLines {
   right: number;
 }
 
-/** Lado menor das grades da simulação, em células. */
-const FLOW_SIZE = 128;
-const INK_SIZE = 512;
-const PRESSURE_STEPS = 16;
+/**
+ * Qualidade, da melhor para a mais leve: o lado menor das grades da simulação, em
+ * células, os passos da pressão e a densidade máxima da tela. Desce um nível
+ * quando os quadros passam de SLOW; sem placa de vídeo, já começa no último.
+ */
+const LEVELS = [
+  { flow: 128, ink: 512, pressure: 16, density: 2 },
+  { flow: 96, ink: 320, pressure: 10, density: 1 },
+  { flow: 64, ink: 192, pressure: 6, density: 1 },
+] as const;
+/** ms por quadro, na mediana de SAMPLE quadros. Acima de 33: a economia de bateria
+ * limita a tela a 30 quadros por segundo, e isso não é lentidão. */
+const SLOW = 40;
+const TOO_SLOW = 120; // ms: nem no nível mais leve dá, e a mancha sai
+const SAMPLE = 24;
+/** Quanto esperar o navegador avisar que compilou, em ms (alguns nunca avisam). */
+const COMPILE_WAIT = 2000;
 /** Força do redemoinho e quanto do movimento do ponteiro empurra a tinta. */
 const SWIRL = 4;
 const PUSH = 0.42;
 /** Quanto a borda da tinta se alisa, por segundo. */
 const TENSION = 40;
 const MAX_SPEED = 2400; // px/s
+/** O clique: o tempo mínimo da gota crescida, em s, e o respingo (jatos e força). */
+const PRESS_TIME = 0.28;
+const JETS = 7;
+const SPLASH = 1500; // px/s
 /** Elementos com posição própria na planta (o hero tem 4). */
 const MAX_PARTS = 6;
 /** Traço das letras do nome na planta, em px. */
@@ -279,25 +300,32 @@ export function readGrid(section: HTMLElement, grid: HTMLElement, width: number)
   return { xs, ys, left, right };
 }
 
-/** `onLost`: o navegador derrubou o WebGL (aba muito tempo em segundo plano); a mancha saiu da página. */
+/**
+ * `onLost`: a mancha saiu da página. O navegador derrubou o WebGL (aba muito tempo
+ * em segundo plano) ou, com `forGood`, o computador não acompanha nem no nível
+ * mais leve.
+ */
 export async function createHeroInk(
   section: HTMLElement,
   grid: HTMLElement | null,
   sources: InkSources,
-  onLost: () => void,
-): Promise<HeroInk | null> {
+  onLost: (forGood: boolean) => void,
+): Promise<HeroInk | 'lost' | null> {
   const canvas = document.createElement('canvas');
   canvas.className = 'hero-ink';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', {
+  const options: WebGLContextAttributes = {
     alpha: true,
     antialias: false,
     depth: false,
     stencil: false,
     powerPreference: 'low-power',
-    // Sem placa de vídeo (o WebGL desenhado pelo processador), a tinta travaria a página.
-    failIfMajorPerformanceCaveat: true,
-  });
+  };
+  // Sem a placa de vídeo (aceleração desligada no navegador), o processador
+  // desenha: a tinta aparece do mesmo jeito, no nível mais leve.
+  const fast = canvas.getContext('webgl2', { ...options, failIfMajorPerformanceCaveat: true });
+  const gl = fast ?? canvas.getContext('webgl2', options);
+  let level = fast ? 0 : LEVELS.length - 1;
   if (
     !gl ||
     !(gl.getExtension('EXT_color_buffer_float') ?? gl.getExtension('EXT_color_buffer_half_float'))
@@ -327,9 +355,11 @@ export async function createHeroInk(
     Pass,
     { program: WebGLProgram; at: Map<string, WebGLUniformLocation> }
   >;
+  const deadline = performance.now() + COMPILE_WAIT;
   for (const { name, program } of linking) {
     if (parallel) {
       while (
+        performance.now() < deadline &&
         !gl.isContextLost() &&
         !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)
       )
@@ -338,7 +368,7 @@ export async function createHeroInk(
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       if (import.meta.env.DEV)
         console.warn(`Tinta do hero (${name}):`, gl.getProgramInfoLog(program));
-      return null;
+      return gl.isContextLost() ? 'lost' : null;
     }
     const at = new Map<string, WebGLUniformLocation>();
     const total = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) as number;
@@ -354,7 +384,7 @@ export async function createHeroInk(
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   await idle();
-  if (gl.isContextLost()) return null;
+  if (gl.isContextLost()) return 'lost';
   section.append(canvas);
 
   // ── Tokens ─────────────────────────────────────────────────────────────
@@ -382,6 +412,7 @@ export async function createHeroInk(
   const lineWidth = toPx(style.getPropertyValue('--line-width')) || 1;
   const dotRadius = (toPx(style.getPropertyValue('--grid-dot')) || 3) / 2;
   const dry = Math.max(500, toMs(style.getPropertyValue('--hero-ink-dry'), 2400)) / 1000;
+  const pressSize = Math.max(1, Number.parseFloat(style.getPropertyValue('--hero-ink-press')) || 1);
   const rest = toMs(style.getPropertyValue('--hero-ink-rest'), 3000) / 1000;
 
   // ── Texturas ───────────────────────────────────────────────────────────
@@ -422,25 +453,27 @@ export async function createHeroInk(
     return [Math.round(width * scale), Math.round(height * scale)];
   };
 
-  const allocate = () => {
-    if (flow!)
-      free(
-        flow.read,
-        flow.write,
-        ink.read,
-        ink.write,
-        pressure.read,
-        pressure.write,
-        curl,
-        divergence,
-      );
-    const [fw, fh] = gridOf(FLOW_SIZE);
-    const [iw, ih] = gridOf(INK_SIZE);
+  /** `keep`: a tinta que está na tela passa para as texturas novas. */
+  const allocate = (keep = false) => {
+    const before = keep && flow! ? ink.read : null;
+    if (flow!) {
+      if (!before) free(ink.read);
+      free(flow.read, flow.write, ink.write, pressure.read, pressure.write, curl, divergence);
+    }
+    const [fw, fh] = gridOf(LEVELS[level]!.flow);
+    const [iw, ih] = gridOf(LEVELS[level]!.ink);
     const two = () => target(fw, fh, gl.RG16F, gl.RG);
     const one = (w = fw, h = fh) => target(w, h, gl.R16F, gl.RED);
     flow = { read: two(), write: two() };
     pressure = { read: one(), write: one() };
     ink = { read: one(iw, ih), write: one(iw, ih) };
+    if (before) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, before.frame);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, ink.read.frame);
+      const { width: w, height: h } = before;
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, iw, ih, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+      free(before);
+    }
     curl = one();
     divergence = one();
   };
@@ -653,9 +686,10 @@ export async function createHeroInk(
   }
 
   /** Até 2x de densidade e 4096px de lado: mais que isso não se vê e pesa. */
-  const density = () => Math.min(2, window.devicePixelRatio || 1, 4096 / Math.max(width, height));
+  const density = () =>
+    Math.min(LEVELS[level]!.density, window.devicePixelRatio || 1, 4096 / Math.max(width, height));
 
-  const measure = () => {
+  const measure = (keep = false) => {
     width = section.clientWidth;
     height = section.clientHeight;
     // Seção sem tamanho (página num painel fechado): espera o próximo resize.
@@ -670,7 +704,7 @@ export async function createHeroInk(
     const ratio = density();
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    allocate();
+    allocate(keep);
     drawPlan();
   };
 
@@ -683,13 +717,38 @@ export async function createHeroInk(
   let tipX = 0;
   let tipY = 0;
   let grown = 0; // a gota nasce pequena e cresce
+  let pressed = false; // clique ou dedo apertando
+  let pressedAt = Number.NEGATIVE_INFINITY;
+  let splash = false; // falta o respingo deste clique
+  let swell = 1; // de 1 a --hero-ink-press
   let last = 0;
   let clock = 0;
   let dryFor = 0; // há quanto tempo não entra tinta nova, em s
   let frame = 0;
   let intro: { start: number; path: (t: number) => [number, number] } | null = null;
 
+  /** Os quadros estão lentos: desce um nível; no último, se ainda travar, desiste. */
+  let times: number[] = [];
+  const pace = (time: number): boolean => {
+    times.push(time);
+    if (times.length < SAMPLE) return true;
+    const middle = times.sort((a, b) => a - b)[SAMPLE / 2] ?? 0;
+    times = [];
+    if (level < LEVELS.length - 1) {
+      if (middle > SLOW) {
+        level += 1;
+        measure(true);
+      }
+      return true;
+    }
+    return middle < TOO_SLOW;
+  };
+
   const step = (now: number) => {
+    if (last && !pace(now - last)) {
+      dispose(true);
+      return;
+    }
     const dt = Math.min(1 / 30, last ? (now - last) / 1000 : 1 / 60);
     last = now;
     clock += dt;
@@ -703,7 +762,7 @@ export async function createHeroInk(
     }
 
     if (on && !intro) {
-      still += dt;
+      still = pressed ? 0 : still + dt;
       if (still > rest) on = false;
     }
 
@@ -725,7 +784,32 @@ export async function createHeroInk(
         forceX *= MAX_SPEED / speed;
         forceY *= MAX_SPEED / speed;
       }
-      const size = radius * (0.25 + 0.75 * grown);
+      const wide = pressed || clock - pressedAt < PRESS_TIME;
+      // Cresce rápido e volta mais devagar.
+      swell += ((wide ? pressSize : 1) - swell) * (1 - Math.exp(-dt * (wide ? 14 : 7)));
+      const size = radius * (0.25 + 0.75 * grown) * swell;
+      if (splash) {
+        splash = false;
+        // Jatos para fora, em volta da gota: a borda sai irregular, como tinta.
+        const turn = Math.random() * Math.PI;
+        for (let i = 0; i < JETS; i += 1) {
+          const angle = turn + ((i + Math.random() * 0.6) / JETS) * Math.PI * 2;
+          const [x, y] = [Math.cos(angle), Math.sin(angle)];
+          const force = SPLASH * (0.6 + Math.random() * 0.8);
+          run(
+            'push',
+            flow.write,
+            { source: flow.read.texture },
+            {
+              from: [to[0]! + x * radius * 0.5, to[1]! + y * radius * 0.5],
+              to: [to[0]! + x * radius * 1.1, to[1]! + y * radius * 1.1],
+              radius: radius * 0.3,
+              force: [x * force, y * force],
+            },
+          );
+          swap(flow);
+        }
+      }
       if (speed > 1) {
         run(
           'push',
@@ -742,6 +826,7 @@ export async function createHeroInk(
     } else {
       dryFor += dt;
       grown = 0;
+      swell = 1;
     }
 
     run('curl', curl, { flow: flow.read.texture });
@@ -753,7 +838,7 @@ export async function createHeroInk(
     );
     swap(flow);
     run('divergence', divergence, { flow: flow.read.texture });
-    for (let i = 0; i < PRESSURE_STEPS; i += 1) {
+    for (let i = 0; i < LEVELS[level]!.pressure; i += 1) {
       run('pressure', pressure.write, {
         source: pressure.read.texture,
         divergence: divergence.texture,
@@ -815,18 +900,15 @@ export async function createHeroInk(
   let refreshTimer = 0;
   const listeners = new AbortController();
   const { signal } = listeners;
-  canvas.addEventListener(
-    'webglcontextlost',
-    () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(refreshTimer);
-      listeners.abort();
-      canvas.remove();
-      lost = true;
-      onLost();
-    },
-    { signal },
-  );
+  function dispose(forGood: boolean) {
+    window.cancelAnimationFrame(frame);
+    window.clearTimeout(refreshTimer);
+    listeners.abort();
+    canvas.remove();
+    lost = true;
+    onLost(forGood);
+  }
+  canvas.addEventListener('webglcontextlost', () => dispose(false), { signal });
   document.addEventListener(
     'visibilitychange',
     () => {
@@ -893,8 +975,21 @@ export async function createHeroInk(
       inside = true;
       start();
     },
+    press() {
+      if (!inside || lost) return;
+      pressed = true;
+      pressedAt = clock;
+      splash = true;
+      start();
+    },
+    release() {
+      pressed = false;
+    },
     hide() {
       inside = false;
+      pressed = false;
+      splash = false;
+      pressedAt = Number.NEGATIVE_INFINITY;
       if (!intro) on = false;
     },
     // Entre "nathan" e "santos", se ninguém pintou nem rolou a página antes.

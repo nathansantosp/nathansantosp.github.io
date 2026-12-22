@@ -54,7 +54,7 @@ const links = [
 ---
 
 {links.length > 0 && (
-  <nav class="case-nav" aria-label={t('caseNav.label')}>
+  <nav class="case-nav" data-surface="dark" aria-label={t('caseNav.label')}>
     <div class="grid">
       <ul class="case-nav__list" data-count={links.length}>
         {links.map(({ dir, item, year }) => (
@@ -183,9 +183,10 @@ const links = [
     }
   }
 
-  /* O preto da faixa por trás da troca: a página atual some nele. */
+  /* O preto da faixa por trás da troca (no tema claro, o fundo da página): a
+     página atual some nele. */
   ::view-transition {
-    background-color: var(--color-bg-call);
+    background-color: var(--color-bg-deep);
   }
 
   ::view-transition-old(root) {

@@ -33,6 +33,8 @@
  *     parado), a gota fica no ponto por --hero-ink-touch-hold antes de secar,
  *     para dar tempo de ver. Dois dedos (pinça) param a tinta: o zoom da página
  *     é do navegador.
+ *   - Clique ou toque (D290): a gota cresce (--hero-ink-press) e respinga; ao soltar,
+ *     volta ao tamanho normal. Arrastando com o mouse apertado, pinta grosso.
  *   - Mancha de tinta (hero-ink.ts, D284, no lugar da lupa do D136): em qualquer
  *     navegador com WebGL2, com ponteiro fino que passa por cima ((hover: hover)
  *     and (pointer: fine)) ou com tela de toque ((any-pointer: coarse), D141).
@@ -181,7 +183,8 @@ function heroSettled(section: HTMLElement): Promise<unknown> {
     (animation) =>
       animation instanceof CSSAnimation && animation.animationName.startsWith('hero-enter'),
   );
-  return Promise.all([document.fonts.ready, ...entrance.map((a) => a.finished)]);
+  // allSettled: uma entrada cancelada (a janela mudou de tamanho) não impede o resto.
+  return Promise.allSettled([document.fonts.ready, ...entrance.map((a) => a.finished)]);
 }
 
 interface Controller {
@@ -451,11 +454,24 @@ function start(
       // Movimento reduzido (D60) ligado antes do momento livre: sem tinta; o
       // resume() a pede de novo.
       if (!paused) {
-        ink = await createHeroInk(section, grid, { text: source, spec: layer }, () => {
-          ink = null;
+        const made = await createHeroInk(
+          section,
+          grid,
+          { text: source, spec: layer },
+          (forGood) => {
+            ink = null;
+            inkLosses = forGood ? Number.POSITIVE_INFINITY : inkLosses + 1;
+            ensureInk();
+          },
+        );
+        // O WebGL caiu enquanto a tinta era criada: conta como perda e tenta de novo.
+        if (made === 'lost') {
+          inkQueued = false;
           inkLosses += 1;
           ensureInk();
-        });
+          return;
+        }
+        ink = made;
       }
       inkQueued = false;
       if (paused) return;
@@ -516,6 +532,24 @@ function start(
     { passive: true },
   );
 
+  // Clique (D290): a gota cresce enquanto o botão está apertado. Em cima de um link, não.
+  const isLink = (target: EventTarget | null) =>
+    Boolean((target as Element | null)?.closest?.('a, button'));
+  section.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.pointerType === 'touch' || event.button !== 0 || paused) return;
+      if (pointerInside && !isLink(event.target)) ink?.press();
+    },
+    { passive: true },
+  );
+  for (const type of ['pointerup', 'pointercancel', 'blur'] as const)
+    window.addEventListener(type, () => ink?.release(), { passive: true });
+  // Apertar e arrastar pinta: sem isso, o navegador selecionaria o texto do hero.
+  section.addEventListener('mousedown', (event) => {
+    if (ink && !paused && event.button === 0 && !isLink(event.target)) event.preventDefault();
+  });
+
   // Toque (D141). Só listeners passivos: o navegador rola a página como sempre.
   // O touchmove chega para o toque que começou no hero, mesmo fora dele.
   const TAP_SLOP = 12; // px: até aqui, o dedo conta como parado (toque curto)
@@ -560,6 +594,7 @@ function start(
       stopLoop();
       follow();
       ink?.show();
+      if (!isLink(event.target)) ink?.press();
     },
     { passive: true },
   );
@@ -582,6 +617,8 @@ function start(
       }
       if (!touchMoved)
         touchMoved = Math.hypot(clientX - touchStartX, clientY - touchStartY) > TAP_SLOP;
+      // Arrastando, o dedo pinta no tamanho normal.
+      if (touchMoved) ink?.release();
       follow();
       if (back) ink?.show();
     },
@@ -591,6 +628,7 @@ function start(
   const onTouchEnd = (event: TouchEvent) => {
     if (touchId === null || !tracked(event.changedTouches)) return;
     touchId = null;
+    ink?.release();
     if (touchMoved || event.type === 'touchcancel') release();
     else holdTimer = window.setTimeout(release, touchHold);
   };
@@ -622,6 +660,11 @@ function start(
   resizes.observe(section);
   for (const element of Object.values(originals)) resizes.observe(element);
   document.fonts?.addEventListener?.('loadingdone', onResize);
+  // Outro tema (D288): a etiqueta traz a cor do texto.
+  document.addEventListener('theme:change', () => {
+    writeSpecs();
+    ink?.refresh();
+  });
   // As linhas do grid mudaram de lugar: as caixas que encaixam nelas também.
   section.addEventListener('grid-bg:drawn', measure);
 

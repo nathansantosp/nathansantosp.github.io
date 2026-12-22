@@ -8,9 +8,10 @@
  *    medido no scroll; a troca só escreve o data-state (o movimento é do CSS).
  * 2. Some sobre o que tem uma ação fixa no pé da tela: os elementos com
  *    data-scroll-top-avoid (a timeline da home, que no celular prende o
- *    "Ver case" embaixo). Outro IntersectionObserver, com a janela reduzida à
+ *    "Ver case" embaixo, e o LinkedIn da hero num celular baixo). Outro IntersectionObserver, com a janela reduzida à
  *    faixa de baixo (AVOID_STRIP), onde o botão fica: enquanto um deles passa
  *    por ela, o botão não aparece.
+ *    O botão de tema (ThemeToggle.astro, D290) some junto, abaixo de 75rem.
  * 3. Clique: sobe até o topo, suave (scrollTo com behavior 'smooth'), ou
  *    direto com movimento reduzido. O foco vai para o <main> (o destino do
  *    skip link, #conteudo), com preventScroll: sem salto, e o próximo Tab
@@ -30,11 +31,14 @@ export function setupScrollTop(): void {
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  // O botão de tema, no outro canto (D290), cede o pé da tela junto.
+  const themes = document.querySelectorAll('[data-theme-float]:not(.theme-float--inline)');
   let past = false;
   const covering = new Set<Element>();
   const update = () => {
     if (past && covering.size === 0) box.setAttribute('data-state', 'visible');
     else box.removeAttribute('data-state');
+    for (const theme of themes) theme.toggleAttribute('data-avoid', covering.size > 0);
   };
 
   new IntersectionObserver(
