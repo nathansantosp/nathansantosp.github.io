@@ -60,7 +60,7 @@ export const chamada: Record<Locale, string> = {
 export interface AboutText {
   /** A frase depois do "10+" (o número é o mesmo nos dois idiomas). */
   lead: string;
-  /** Dois parágrafos (D274; eram três, D77). */
+  /** Dois parágrafos curtos (D275; eram três, D77). */
   paragraphs: [string, string];
   /** D121: o nome do arquivo na legenda da lente do raio-x (legível, não o do build). */
   xrayName: string;
@@ -73,8 +73,8 @@ export const about: Record<Locale, AboutText> = {
   pt: {
     lead: 'anos resolvendo problemáticas em fintech, traveltech, HR tech e ecommerce, de startups a grandes empresas.',
     paragraphs: [
-      'Sou curioso para entender como as coisas funcionam, pai de um menino de 8 anos e de um bulldog de 2.',
-      'Levo essa curiosidade para o design, porque quero entender o problema de verdade e quem vai usar. Os resultados estão aqui, e cheguei a eles aprendendo no processo, com acertos e erros que moldaram o que acredito e me fazem seguir melhorando.',
+      'Além de designer, sou pai de um menino e de um bulldog, e ainda saio desmontando as coisas para entender como funcionam.',
+      'Os resultados estão aqui, cheguei a eles aprendendo no processo, com acertos e erros que moldaram o que acredito e me fazem seguir melhorando.',
     ],
     xrayName: 'nathan-santos-retrato.jpg',
     photoAlt:
@@ -93,8 +93,8 @@ export const about: Record<Locale, AboutText> = {
   en: {
     lead: 'years solving problems in fintech, traveltech, HR tech and ecommerce, from startups to large companies.',
     paragraphs: [
-      'I’m curious about how things work, and I’m a dad to an 8-year-old boy and a 2-year-old bulldog.',
-      'I bring that curiosity to design, because I want to understand the real problem and who will use it. The results are here, and I got to them by learning along the way, with wins and mistakes that shaped what I believe and keep me improving.',
+      'Besides being a designer, I’m a dad to a boy and a bulldog, and I still take things apart to understand how they work.',
+      'The results are here, and I got to them by learning along the way, with wins and mistakes that shaped what I believe and keep me improving.',
     ],
     xrayName: 'nathan-santos-portrait.jpg',
     photoAlt:
