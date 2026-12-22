@@ -189,7 +189,7 @@ export const klubi: CaseEntry = {
         {
           kind: 'text',
           text: [
-            'O negócio queria começar com um chat conversacional já na abertura do app. Mostrei que era alto o volume de usuários que recusavam um "atendimento por robô" e que as reclamações sobre os canais de atendimento ainda pesavam nas avaliações.',
+            'A área de negócio queria começar com um chat conversacional já na abertura do app. Mostrei que era alto o volume de usuários que recusavam um "atendimento por robô" e que as reclamações sobre os canais de atendimento ainda pesavam nas avaliações.',
             'Por isso combinamos que precisávamos aprender com as interfaces antes de decidir como abordar o chat e o conversacional.',
           ],
         },
@@ -494,7 +494,7 @@ export const klubi: CaseEntry = {
         {
           kind: 'text',
           text: [
-            'The business wanted to start with a conversational chat from day one of the app. I showed that a high share of users turned down "robot support" and that complaints about support channels still weighed on our ratings.',
+            'The business team wanted to start with a conversational chat from day one of the app. I showed that a high share of users turned down "robot support" and that complaints about support channels still weighed on our ratings.',
             'So we agreed that we needed to learn from the interfaces before deciding how to approach the chat and the conversational side.',
           ],
         },
