@@ -280,11 +280,15 @@
 
   /* display-call · a chamada da home a partir de 66rem (D210, sugestão). A
    * frase do D209 é mais longa que a do --display-xl-fit: com o recuo, fecha em
-   * 3 linhas com 100cqi ÷ 26,5, e o piso desce a 36px para caber entre 1056px
-   * e 1130px. Abaixo de 66rem, a chamada segue no display-xl (40px). O texto
+   * 3 linhas com 100cqi ÷ 28,8 (D279: com os ícones dos trechos marcados; o limite
+   * medido é 28,4), e o piso desce a 34px para caber entre 1056px e 1130px.
+   * Abaixo de 66rem, a chamada segue no display-xl (40px); no celular, 36px. O texto
    * destacado dos cases continua no display-xl. */
-  --display-call-fit: 26.5;
-  --display-call-min: 2.25rem; /* 36px */
+  --display-call-fit: 28.8;
+  --display-call-min: 2.125rem; /* 34px: o PT ainda fecha em 3 linhas em 1056px */
+  --display-call-size-mobile: 2.25rem; /* D279: 36px abaixo de 48rem */
+  --display-call-leading: 1.18; /* D279: as caixas dos trechos marcados não encostam na linha de cima nem na de baixo */
+  --display-call-leading-mobile: 1.12; /* D279: no celular, o texto precisa caber atrás da hero (D137) */
   --display-call-size: clamp(
     var(--display-call-min),
     100cqi / var(--display-call-fit),
@@ -698,10 +702,10 @@
 
 /* Etapa 6: a chamada em EN (outra frase, src/data/home.ts) fecha em 3 linhas com
  * outro divisor. Medido como o do PT: o maior divisor que mantém 3 linhas em
- * 1440px, mais a mesma folga do PT (0,5; a frase do rascunho quebra em 4 com
- * 25). Mudou a frase EN: meça de novo (styleguide, display-call). */
+ * 1440px (27,3, com os ícones do D279), mais a mesma folga do PT. Mudou a frase
+ * EN: meça de novo (styleguide, display-call). */
 :root:lang(en) {
-  --display-call-fit: 25.5;
+  --display-call-fit: 27.7;
 }
 
 /* Superfície clara (D35). Seção clara só quando Nathan pedir (D10): o escopo

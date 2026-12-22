@@ -1,14 +1,16 @@
 ---
-// Chamada (D18): frase em display-xl sobre #000000 (--color-bg-call, só aqui), em 3
-// linhas de 936px em diante; abaixo disso fica em 40px e ganha linhas (D56).
+// Chamada (D18): frase em display-xl sobre #000000 (--color-bg-call), em 3 linhas
+// de 1056px em diante; abaixo disso fica em 40px (36px no celular) e ganha linhas
+// (D56). Os trechos marcados, com ícones e movimento, são do CallPhrase (D279).
 // Cortina (D17, D67, D111): a seção fica no fluxo, logo abaixo do hero, e não para
-// na tela; a timeline dos cases sobe por cima dela, e o texto rola a 80% da
-// página (--curtain-rate, D113).
+// na tela; a timeline dos cases sobe por cima dela, e o texto rola a 10% da
+// página (--curtain-rate, D137).
 // D57: peso 700 e a primeira linha recuada em uma coluna mais um gap
 // (--display-xl-indent), a partir de 66rem. D210: a partir de 66rem, o tamanho é
 // o --display-call-size (a frase do D209 é mais longa), em 3 linhas.
 import { chamada as chamadaText } from '../../data/home';
 import { getLocale } from '../../i18n/ui';
+import CallPhrase from '../CallPhrase.astro';
 import GridBackground from '../GridBackground.astro';
 
 const chamada = chamadaText[getLocale(Astro.currentLocale)];
@@ -18,7 +20,9 @@ const chamada = chamadaText[getLocale(Astro.currentLocale)];
   <GridBackground divider />
   <div class="grid chamada__grid" data-curtain-layer data-grid-stage>
     <p class="chamada__text grid-bg-text" data-grid-edge>
-      <span class="display-xl chamada__display">{chamada}</span>
+      <span class="display-xl chamada__display">
+        <CallPhrase parts={chamada} />
+      </span>
     </p>
   </div>
 </section>
@@ -140,6 +144,7 @@ const chamada = chamadaText[getLocale(Astro.currentLocale)];
 
   .chamada__display {
     display: block;
+    line-height: var(--display-call-leading);
   }
 
   /* D57: recuo na primeira linha. O recuo pede o fit de 24,6 (tokens.css), e o
@@ -158,6 +163,13 @@ const chamada = chamadaText[getLocale(Astro.currentLocale)];
   @media (max-width: 47.9375rem) {
     .chamada {
       --curtain-rate: var(--curtain-rate-mobile);
+    }
+
+    /* D279: os trechos marcados ocupam mais linhas, então a letra e a entrelinha
+     * cedem um pouco para o texto continuar escondido atrás da hero no topo. */
+    .chamada__display {
+      font-size: var(--display-call-size-mobile);
+      line-height: var(--display-call-leading-mobile);
     }
   }
 </style>

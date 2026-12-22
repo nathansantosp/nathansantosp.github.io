@@ -1,0 +1,496 @@
+---
+// A frase da chamada, com quatro trechos marcados (D279). Fica dentro de um
+// span.display-xl e herda dele o tamanho.
+//   select: seleção do Figma, com o ícone de caminho (vetor com dois nós).
+//   label:  etiqueta clara, com o ícone de brilho.
+//   target: a palavra e, depois dela, a caixa azul com o alvo.
+//   marker: marca-texto azul, de 0% a 100%.
+// As formas se criam uma vez por visita, quando a frase aparece inteira
+// (src/scripts/call-phrase.ts). Sem JavaScript ou com movimento reduzido (D60),
+// já aparecem prontas. A frase continua sendo um texto só: ícones, molduras e a
+// cópia escura da etiqueta ficam fora da leitura de tela.
+import type { CallPart } from '../data/home';
+
+interface Props {
+  parts: readonly CallPart[];
+}
+
+// Os três ícones usam a grade de 24 e enchem a altura toda, com traço fino e um
+// detalhe cheio (os nós, a estrela menor, o centro do alvo).
+const CURVE = 'M2.5 21.5C2.5 2.5 21.5 21.5 21.5 2.5';
+const svg = (name: string, shapes: string) =>
+  `<svg class="call-icon call-icon--${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${shapes}</svg>`;
+const node = (extra = '') => `<rect ${extra} x="-2.5" y="-2.5" width="5" height="5"/>`;
+const icons = {
+  path: svg(
+    'path',
+    `<path class="call-curve" pathLength="1" d="${CURVE}"/>` +
+      `<g transform="translate(2.5 21.5)">${node('class="call-node"')}</g>` +
+      node(`class="call-node call-node--walk" style="offset-path: path('${CURVE}')"`),
+  ),
+  spark: svg(
+    'spark',
+    '<path class="call-spark" d="M10 2.5C10.8 10.4 13.1 12.7 20.5 13.5C13.1 14.3 10.8 16.6 10 24C9.2 16.6 6.9 14.3-.5 13.5C6.9 12.7 9.2 10.4 10 2.5Z"/>' +
+      '<path class="call-spark call-spark--small" d="M19.5.5C19.8 3.9 20.6 4.7 24 5C20.6 5.3 19.8 6.1 19.5 9.5C19.2 6.1 18.4 5.3 15 5C18.4 4.7 19.2 3.9 19.5.5Z"/>',
+  ),
+  target: svg(
+    'target',
+    '<circle class="call-ring call-ring--out" cx="12" cy="12" r="11.5"/>' +
+      '<circle class="call-ring" cx="12" cy="12" r="6.4"/>' +
+      '<circle class="call-dot" cx="12" cy="12" r="1.7"/>',
+  ),
+};
+
+// data-unit: pedaço da linha que anda quando uma forma abre espaço antes dele.
+// data-gap: a forma que abre o espaço (o elemento com data-gap-size).
+const words = (text: string) =>
+  text.replace(/\S+/g, (word) => `<span class="call-word" data-unit>${word}</span>`);
+
+const render = {
+  select: (word: string) =>
+    `<span class="call-mark call-select" data-unit data-gap="select">${word}` +
+    `<span class="call-select__icon" data-gap-size>${icons.path}</span>` +
+    '<span class="call-select__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>',
+  // O texto claro é o real. A etiqueta traz a mesma palavra em escuro (attr) e é
+  // recortada com ela, então a cor vira junto com a forma.
+  label: (word: string) =>
+    `<span class="call-mark call-label" data-unit data-gap="label">${word}` +
+    '<span class="call-label__space" data-gap-size></span>' +
+    `<span class="call-label__box" aria-hidden="true" data-word="${word}">${icons.spark}</span></span>`,
+  target: (word: string) =>
+    `<span class="call-mark call-target" data-unit data-gap="target">${word}` +
+    `<span class="call-target__box" aria-hidden="true" data-gap-size>${icons.target}</span></span>`,
+  marker: (text: string) =>
+    '<span class="call-mark call-marker" data-unit><span class="call-marker__ink" aria-hidden="true"></span>' +
+    `<span class="call-marker__text">${text}</span></span>`,
+};
+
+// Em texto, e não no template: assim não entra espaço entre a palavra e o ponto.
+const html = Astro.props.parts
+  .map((part) => {
+    if (typeof part === 'string') return words(part);
+    const mark = render[part.mark](part.text);
+    return part.end ? `<span class="call-nowrap">${mark}${words(part.end)}</span>` : mark;
+  })
+  .join(' ');
+---
+
+<span class="call-phrase" data-call-phrase set:html={html} />
+
+<script>
+  import { setupCallPhrase } from '../scripts/call-phrase';
+
+  document.querySelectorAll<HTMLElement>('[data-call-phrase]').forEach(setupCallPhrase);
+</script>
+
+<style is:global>
+  .call-phrase {
+    display: block;
+  }
+
+  .call-mark,
+  .call-nowrap {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    text-indent: 0;
+    line-height: 1.1;
+  }
+
+  .call-icon {
+    display: block;
+    block-size: 100%;
+    inline-size: auto;
+    aspect-ratio: 1;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+
+  .call-node,
+  .call-spark--small,
+  .call-dot {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  /* 1. select */
+  .call-select {
+    margin-inline: 0.12em;
+  }
+
+  .call-select__icon {
+    display: inline-block;
+    block-size: 0.84em;
+    inline-size: 0.84em;
+    margin-inline: 0.18em 0.08em;
+    vertical-align: -0.09em;
+  }
+
+  .call-node--walk {
+    offset-distance: 100%;
+    offset-rotate: 0deg;
+  }
+
+  .call-select__frame {
+    position: absolute;
+    inset: 0.05em -0.1em -0.05em; /* o topo não encosta nas letras da linha de cima */
+    contain: layout size; /* arrastar a moldura não refaz o layout do texto */
+    border: 2px solid var(--color-lens-frame);
+    pointer-events: none;
+  }
+
+  .call-select__frame i {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 0.15em;
+    block-size: 0.15em;
+    margin: -0.075em;
+    border: 1px solid var(--color-lens-frame);
+    background: var(--color-lens-handle);
+  }
+
+  .call-select__frame i:nth-child(1) {
+    inset: 0 auto auto 0;
+  }
+
+  .call-select__frame i:nth-child(2) {
+    inset: 0 auto auto 100%;
+  }
+
+  .call-select__frame i:nth-child(3) {
+    inset: 100% auto auto 0;
+  }
+
+  .call-select__frame i:nth-child(4) {
+    inset: 100% auto auto 100%;
+  }
+
+  /* 2. label */
+  .call-label {
+    margin-inline: 0.12em 0.16em;
+  }
+
+  .call-label__space {
+    display: inline-block;
+    inline-size: 1.2em;
+  }
+
+  .call-label__box {
+    position: absolute;
+    inset: 0.05em -0.12em 0; /* o topo desce um pouco: não corta as letras da linha de cima */
+    padding-inline: 0.12em;
+    border-radius: var(--radius-small);
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .call-label__box::before {
+    content: attr(data-word);
+    position: relative;
+    inset-block-start: -0.05em;
+  }
+
+  .call-icon--spark {
+    position: absolute;
+    inset-block-start: 0.01em;
+    inset-inline-end: 0.12em;
+    block-size: 1em;
+    color: var(--color-accent);
+  }
+
+  /* 3. target */
+  .call-target__box {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 2em;
+    block-size: 1.02em;
+    margin-inline-start: 0.2em;
+    padding: 0.06em 0.08em;
+    vertical-align: -0.19em;
+    border-radius: var(--radius-small);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .call-icon--target {
+    margin-inline-start: auto;
+  }
+
+  /* 4. marker */
+  .call-marker__text {
+    position: relative;
+  }
+
+  .call-marker__ink {
+    position: absolute;
+    inset: 0.04em -0.14em 0.02em 0;
+    border-radius: 0 var(--radius-small) var(--radius-small) 0;
+    background: linear-gradient(to right, transparent, var(--color-accent));
+  }
+
+  /* ── Movimento, uma vez só ──────────────────────────────────────────────
+   * data-motion="ready": tudo parado no primeiro quadro, antes de a frase
+   * aparecer. "play": toca. No fim, o script tira o atributo e fica o desenho
+   * de cima, sem nenhuma animação viva. Todos os tempos estão aqui: o script só
+   * mede de quanto cada palavra anda (--push-*, em px). */
+  @media (prefers-reduced-motion: no-preference) {
+    .call-phrase[data-motion] {
+      --at-select: 150ms;
+      --at-label: 1050ms;
+      --at-target: 1900ms;
+      --at-marker: 2500ms;
+      --steps: linear(0, 0.25 19%, 0.25 25%, 0.5 44%, 0.5 50%, 0.75 69%, 0.75 75%, 1);
+    }
+
+    .call-phrase[data-motion='ready'],
+    .call-phrase[data-motion='ready'] * {
+      animation-play-state: paused !important;
+    }
+
+    /* As palavras começam juntas, e cada forma empurra o resto da linha dela.
+     * Três animações somadas, porque uma linha pode ter mais de uma forma. */
+    .call-phrase[data-motion] .call-word {
+      display: inline-block;
+      text-indent: 0;
+    }
+
+    .call-phrase[data-motion] [data-push] {
+      animation:
+        call-push-select 600ms var(--ease-standard) var(--at-select) backwards,
+        call-push-label 400ms var(--ease-standard) calc(var(--at-label) + 200ms) backwards,
+        call-push-target 450ms var(--ease-standard) var(--at-target) backwards;
+      animation-composition: add;
+    }
+
+    /* 1. A seleção é arrastada. Um nó sai do outro e caminha até o fim da curva. */
+    .call-phrase[data-motion] .call-select__frame {
+      animation: call-drag 600ms var(--ease-standard) var(--at-select) backwards;
+    }
+
+    .call-phrase[data-motion] .call-node {
+      animation: call-pop 250ms var(--ease-enter) calc(var(--at-select) + 350ms) backwards;
+    }
+
+    .call-phrase[data-motion] .call-curve {
+      stroke-dasharray: 1 1.1;
+      animation: call-draw 1100ms var(--steps) calc(var(--at-select) + 500ms) backwards;
+    }
+
+    .call-phrase[data-motion] .call-node--walk {
+      animation:
+        call-pop 250ms var(--ease-enter) calc(var(--at-select) + 350ms) backwards,
+        call-walk 1100ms var(--steps) calc(var(--at-select) + 500ms) backwards,
+        call-hop 1100ms linear calc(var(--at-select) + 500ms) backwards;
+    }
+
+    /* 2. Um traço corre pelo meio da palavra e se abre até virar a etiqueta. */
+    .call-phrase[data-motion] .call-label__box {
+      animation: call-open 900ms var(--at-label) backwards;
+    }
+
+    .call-phrase[data-motion] .call-spark {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: call-jump 900ms calc(var(--at-label) + 650ms) backwards;
+    }
+
+    .call-phrase[data-motion] .call-spark--small {
+      animation-delay: calc(var(--at-label) + 800ms);
+    }
+
+    /* 3. A caixa se abre, e o alvo nasce do centro, já no lugar dele. */
+    .call-phrase[data-motion] .call-target__box {
+      animation: call-wipe 450ms var(--ease-standard) var(--at-target) backwards;
+    }
+
+    .call-phrase[data-motion] :is(.call-ring, .call-dot) {
+      transform-origin: 12px 12px;
+      animation: call-ring 600ms var(--ease-enter) calc(var(--at-target) + 500ms) backwards;
+    }
+
+    .call-phrase[data-motion] .call-dot {
+      animation-delay: calc(var(--at-target) + 380ms);
+    }
+
+    .call-phrase[data-motion] .call-ring--out {
+      animation-delay: calc(var(--at-target) + 640ms);
+    }
+
+    /* 4. O marca-texto passa, com a ponta inclinada. */
+    .call-phrase[data-motion] .call-marker__ink {
+      animation: call-mark 700ms var(--ease-standard) var(--at-marker) backwards;
+    }
+  }
+
+  @keyframes call-push-select {
+    from {
+      transform: translateX(var(--push-select, 0));
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes call-push-label {
+    from {
+      transform: translateX(var(--push-label, 0));
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes call-push-target {
+    from {
+      transform: translateX(var(--push-target, 0));
+    }
+
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes call-drag {
+    0% {
+      inset: 0 calc(100% + 0.1em) 100% -0.1em;
+      opacity: 0;
+    }
+
+    1% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes call-pop {
+    from {
+      scale: 0;
+    }
+  }
+
+  @keyframes call-draw {
+    from {
+      stroke-dashoffset: 1.02;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes call-walk {
+    from {
+      offset-distance: 0%;
+    }
+  }
+
+  @keyframes call-hop {
+    0%,
+    22%,
+    47%,
+    72%,
+    100% {
+      translate: 0 0;
+    }
+
+    10%,
+    35%,
+    60%,
+    85% {
+      translate: 0 -2.4px;
+    }
+  }
+
+  @keyframes call-open {
+    0% {
+      clip-path: inset(46% 100% 46% 0);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+    }
+
+    50% {
+      clip-path: inset(46% 0 46% 0);
+      animation-timing-function: cubic-bezier(0.3, 1.2, 0.4, 1);
+    }
+
+    100% {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes call-jump {
+    0% {
+      opacity: 0;
+      translate: 0 9px;
+      scale: 0.2;
+      rotate: -40deg;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+
+    20% {
+      opacity: 1;
+    }
+
+    35% {
+      opacity: 1;
+      translate: 0 -3px;
+      scale: 1.08;
+      rotate: 8deg;
+      animation-timing-function: ease-in;
+    }
+
+    55% {
+      opacity: 1;
+      translate: 0 0.8px;
+      scale: 1.06 0.9;
+      rotate: 0deg;
+    }
+
+    68% {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+
+    82% {
+      opacity: 0.35;
+      scale: 0.7;
+    }
+
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes call-wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes call-ring {
+    from {
+      scale: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes call-mark {
+    from {
+      clip-path: polygon(0 0, 0 0, -12% 100%, 0 100%);
+    }
+
+    to {
+      clip-path: polygon(0 0, 112% 0, 100% 100%, 0 100%);
+    }
+  }
+</style>

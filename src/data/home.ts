@@ -51,10 +51,35 @@ export const hero: Record<Locale, HeroText> = {
   },
 };
 
-/** Chamada (D18, D209): em display, 3 linhas a partir de 66rem. */
-export const chamada: Record<Locale, string> = {
-  pt: 'Percorrendo o caminho do problema certo ao produto que encanta. Perto de produto, dados e tecnologia, sempre em busca da solução para o problema que vale resolver.',
-  en: 'Walking the path from the right problem to a product people love. Close to product, data and technology, always looking for the solution to the problem worth solving.',
+/**
+ * Um pedaço da chamada: texto comum ou um trecho marcado (CallPhrase.astro).
+ * end: a pontuação colada no trecho. Entre os pedaços entra um espaço.
+ */
+export type CallPart =
+  string | { mark: 'select' | 'label' | 'target' | 'marker'; text: string; end?: string };
+
+/** Chamada (D18, D209, D279): em display, 3 linhas a partir de 66rem. */
+export const chamada: Record<Locale, readonly CallPart[]> = {
+  pt: [
+    'Percorrendo o',
+    { mark: 'select', text: 'caminho' },
+    'do problema certo ao produto que',
+    { mark: 'label', text: 'encanta', end: '.' },
+    'Perto de produto, dados e tecnologia, sempre em busca da',
+    { mark: 'target', text: 'solução' },
+    'para o problema que',
+    { mark: 'marker', text: 'vale resolver.' },
+  ],
+  en: [
+    'Walking the',
+    { mark: 'select', text: 'path' },
+    'from the right problem to a product people',
+    { mark: 'label', text: 'love', end: '.' },
+    'Close to product, data and technology, always looking for the',
+    { mark: 'target', text: 'solution' },
+    'to the problem',
+    { mark: 'marker', text: 'worth solving.' },
+  ],
 };
 
 export interface AboutText {

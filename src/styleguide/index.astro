@@ -15,6 +15,7 @@ import CaseMedia from '../components/CaseMedia.astro';
 import CaseRow from '../components/CaseRow.astro';
 import CaseSection from '../components/CaseSection.astro';
 import { suitcase } from '../data/cases/suitcase';
+import { chamada } from '../data/home';
 import type {
   CaseListItem,
   CaseMedia as CaseMediaItem,
@@ -26,6 +27,7 @@ import sgKlubiPlan from '../assets/cases/klubi/telas-novas/consortium-plan-detai
 import sgKlubiCard from '../assets/cases/klubi/telas-novas/simulate-insurance-celular-credit-card-number-validated.webp';
 import CursorLabel from '../components/CursorLabel.astro';
 import Button from '../components/Button.astro';
+import CallPhrase from '../components/CallPhrase.astro';
 import Divider from '../components/Divider.astro';
 import EmailCopy from '../components/EmailCopy.astro';
 import GridBackground from '../components/GridBackground.astro';
@@ -57,11 +59,9 @@ const ROOT_PX = 16;
 /** Larguras de teste do projeto. */
 const TEST_WIDTHS = [375, 768, 1200, 1440, 1920];
 
-// Textos aprovados (CLAUDE.md e D23), usados nas amostras do p e da chamada.
+// Texto aprovado (CLAUDE.md e D23), usado na amostra do p.
 const sobre =
   'Apaixonado pelo meu time do coração, pai de um menino de 8 anos e de um bulldog de 2. Vivo tentando entender como as coisas funcionam, da placa de substituição no futebol à rota da nave da missão Artemis II. É essa mesma curiosidade que levo para o design: entender o problema de verdade, olhar para quem vai usar e encontrar o que faz sentido para o negócio. Os resultados estão aqui, mas foi no processo que tudo aconteceu. Cada aprendizado, acerto e erro moldou o que acredito, e é o que me faz seguir melhorando.';
-const chamada =
-  'Percorrendo o caminho do problema certo ao produto que encanta. Perto de produto, dados e tecnologia, sempre em busca da solução para o problema que vale resolver.';
 
 // ── Leitura de tokens.css ──────────────────────────────────────────────────
 
@@ -2021,11 +2021,20 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
             troca só o <code>--display-xl-fit</code>, no <code>:root</code> (por exemplo
             <code>:root:lang(en)</code>): a fórmula do tamanho é resolvida lá, e um valor posto na
             seção não a muda. D210: a chamada da home tem o tamanho próprio a partir de 1056px,{' '}
-            <code>--display-call-size</code> (100cqi ÷ 26,5, piso de 36px), porque a frase do D209
+            <code>--display-call-size</code> (100cqi ÷ 28,8, piso de 34px), porque a frase do D209
             não fecha em 3 linhas no <code>display-xl</code>; o exemplo abaixo usa ele. Etapa 6: a
-            frase em EN tem o divisor dela, 25,5, no <code>:root:lang(en)</code> do{' '}
-            <code>tokens.css</code> (3 linhas de 1056px a 1920px, com a mesma folga do PT). O texto
-            destacado dos cases segue no <code>display-xl</code>.
+            frase em EN tem o divisor dela, 27,7, no <code>:root:lang(en)</code> do{' '}
+            <code>tokens.css</code> (3 linhas de 1056px a 1920px, com a mesma folga do PT). Abaixo
+            de 768px, 36px (<code>--display-call-size-mobile</code>). O texto destacado dos cases
+            segue no <code>display-xl</code>.
+          </p>
+          <p class="text-small text-secondary">
+            D279: quatro trechos da chamada são marcados (<code>CallPhrase.astro</code>): seleção,
+            etiqueta, caixa azul com alvo e marca-texto. Os ícones usam a grade de 24, com traço
+            fino (0,9) e um detalhe cheio em cada um. A entrelinha abre para{' '}
+            <code>--display-call-leading</code> (1,18) e, no celular,{' '}
+            <code>--display-call-leading-mobile</code> (1,12). As formas se criam uma vez, quando a
+            frase aparece inteira, e nada fica em loop. Com movimento reduzido, já aparecem prontas.
           </p>
           <dl class="sg-widths text-small">
             {displayOf('xl').at.map((item) => (
@@ -2042,7 +2051,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         </div>
         <div class="sg-xl">
           <span class="display-xl" id="sg-xl">
-            {chamada}
+            <CallPhrase parts={chamada.pt} />
           </span>
         </div>
       </section>
@@ -4537,6 +4546,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
       font-size: var(--display-call-size);
       text-indent: var(--display-xl-indent);
     }
+  }
+
+  .sg-xl .display-xl {
+    line-height: var(--display-call-leading);
   }
 
   .sg-xxl {
