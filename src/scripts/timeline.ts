@@ -166,12 +166,12 @@ export function setupTimeline(section: HTMLElement, options: TimelineOptions = {
     const media = medias[0];
     if (!media) return bottom <= limit;
     // D85: a imagem preenche a altura que sobra, mas não pode ficar mais baixa
-    // que --timeline-media-min da largura, em 3:2.
+    // que --timeline-media-min da largura.
     const inline =
       (Number.parseFloat(style.paddingInlineStart) || 0) +
       (Number.parseFloat(style.paddingInlineEnd) || 0);
-    const share = Number.parseFloat(style.getPropertyValue('--timeline-media-min')) || 0.4;
-    const ratio = Number.parseFloat(style.getPropertyValue('--timeline-media-ratio')) || 1.5;
+    const share = Number.parseFloat(style.getPropertyValue('--timeline-media-min')) || 0.27;
+    const ratio = Number.parseFloat(style.getPropertyValue('--timeline-media-ratio')) || 1;
     const minHeight = ((stage.clientWidth - inline) * share) / ratio;
     return bottom <= limit && media.offsetHeight >= minHeight - 1;
   };

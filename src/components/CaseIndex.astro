@@ -1,6 +1,6 @@
 ---
 // Índice fixo do case (D162, D163; referência: helloimfeijo.com/design-vision).
-// Só no desktop de 5 colunas: a coluna 1, presa abaixo do header fixo
+// Só no desktop de 5 colunas: a coluna 1, presa no topo
 // (position: sticky em --case-index-top), do Impacto até o fim do case (antes
 // da navegação entre cases e do rodapé). O conteúdo do Impacto em diante fica
 // nas colunas 2 a 5. No tablet e no celular, não aparece.
@@ -8,7 +8,7 @@
 // Itens (D186, D187): "00 Introdução" (Impacto, Contexto e desafio e Ficha
 // técnica num item só) e as seções 01 a 06, cada uma com um nome curto, de 1
 // ou 2 palavras, diferente do título dela (indexLabel, nos dados do case).
-// Cada item é um link para a âncora (que desconta o header: scroll-margin). O
+// Cada item é um link para a âncora (com respiro: scroll-margin). O
 // item ativo tem o número claro e uma linha vertical de progresso ao lado, e o
 // nome dele vai a 0% (D186): o nome aparece só acima da lista, em tamanho
 // maior (D174: --text-h6, 23px, com lugar para 2 linhas (pedido do Nathan,

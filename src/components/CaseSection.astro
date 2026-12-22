@@ -44,7 +44,7 @@
 // laterais (overflow-x: clip, sem área de rolagem).
 //
 // layout 'aside' (5c, sugestão): no desktop, o bloco nas colunas 4 e 5, preso
-// abaixo do header (--case-index-top) até o fim da seção, e a mídia na coluna
+// no topo (--case-index-top) até o fim da seção, e a mídia na coluna
 // 2, na altura da tela menos o header fixo (D230; a largura pela proporção,
 // até 2 colunas), lado a lado com ele. No tablet, empilhado, com a mídia na
 // coluna 2 (alinhada ao texto) e na mesma altura; no celular, empilhado como
@@ -279,7 +279,7 @@ const group = media.filter((item) => item.type !== 'strip');
     overflow-x: clip;
   }
 
-  /* Presa, a faixa desconta das margens o header e o vão acima das telas
+  /* Presa, a faixa desconta das margens o vão acima das telas
    * (--strip-lead, CaseStrip): o espaço visível é o das outras mídias. */
   .case-section__grid > :global(.case-strip) {
     margin-block-start: calc(var(--space-16) - var(--strip-lead, 0px));

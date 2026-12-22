@@ -74,8 +74,8 @@ export const about: Record<Locale, AboutText> = {
     lead: 'anos resolvendo problemas em fintech, traveltech, HR tech e ecommerce, de startups a grandes empresas.',
     paragraphs: [
       'Apaixonado pelo meu time do coração, pai de um menino de 8 anos e de um bulldog de 2. Vivo tentando entender como as coisas funcionam, da placa de substituição no futebol à rota da nave da missão Artemis II.',
-      'É essa mesma curiosidade que levo para o design: entender o problema de verdade, olhar para quem vai usar e encontrar o que faz sentido para o negócio.',
-      'Os resultados estão aqui, mas foi no processo que tudo aconteceu. Cada aprendizado, acerto e erro moldou o que acredito, e é o que me faz seguir melhorando.',
+      'Levo essa mesma curiosidade para o design, onde quero entender o problema de verdade, olhar para quem vai usar e encontrar o que faz sentido para o negócio.',
+      'Os resultados estão aqui, e cheguei a eles aprendendo no processo, com acertos e erros que moldaram o que acredito e me fazem seguir melhorando.',
     ],
     xrayName: 'nathan-santos-retrato.jpg',
     photoAlt:
@@ -95,8 +95,8 @@ export const about: Record<Locale, AboutText> = {
     lead: 'years solving problems in fintech, traveltech, HR tech and ecommerce, from startups to large companies.',
     paragraphs: [
       'Devoted to my favorite soccer team, dad to an 8-year-old boy and a 2-year-old bulldog. I’m always trying to understand how things work, from the substitution board in a soccer match to the route of the Artemis II spacecraft.',
-      'I bring that same curiosity to design: understanding the real problem, looking at who will use it and finding what makes sense for the business.',
-      'The results are here, but it was in the process that everything happened. Every lesson, win and mistake shaped what I believe, and it keeps me improving.',
+      'I bring that same curiosity to design, where I want to understand the real problem, look at who will use it and find what makes sense for the business.',
+      'The results are here, and I got to them by learning along the way, with wins and mistakes that shaped what I believe and keep me improving.',
     ],
     xrayName: 'nathan-santos-portrait.jpg',
     photoAlt:
@@ -165,7 +165,7 @@ export interface TimelineEntry {
   cover?: ImageMetadata;
   /**
    * D122: o lado raio-x do slider de comparação da capa, feito à mão (mesma
-   * proporção da capa, 2624 × 1792; otimizado como ela, com as mesmas larguras).
+   * proporção da capa, 2400 × 2400; otimizado como ela, com as mesmas larguras).
    * Sem ele, a timeline mostra uma planta provisória gerada da própria capa
    * (src/scripts/xray-analysis.ts). Só vale para item com capa.
    */

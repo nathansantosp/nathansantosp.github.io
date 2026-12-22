@@ -695,8 +695,8 @@ const stageTokens = [
   },
   {
     name: '--sticky-top',
-    use: 'Onde a chamada do Sobre gruda, abaixo do header (96px): o header mais 24px.',
-    mark: 'D73',
+    use: 'Onde a chamada do Sobre gruda e o respiro do topo da timeline no desktop (48px), sem reservar espaço para o header.',
+    mark: 'D270',
   },
   {
     name: '--about-photo-ratio',
@@ -739,7 +739,10 @@ const stageTokens = [
     name: '--timeline-step-desktop',
     use: 'No desktop, o scroll de cada item da timeline (60% da tela): a troca acaba antes do próximo com a roda do mouse.',
   },
-  { name: '--timeline-media-ratio', use: 'Proporção da imagem do item, largura / altura (3:2).' },
+  {
+    name: '--timeline-media-ratio',
+    use: 'Proporção da imagem do item, largura / altura (1:1, a mesma das capas, D269).',
+  },
   {
     name: '--timeline-media-min',
     use: 'No celular e no tablet, a imagem encolhe para caber até esta fração da largura; abaixo, a timeline vira lista.',
@@ -798,8 +801,8 @@ const stageTokens = [
   },
   {
     name: '--case-index-top',
-    use: 'Onde o índice fixo do case gruda, abaixo do header (120px), e o respiro das âncoras dele (scroll-margin).',
-    mark: 'D162 · sugestão',
+    use: 'Onde o índice fixo do case gruda (48px) e o respiro das âncoras dele (scroll-margin), sem reservar espaço para o header.',
+    mark: 'D270',
   },
   {
     name: '--case-index-line',
@@ -3105,7 +3108,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           ganha o índice fixo na coluna 1 (CaseIndex, D162) e todo o conteúdo passa para as colunas
           2 a 5, com a imagem de destaque na largura toda (D177); Impacto, Contexto e desafio e
           Ficha técnica sem rótulo visível (D163); a ficha em linhas (D164); a abertura lado a lado
-          e com saída no scroll (D165); "O desafio: …" segue um parágrafo em 600, sem ser heading
+          e com saída no scroll (D165); "O desafio era…" segue um parágrafo em 600, sem ser heading
           (D166); a frase da Escuta contínua fecha o case (D167); número, título e texto de cada
           seção num bloco só (D168); entrada dos blocos (D169); imagens sem rolagem lateral, que
           ampliam no clique com zoom (ImageViewer, D170, D173). Abaixo de 1200px, sem índice: o
@@ -3444,10 +3447,10 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           celular, na largura toda do grid. A primeira entra alinhada à esquerda da faixa. Quando a
           faixa chega ao topo, ela fica presa e o scroll da página a move na horizontal, 1px para
           cada 1px, até a última tela ficar alinhada à direita da coluna 5 (da faixa); só então a
-          página segue. Presa, as telas ficam centradas abaixo do header, com um vão acima e abaixo
-          (<code>--strip-gap</code>); as margens da faixa descontam esse vão e o header, para o
+          página segue. Presa, as telas ficam centradas na tela, com um vão acima e abaixo (
+          <code>--strip-gap</code>); as margens da faixa descontam esse vão e o header, para o
           espaço visível até o texto e até a seção seguinte ser o mesmo das outras seções. Altura: a
-          maior que cabe abaixo do header, com 24px de respiro, desde que caibam{' '}
+          maior que cabe na tela menos a altura do header, com 24px de respiro, desde que caibam{' '}
           <code>--case-strip-fit</code> telas na largura (3,5 no desktop, 2,5 no tablet, 1,2 no
           celular); quando a altura deixaria menos telas, manda a largura. Tudo em CSS (
           <code>cqi</code> do grid e <code>--screen-height</code>). Movimento só em
@@ -3485,10 +3488,11 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           Vídeo que avança com o scroll (bloco <code>scrub</code> do case), logo abaixo da ficha
           técnica do Klubi. Um painel do tamanho da tela, na largura do grid, preso no topo por
           <code>--case-scrub-screens</code> alturas de tela; no meio, a tela de celular (Lottie, com
-          o canto <code>--case-phone-radius</code>), na maior altura que cabe abaixo do header, que
-          avança quadro a quadro com o scroll (<code>goToAndStop</code> num requestAnimationFrame,
-          listener passivo, só com o painel na tela e só quando o quadro muda). O fundo do painel
-          acompanha o fundo da animação: a trilha de cores do script de mídia (kind
+          o canto <code>--case-phone-radius</code>), na maior altura que cabe na tela menos o
+          header, que avança quadro a quadro com o scroll (<code>goToAndStop</code> num
+          requestAnimationFrame, listener passivo, só com o painel na tela e só quando o quadro
+          muda). O fundo do painel acompanha o fundo da animação: a trilha de cores do script de
+          mídia (kind
           <code>colors</code>), interpolada pelo progresso (troca só de pintura). A animação é
           montada pelo CaseLottie (perto da tela, com o scroll parado); até lá, o poster. Movimento
           reduzido e sem JavaScript: o painel na altura da tela, sem prender e sem o trecho longo de
@@ -3512,9 +3516,9 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         ><code>{usage.caseScrub}</code></pre>
         <p class="sg-measure text-secondary">
           Seção <code>layout: 'aside'</code> (CaseSection, sugestão, 5c), como "A lacuna que virou a
-          maior entrega" do Klubi: no desktop, o bloco de texto nas colunas 4 e 5, preso abaixo do
-          header (<code>--case-index-top</code>) até o fim da seção, e a mídia (uma só, sem placa)
-          na coluna 2, na altura da tela menos o header fixo (<code>--screen-height</code> −
+          maior entrega" do Klubi: no desktop, o bloco de texto nas colunas 4 e 5, preso no topo (
+          <code>--case-index-top</code>) até o fim da seção, e a mídia (uma só, sem placa) na coluna
+          2, na altura da tela menos o header fixo (<code>--screen-height</code> −
           <code>--header-height</code>; a largura pela proporção, até 2 colunas). No tablet,
           empilhado, com a mídia na coluna 2 (alinhada ao texto) e na mesma altura; no celular,
           empilhado como as outras seções.
@@ -3557,7 +3561,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         </h3>
         <p class="sg-measure text-secondary">
           Índice fixo do case (referência: helloimfeijo.com/design-vision), só no desktop de 5
-          colunas: a coluna 1, presa abaixo do header (<code>position: sticky</code> em
+          colunas: a coluna 1, presa no topo (<code>position: sticky</code> em
           <code>--case-index-top</code>), do Impacto até o fim do case, antes da navegação entre
           cases. Itens (D186, D187): "00 Introdução" (<code>case.index.intro</code>), que junta
           Impacto, Contexto e desafio e Ficha técnica (a seção dele é o bloco das três), e as seções
@@ -4129,7 +4133,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
     outline: var(--line-width) solid var(--color-outline-box);
   }
 
-  /* Slider de comparação: a capa (3:2) e, embaixo, a simulação do scroll. */
+  /* Slider de comparação: a capa e, embaixo, a simulação do scroll. */
   .sg-compare {
     display: grid;
     gap: var(--space-16);

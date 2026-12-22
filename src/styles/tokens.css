@@ -373,7 +373,7 @@
 
   --screen-height: 100svh; /* altura de tela que não pula no mobile */
   --hero-min-height-mobile: 0.8; /* D115: o hero no celular ocupa no mínimo 80% da tela */
-  --header-height: 4.5rem; /* sugestão: altura do header fixo, para descontar da janela (72px; medido: 73px) */
+  --header-height: 4.5rem; /* sugestão: altura do header fixo (72px; medido: 73px). D270: só entra em conta de altura (o que tem de caber na tela), nunca como espaço reservado no topo; a exceção é o topo da página do case, onde o header está visível */
 
   /* ── Linha e foco ────────────────────────────────────────────────────
    * Só o que a base e o styleguide usam. Raio, bordas e camadas: etapa 3.
@@ -401,9 +401,9 @@
   --curtain-rate: 0.1; /* D113, D137 (10%: no topo, o texto fica escondido atrás da hero e só aparece a faixa preta; a timeline o cobre inteiro ao subir): velocidade do texto da chamada em relação à página (D67); 1 = rola junto */
   --curtain-rate-mobile: 0; /* sugestão (D137): no celular, o texto (mais alto) fica parado, para caber atrás da hero no topo */
   --call-grid-focus: 32%; /* sugestão (D119): área do meio da chamada com as linhas do grid inteiras */
-  --sticky-top: calc(
-    var(--header-height) + var(--space-24)
-  ); /* sugestão: onde a chamada do Sobre gruda, abaixo do header (D73): 96px */
+  --sticky-top: var(
+    --space-48
+  ); /* D270 (antes D73): onde a chamada do Sobre gruda e o respiro do topo da timeline no desktop; sem reservar espaço para o header, que some ao descer */
   --about-photo-ratio: 3 / 5; /* sugestão: proporção da foto do Sobre, largura / altura (D77) */
   --layer-cursor: 150; /* sugestão: rótulo "Ver case" que acompanha o ponteiro, acima do header */
 
@@ -418,8 +418,8 @@
   --timeline-step-desktop: calc(
     var(--screen-height) * 0.6
   ); /* D89: no desktop, 60% da tela por item, para a troca de 600ms acabar antes do próximo com a roda do mouse */
-  --timeline-media-ratio: 1.5; /* sugestão: proporção da imagem na lista (3:2, como na 4a); na seção presa, a imagem preenche o espaço (D85) */
-  --timeline-media-min: 0.4; /* sugestão: no celular e no tablet, a imagem preenche a altura que sobra, mas não fica mais baixa que esta fração da largura em 3:2; abaixo disso, a timeline vira lista */
+  --timeline-media-ratio: 1; /* D269: proporção da imagem na lista, a mesma das capas (quadradas); na seção presa, a imagem preenche o espaço (D85) */
+  --timeline-media-min: 0.27; /* sugestão: no celular e no tablet, a imagem preenche a altura que sobra, mas não fica mais baixa que esta fração da largura; abaixo disso, a timeline vira lista */
   --timeline-year-size: min(
     var(--display-l-size),
     var(--screen-height) * 0.12
@@ -497,9 +497,9 @@
   --case-scrub-fade: 0.06; /* sugestão (5c, pedido do Nathan): a parte final do progresso do vídeo (0,3 tela de scroll), a partir da saída da tela de celular no vídeo (que vai ao branco), em que ela some e o fundo do painel vai até o fundo da página (--color-bg); o vídeo não muda de velocidade */
   --case-phone-radius: 14% / 6.5%; /* sugestão (5c): canto da tela de celular do vídeo por scroll, ~40px numa tela de 616px de altura, como no portfólio atual */
 
-  --case-index-top: calc(
-    var(--header-height) + var(--space-48)
-  ); /* sugestão (D162): onde o índice do case gruda, abaixo do header fixo, e o respiro das âncoras dele (scroll-margin): 120px */
+  --case-index-top: var(
+    --space-48
+  ); /* D270 (antes D162): onde o índice do case gruda e o respiro das âncoras dele (scroll-margin), sem reservar espaço para o header */
   --case-index-line: 30%; /* sugestão (D162, D175): altura da tela, do topo, em que uma seção vira a ativa do índice */
   --layer-case-index: 1; /* sugestão (D162): o índice sobre as seções do case (abaixo do header) */
   --layer-case-scrub: 2; /* sugestão (5c, pedido do Nathan): o painel do vídeo por scroll acima do índice do case (nenhum quadro do fade do índice por cima dele) */

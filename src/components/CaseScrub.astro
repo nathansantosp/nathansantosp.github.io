@@ -9,7 +9,7 @@
 // nenhum quadro do fade dele (CaseIndex: ele some enquanto o painel passa)
 // aparece por cima. No meio,
 // a tela de celular (a animação Lottie, com o canto --case-phone-radius), na
-// maior altura que cabe abaixo do header com --space-24 de respiro, que avança
+// maior altura que cabe na tela menos o header com --space-24 de respiro, que avança
 // quadro a quadro com o scroll: do topo do trecho (primeiro quadro) ao último
 // quadro em --case-scrub-screens − 1 telas de scroll. O fundo do painel
 // acompanha o fundo da animação: a trilha de cores do script de mídia (kind
@@ -98,12 +98,12 @@ const style = [
     grid-column: 1 / -1;
   }
 
-  /* O painel: a altura da tela; a tela de celular centrada abaixo do header. */
+  /* O painel: a altura da tela; a tela de celular centrada nele (D270). */
   .case-scrub__panel {
     display: grid;
     place-items: center;
     block-size: var(--screen-height);
-    padding-block: calc(var(--header-height) + var(--space-24)) var(--space-24);
+    padding-block: var(--space-24);
     background: var(--scrub-still-bg);
     forced-color-adjust: none;
   }

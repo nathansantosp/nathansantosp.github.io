@@ -199,7 +199,7 @@ export interface CaseSectionBlock {
   list?: CaseListItem[];
   /**
    * Composição da seção (sugestão, 5c). 'aside': no desktop, o texto nas
-   * colunas 4 e 5, preso abaixo do header até o fim da seção, e a mídia (uma
+   * colunas 4 e 5, preso no topo até o fim da seção, e a mídia (uma
    * só, sem placa) na coluna 2, com a altura da tela (a largura pela
    * proporção). No tablet e no celular, empilhado como as outras. Padrão: o
    * texto nas colunas 3 e 4 e a mídia abaixo.

@@ -8,14 +8,14 @@
  * "avaliação" na frase de encerramento. Escolhas de apresentação, marcadas
  * como sugestão (fáceis de desfazer aqui):
  *   - título em 2 linhas (D205): "Um app que virou" / "1/3 das vendas";
- *   - o "Contexto e desafio" em dois parágrafos, com "O desafio: …" no segundo;
+ *   - o "Contexto e desafio" em dois parágrafos, com "O desafio era…" no último;
  *   - "O gatilho": os quatro números do doc viram a lista em destaque da seção
  *     (como big numbers menores, nas colunas 2 a 5), em caixas da cor inversa
  *     ao fundo (pedido do Nathan);
  *   - "A lacuna que virou a maior entrega" em 3 parágrafos, com "2,5% para 8%"
  *     e "1/3" em negrito (pedido do Nathan);
  *   - a última frase do "O app também na vitrine" ("A avaliação foi de 2,8 para
- *     4,1 e passou a refletir o que víamos dentro do app.") sai do parágrafo e
+ *     4,3 e passou a refletir o que víamos dentro do app.") sai do parágrafo e
  *     fecha o case como texto destacado, como nos outros. Para desfazer,
  *     devolva a frase ao fim do parágrafo e apague o bloco 'highlight'.
  *
@@ -92,15 +92,15 @@ export const klubi: CaseEntry = {
           'Capa animada do app novo do Klubi: sobre o fundo preto, a tela "Do primeiro passo à conquista" no centro e, em volta, cartões do app, como os planos, a assistente Kris, os seguros, o extrato com os lances e a barra de navegação.',
       },
       numbers: [
-        { value: '+46%', label: 'nota na Play Store' },
+        { value: '+54%', label: 'nota na Play Store' },
         { value: '+44%', label: 'satisfação' },
         { value: '3,2x', label: 'conversão na aquisição' },
         { value: '1/3', label: 'de participação nas vendas' },
       ],
       intro: [
-        'O Klubi precisava de um app à altura do produto. Liderei o design da descoberta ao lançamento.',
+        'O Klubi precisava de um app à altura do produto, e eu liderei o design da descoberta ao lançamento.',
         'Acumulei o papel de PM, conduzindo as frentes com stakeholders e definindo os próximos passos entre escopo técnico e impacto no negócio.',
-        'O desafio: trocar uma solução limitada por um app que resolvesse sozinho o dia a dia do membro.',
+        'O desafio era trocar uma solução limitada por um app que resolvesse sozinho o dia a dia do membro.',
       ],
       facts: {
         company: 'Klubi',
@@ -122,8 +122,8 @@ export const klubi: CaseEntry = {
           title: 'Como era antes',
           indexLabel: 'Antes',
           text: [
-            'O app antigo era uma versão web adaptada para o celular. Difícil de escalar, não cobria tudo o que o produto oferecia e deixava lacunas na experiência do membro.',
-            'Em momentos de necessidade, o caminho era chamar o atendimento. Tarefas simples dependiam de alguém do outro lado.',
+            'O app antigo era uma versão web adaptada para o celular. Ele era difícil de escalar e não cobria tudo o que o produto oferecia, então deixava lacunas na experiência do membro.',
+            'Quando precisava de ajuda, o membro tinha que chamar o atendimento, porque até tarefas simples dependiam de alguém do outro lado.',
           ],
           media: [
             {
@@ -190,7 +190,7 @@ export const klubi: CaseEntry = {
           kind: 'text',
           text: [
             'O negócio queria começar com um chat conversacional já na abertura do app. Mostrei que era alto o volume de usuários que recusavam um "atendimento por robô" e que as reclamações sobre os canais de atendimento ainda pesavam nas avaliações.',
-            'Por isso nos alinhamos: aprender com as interfaces seria crucial para entender como abordar o chat e o conversacional.',
+            'Por isso combinamos que precisávamos aprender com as interfaces antes de decidir como abordar o chat e o conversacional.',
           ],
         },
         {
@@ -198,10 +198,10 @@ export const klubi: CaseEntry = {
           title: 'Olhar para dentro',
           indexLabel: 'Descoberta',
           text: [
-            'O começo foi simples. Lemos os feedbacks que os membros já davam, analisamos conversas do atendimento, ouvimos stakeholders e abrimos espaço para o time todo propor caminhos.',
-            'Usamos IA para compilar todos esses feedbacks e conversas numa base de dados robusta, para embasar as decisões. Agentes sumarizavam o material para eu analisar e levantar os insights.',
-            'Daí saiu o primeiro escopo: a ação central para o membro manter o plano ativo. Entrar no app, ver os detalhes do plano e pagar a mensalidade.',
-            'Uma tarefa do dia a dia, que gera valor e permite comparar direto com a solução antiga.',
+            'Começamos lendo os feedbacks que os membros já davam, mas também analisamos conversas do atendimento, ouvimos stakeholders e abrimos espaço para o time todo propor caminhos.',
+            'Usamos IA para juntar todos esses feedbacks e conversas numa só base de dados que embasou todas as decisões. Os agentes resumiam o material e eu analisava e levantava os insights.',
+            'O primeiro escopo foi a ação central para o membro manter o plano ativo, ou seja, entrar no app, ver os detalhes do plano e pagar a mensalidade.',
+            'Essa é uma tarefa do dia a dia, que gera valor e permite comparar direto com a solução antiga.',
           ],
           media: [
             {
@@ -214,8 +214,8 @@ export const klubi: CaseEntry = {
         {
           kind: 'text',
           text: [
-            'Aproveitamos o momento para não começar nada do zero. Com os insights e os requisitos de fluxo e telas, experimentamos ferramentas de IA para ideação e prototipação.',
-            'Esses experimentos guiaram a definição dos nossos padrões e de como adaptar diretrizes de design a um workflow com IA. Foram a base para desenvolver todas as telas dali em diante.',
+            'Com os insights e os requisitos de fluxo e telas em mãos, experimentamos ferramentas de IA para ideação e prototipação para não começar do 0 a partir de uma tela em branco.',
+            'Esses experimentos guiaram a definição dos nossos padrões e de como adaptar diretrizes de design a um workflow com IA, e viraram a base para desenvolver todas as telas dali em diante.',
           ],
         },
         {
@@ -240,14 +240,14 @@ export const klubi: CaseEntry = {
               { strong: 'a aquisição' },
               '.',
             ],
-            'Negociamos com os stakeholders de cada área e entendemos que, para a jornada justificar o uso do novo app sem perder valor, tudo o que já tinha sido levantado precisava entrar nela. Por isso conseguimos ajustar com a diretoria o prazo de lançamento.',
+            'Negociamos com os stakeholders de cada área e entendemos que o novo app só justificaria o uso, sem perder valor, se tudo o que já tinha sido levantado entrasse nele. Por isso conseguimos ajustar com a diretoria o prazo de lançamento.',
             [
-              'Levamos para o app o que a experimentação já tinha ensinado na jornada do site e desenhamos a aquisição nativa. Foi a maior entrega de valor do projeto: conversão de ',
+              'Levamos para o app o que a experimentação já tinha ensinado no site e desenhamos a aquisição nativa. Foi a maior entrega de valor do projeto, porque a conversão foi de ',
               { strong: '2,5% para 8%' },
-              ', 3,2 vezes maior.',
+              ' e ficou 3,2 vezes maior.',
             ],
             [
-              'As vendas pelo app passaram a responder por ',
+              'Com isso, o app passou a responder por ',
               { strong: '1/3 das vendas da companhia' },
               '.',
             ],
@@ -319,7 +319,7 @@ export const klubi: CaseEntry = {
           title: 'O app também na vitrine',
           indexLabel: 'Vitrine',
           text: [
-            'O impacto para os membros e para o time não aparecia de fora, e a nota da loja virou um detrator do app.',
+            'O impacto para os membros e para o time não aparecia de fora, e a nota da loja passou a jogar contra o app.',
             'Isso nos levou a olhar para a Play Store e a melhorar todas as vitrines do app, tratando-as como um novo canal de aquisição e de divulgação da marca.',
           ],
           media: [
@@ -369,7 +369,7 @@ export const klubi: CaseEntry = {
         },
         {
           kind: 'highlight',
-          text: 'A avaliação foi de 2,8 para 4,1 e passou a refletir o que víamos dentro do app.',
+          text: 'A avaliação foi de 2,8 para 4,3 e passou a refletir o que víamos dentro do app.',
         },
       ],
       meta: {
@@ -377,7 +377,7 @@ export const klubi: CaseEntry = {
         description: 'Liderei o design do novo app nativo do Klubi, do discovery ao lançamento.',
         image: '/og/case-klubi.jpg',
         imageAlt:
-          'Capa do case do app nativo do Klubi: a tela de abertura do app, com "Inteligência para decidir" sobre a foto de uma mulher sorrindo e o botão "Acessar agora".',
+          'Prévia do case do app nativo do Klubi: a home do app sobre um fundo amarelo, com "Olá, Kris", o plano do celular e os atalhos de pagamentos, reuniões e produtos, ao lado do logo de Nathan Santos.',
       },
     },
     en: {
@@ -397,15 +397,15 @@ export const klubi: CaseEntry = {
           'Animated cover of Klubi’s new app: on a black background, the "Do primeiro passo à conquista" (From the first step to the goal) screen in the center, surrounded by app cards, such as the plans, the Kris assistant, insurance, the statement with bids and the navigation bar.',
       },
       numbers: [
-        { value: '+46%', label: 'Play Store rating' },
+        { value: '+54%', label: 'Play Store rating' },
         { value: '+44%', label: 'satisfaction' },
         { value: '3.2x', label: 'acquisition conversion' },
         { value: '1/3', label: 'share of sales' },
       ],
       intro: [
-        'Klubi needed an app that matched its product. I led design from discovery to launch.',
+        'Klubi needed an app that matched its product, and I led design from discovery to launch.',
         'I doubled as PM, running the workstreams with stakeholders and deciding next steps by weighing technical scope against business impact.',
-        'The challenge: replace a limited solution with an app that could handle a member’s day to day on its own.',
+        'The challenge was to replace a limited solution with an app that could handle a member’s day to day on its own.',
       ],
       facts: {
         company: 'Klubi',
@@ -427,8 +427,8 @@ export const klubi: CaseEntry = {
           title: 'How it used to be',
           indexLabel: 'Before',
           text: [
-            'The old app was a web version squeezed onto mobile. Hard to scale, it didn’t cover everything the product offered and left gaps in the member experience.',
-            'When members needed help, the only way out was calling support. Simple tasks depended on someone on the other end.',
+            'The old app was a web version squeezed onto mobile. It was hard to scale and didn’t cover everything the product offered, so it left gaps in the member experience.',
+            'When members needed help, they had to contact support, because even simple tasks depended on someone on the other end.',
           ],
           media: [
             {
@@ -495,7 +495,7 @@ export const klubi: CaseEntry = {
           kind: 'text',
           text: [
             'The business wanted to start with a conversational chat from day one of the app. I showed that a high share of users turned down "robot support" and that complaints about support channels still weighed on our ratings.',
-            'So we agreed that learning from the interfaces would be crucial to figure out how to approach the chat and the conversational side.',
+            'So we agreed that we needed to learn from the interfaces before deciding how to approach the chat and the conversational side.',
           ],
         },
         {
@@ -503,10 +503,10 @@ export const klubi: CaseEntry = {
           title: 'Looking inward',
           indexLabel: 'Discovery',
           text: [
-            'We started simple. We read the feedback members were already giving, analyzed support conversations, listened to stakeholders and opened the floor for the whole team to propose paths.',
-            'We used AI to compile all that feedback and those conversations into a robust database to back our decisions. Agents summarized the material for me to analyze and pull out insights.',
-            'That gave us the first scope: the core action for a member to keep their plan active. Open the app, see the plan details and pay the monthly installment.',
-            'An everyday task that creates value and can be compared head to head with the old solution.',
+            'We started by reading the feedback members were already giving, but we also analyzed support conversations, listened to stakeholders and opened the floor for the whole team to propose paths.',
+            'We used AI to bring all that feedback and those conversations into a single database that backed every decision. Agents summarized the material and I analyzed it and pulled out the insights.',
+            'The first scope was the core action for a member to keep their plan active, which means opening the app, seeing the plan details and paying the monthly installment.',
+            'It is an everyday task that creates value and can be compared directly with the old solution.',
           ],
           media: [
             {
@@ -519,8 +519,8 @@ export const klubi: CaseEntry = {
         {
           kind: 'text',
           text: [
-            'We used the moment to avoid starting from a blank page. With the insights and the flow and screen requirements, we experimented with AI tools for ideation and prototyping.',
-            'Those experiments guided how we defined our standards and how to adapt design guidelines to an AI workflow. They became the foundation for building every screen from then on.',
+            'With the insights and the flow and screen requirements in hand, we experimented with AI tools for ideation and prototyping so we wouldn’t start from scratch on a blank screen.',
+            'Those experiments guided how we defined our standards and how to adapt design guidelines to an AI workflow, and they became the base for building every screen from then on.',
           ],
         },
         {
@@ -545,13 +545,13 @@ export const klubi: CaseEntry = {
               { strong: 'acquisition' },
               '.',
             ],
-            'We negotiated with stakeholders from each area and understood that, for the journey to justify using the new app without losing value, everything already gathered had to go into it. That is why we were able to adjust the launch date with leadership.',
+            'We negotiated with stakeholders from each area and understood that the new app would only be worth using, without losing value, if everything already gathered went into it. That is why we were able to adjust the launch date with leadership.',
             [
-              'We took what experimentation had already taught us on the website journey into the app and designed native acquisition. It was the project’s biggest delivery of value: conversion went from ',
+              'We took what experimentation had already taught us on the website into the app and designed native acquisition. It was the project’s biggest delivery of value, because conversion went from ',
               { strong: '2.5% to 8%' },
               ', 3.2 times higher.',
             ],
-            ['Sales through the app came to account for ', { strong: '1/3 of company sales' }, '.'],
+            ['As a result, the app came to account for ', { strong: '1/3 of company sales' }, '.'],
           ],
           media: [
             {
@@ -620,7 +620,7 @@ export const klubi: CaseEntry = {
           title: 'The app on the storefront too',
           indexLabel: 'Storefront',
           text: [
-            'The impact for members and for the team wasn’t visible from the outside, and the store rating had become a detractor for the app.',
+            'The impact for members and for the team wasn’t visible from the outside, and the store rating had started to work against the app.',
             'That pushed us to look at the Play Store and improve every storefront of the app, treating each one as a new channel for acquisition and brand awareness.',
           ],
           media: [
@@ -670,7 +670,7 @@ export const klubi: CaseEntry = {
         },
         {
           kind: 'highlight',
-          text: 'The rating went from 2.8 to 4.1 and now reflects what we saw inside the app.',
+          text: 'The rating went from 2.8 to 4.3 and now reflects what we saw inside the app.',
         },
       ],
       meta: {
@@ -678,7 +678,7 @@ export const klubi: CaseEntry = {
         description: 'I led the design of Klubi’s new native app, from discovery to launch.',
         image: '/og/case-klubi.jpg',
         imageAlt:
-          'Cover of the Klubi native app case: the app’s opening screen, with "Inteligência para decidir" (Intelligence to decide) over a photo of a smiling woman and the "Acessar agora" (Access now) button.',
+          'Preview of the Klubi native app case: the app’s home screen on a yellow background, with "Olá, Kris" (Hi, Kris), the phone plan and shortcuts to payments, meetings and products, next to the Nathan Santos logo.',
       },
     },
   },

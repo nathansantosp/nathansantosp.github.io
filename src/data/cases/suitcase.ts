@@ -4,7 +4,7 @@
  * Textos: docs/"Portfólio · Conteúdo e decisões.md", seção "Case 3 · Suitcase",
  * sem mudança de palavra. Duas escolhas de apresentação, marcadas como
  * sugestão (fáceis de desfazer aqui):
- *   - o "Contexto e desafio" em dois parágrafos, com "O desafio: …" no segundo;
+ *   - o "Contexto e desafio" em dois parágrafos, com "O desafio era…" no segundo;
  *   - a última frase da "Escuta contínua" ("Consistência não se impõe: …") sai
  *     do parágrafo e fecha o case como texto destacado. Para desfazer, devolva a
  *     frase ao fim do parágrafo e apague o bloco 'highlight'.
@@ -65,7 +65,7 @@ export const suitcase: CaseEntry = {
       intro: [
         'O Hurb tinha produtos em web, iOS e Android crescendo sem uma linguagem comum. No primeiro time dedicado ao design system, estruturamos o Suitcase do inventário à primeira versão.',
         'Minha frente foi a facilitação entre design, produto e engenharia de todas as squads.',
-        'O desafio: dar consistência e escala sem travar quem já estava entregando.',
+        'O desafio era dar consistência e escala sem travar quem já estava entregando.',
       ],
       facts: {
         company: 'Hurb',
@@ -81,7 +81,7 @@ export const suitcase: CaseEntry = {
           indexLabel: 'Problema',
           text: [
             'As demandas cresciam, e as inconsistências também, entre o design e cada tecnologia. Havia bibliotecas no Figma, mas elas não refletiam o que estava em produção, e o handoff travava.',
-            'O ponto de partida real era a documentação técnica do front web, enquanto o time definia processos e como seria o dia a dia.',
+            'Começamos pela documentação técnica do front web, enquanto o time definia os processos e como seria o dia a dia.',
           ],
           media: [
             {
@@ -132,7 +132,7 @@ export const suitcase: CaseEntry = {
           indexLabel: 'Planejamento',
           text: [
             'Com os critérios, avaliamos todos os componentes da biblioteca web e cruzamos com o que existia nas outras bibliotecas.',
-            'O resultado virou a base de acompanhamento do design system: indicadores, gatilhos de tarefas e o filtro do backlog.',
+            'O resultado virou a base de acompanhamento do design system, com indicadores, gatilhos de tarefas e o filtro do backlog.',
           ],
           media: [
             {
@@ -147,8 +147,8 @@ export const suitcase: CaseEntry = {
           title: 'Um time com rotina própria',
           indexLabel: 'Desenvolvimento',
           text: [
-            'Com o escopo claro, o desafio passou a ser o time. Documentação interna, kanban alinhado às tarefas de engenharia, arquivos organizados por momento da tarefa e cerimônias semanais de evolução.',
-            'A estrutura de dentro preparou as bibliotecas de quem usa.',
+            'Com o escopo claro, o desafio passou a ser o time. Então criamos uma documentação interna, alinhamos o kanban às tarefas de engenharia, organizamos os arquivos por momento da tarefa e fizemos cerimônias semanais de evolução.',
+            'Com essa estrutura interna pronta, preparamos as bibliotecas para quem ia usar.',
           ],
           media: [
             {
@@ -175,7 +175,7 @@ export const suitcase: CaseEntry = {
           text: [
             'Faltava um marco para os times começarem a transição. Lançamos a primeira versão do Suitcase, com design tokens, bibliotecas e documentação aberta.',
             'Materiais de apoio ajudaram cada squad a levar o design system para o dia a dia.',
-            'A biblioteca core cobre web, iOS e Android, nos temas claro e escuro: uma só linguagem, útil para todos os times desde o primeiro dia.',
+            'A biblioteca core cobre web, iOS e Android, nos temas claro e escuro, com uma só linguagem que foi útil para todos os times desde o primeiro dia.',
           ],
           link: {
             label: 'Ver a documentação oficial',
@@ -204,8 +204,8 @@ export const suitcase: CaseEntry = {
           title: 'Escuta contínua',
           indexLabel: 'Acompanhamento',
           text: [
-            'Com a primeira versão no ar, pesquisas com designers, PMs e devs viraram termômetro e alimentaram um catálogo de insights.',
-            'O roadmap das próximas releases saiu daí, priorizado em conjunto.',
+            'Com a primeira versão no ar, as pesquisas com designers, PMs e devs serviram de termômetro e alimentaram um catálogo de insights.',
+            'Foi desse catálogo que saiu o roadmap das próximas releases, que priorizamos em conjunto.',
           ],
           media: [
             {
@@ -234,7 +234,7 @@ export const suitcase: CaseEntry = {
         },
         {
           kind: 'highlight',
-          text: 'Consistência não se impõe: se negocia com cada time.',
+          text: 'Consistência se constrói negociando com cada time.',
         },
       ],
       meta: {
@@ -242,7 +242,7 @@ export const suitcase: CaseEntry = {
         description: 'Estruturamos o design system do Hurb, do inventário à primeira versão.',
         image: '/og/case-suitcase.jpg',
         imageAlt:
-          'Capa do case do Suitcase Design System, do Hurb: a documentação do Suitcase, com a home do site, um componente e as escalas de cor e de títulos.',
+          'Prévia do case do Suitcase Design System, do Hurb: a home da documentação, com "Consistência. Qualidade. Rapidez.", ao lado do logo de Nathan Santos.',
       },
     },
     en: {
@@ -263,7 +263,7 @@ export const suitcase: CaseEntry = {
       intro: [
         'Hurb had products on web, iOS and Android growing without a common language. As the first team dedicated to the design system, we structured Suitcase from the inventory to the first version.',
         'I focused on facilitation between design, product and engineering across every squad.',
-        'The challenge: bring consistency and scale without slowing down the teams already shipping.',
+        'The challenge was to bring consistency and scale without slowing down the teams already shipping.',
       ],
       facts: {
         company: 'Hurb',
@@ -279,7 +279,7 @@ export const suitcase: CaseEntry = {
           indexLabel: 'Problem',
           text: [
             'Demands kept growing, and so did the inconsistencies between design and each technology. There were Figma libraries, but they didn’t match what was in production, and handoff stalled.',
-            'The real starting point was the web front-end technical documentation, while the team defined its processes and what day-to-day work would look like.',
+            'We started from the web front-end technical documentation, while the team defined its processes and what day-to-day work would look like.',
           ],
           media: [
             {
@@ -330,7 +330,7 @@ export const suitcase: CaseEntry = {
           indexLabel: 'Planning',
           text: [
             'With the criteria in place, we assessed every component in the web library and cross-checked it with what existed in the other libraries.',
-            'The result became the design system’s tracking base: indicators, task triggers and the backlog filter.',
+            'The result became the design system’s tracking base, with indicators, task triggers and the backlog filter.',
           ],
           media: [
             {
@@ -345,8 +345,8 @@ export const suitcase: CaseEntry = {
           title: 'A team with its own routine',
           indexLabel: 'Development',
           text: [
-            'With the scope clear, the challenge became the team. Internal documentation, a kanban aligned with engineering tasks, files organized by task stage and weekly evolution ceremonies.',
-            'Building the structure inside prepared the libraries for the people who use them.',
+            'With the scope clear, the challenge became the team. So we created internal documentation, aligned the kanban with engineering tasks, organized files by task stage and held weekly evolution ceremonies.',
+            'With that internal structure in place, we prepared the libraries for the people who would use them.',
           ],
           media: [
             {
@@ -373,7 +373,7 @@ export const suitcase: CaseEntry = {
           text: [
             'The teams needed a milestone to start the transition. We launched the first version of Suitcase, with design tokens, libraries and open documentation.',
             'Support materials helped each squad bring the design system into their day-to-day work.',
-            'The core library covers web, iOS and Android, in light and dark themes: a single language, useful to every team from day one.',
+            'The core library covers web, iOS and Android, in light and dark themes, with a single language that was useful to every team from day one.',
           ],
           link: {
             label: 'See the official documentation',
@@ -402,8 +402,8 @@ export const suitcase: CaseEntry = {
           title: 'Continuous listening',
           indexLabel: 'Follow-up',
           text: [
-            'With the first version live, surveys with designers, PMs and devs became our gauge and fed an insights catalog.',
-            'The roadmap for the next releases came out of it, prioritized together.',
+            'With the first version live, surveys with designers, PMs and devs worked as our gauge and fed an insights catalog.',
+            'The roadmap for the next releases came out of that catalog, and we prioritized it together.',
           ],
           media: [
             {
@@ -432,7 +432,7 @@ export const suitcase: CaseEntry = {
         },
         {
           kind: 'highlight',
-          text: 'Consistency can’t be imposed. You negotiate it with each team.',
+          text: 'Consistency is built by negotiating with each team.',
         },
       ],
       meta: {
@@ -440,7 +440,7 @@ export const suitcase: CaseEntry = {
         description: 'We structured Hurb’s design system, from the inventory to the first version.',
         image: '/og/case-suitcase.jpg',
         imageAlt:
-          'Cover of the Suitcase Design System case, by Hurb: the Suitcase documentation, with the site’s home page, a component and the color and heading scales.',
+          'Preview of the Suitcase Design System case, by Hurb: the documentation home page, with "Consistência. Qualidade. Rapidez." (Consistency. Quality. Speed.), next to the Nathan Santos logo.',
       },
     },
   },

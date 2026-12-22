@@ -60,13 +60,13 @@ const timelineEarlier = timelineEarlierIn(locale);
 const coverCompare = false; // D160: variação futura (slider de comparação nas capas, D122)
 // Seção presa (D85): a imagem preenche a altura da tela e corta o que passa
 // (object-fit: cover). A largura desenhada vem da altura: no desktop, a tela
-// menos o topo e o pé (9rem) vezes a proporção da capa (1,464); no celular,
-// uns 45% da tela. Em telas muito largas e baixas, a largura das 3 colunas
-// manda e a capa vem um pouco menor que o ideal.
+// menos o topo e o pé (6rem); no celular, uns 52% da tela. A capa é quadrada
+// (D269), então vale o maior lado da área: a altura ou a largura das colunas
+// (3 de 5 no desktop, até 67,5rem; a tela menos as margens no celular).
 const coverSizes = [
-  '(min-width: 75rem) calc((100vh - 9rem) * 1.47)',
-  '(min-width: 64rem) and (orientation: landscape) calc((100vh - 9rem) * 1.47)',
-  'calc(45vh * 1.47)',
+  '(min-width: 75rem) max(calc(100vh - 6rem), min(56vw, 67.5rem))',
+  '(min-width: 64rem) and (orientation: landscape) max(calc(100vh - 6rem), 56vw)',
+  'max(52vh, 92vw)',
 ].join(', ');
 const coverWidths = [480, 720, 960, 1200, 1600, 2000, 2400];
 // Linhas da trajetória consolidada: os itens e as experiências anteriores (D99).
@@ -501,7 +501,7 @@ const count = caseItems.length;
   .timeline__media {
     position: relative;
     display: block;
-    aspect-ratio: 2624 / 1792; /* a proporção das capas (1,464:1, D34) */
+    aspect-ratio: var(--timeline-media-ratio); /* a proporção das capas (1:1, D269) */
     overflow: hidden;
     /* D105 (sugestão): a capa sem imagem ("Case em breve") fica opaca, com a mesma
      * cor da superfície sobre o fundo, para nenhuma linha do grid atravessá-la. */
@@ -592,7 +592,7 @@ const count = caseItems.length;
     }
   }
 
-  /* Desktop: a capa ocupa 3 das 5 colunas, em 3:2 (ajuste da 4a); o ano e o
+  /* Desktop: a capa ocupa 3 das 5 colunas; o ano e o
    * conteúdo ficam nas 2 últimas. object-fit: cover corta o que passa. */
   @media (min-width: 75rem) {
     .timeline__years,
@@ -602,7 +602,6 @@ const count = caseItems.length;
 
     .timeline__media {
       grid-column: 1 / span 3;
-      aspect-ratio: var(--timeline-media-ratio);
     }
 
     .timeline__highlight {
@@ -676,7 +675,7 @@ const count = caseItems.length;
       align-content: start;
       row-gap: var(--timeline-gap);
       block-size: var(--screen-height);
-      padding-block: calc(var(--header-height) + var(--space-8)) var(--space-24);
+      padding-block: var(--space-24);
       overflow: clip;
       /* D96: o gesto lateral fica com o script (troca o item); o vertical e o zoom
        * continuam com o navegador. */
@@ -1295,7 +1294,7 @@ const count = caseItems.length;
       }
 
       .cases:not([data-timeline='off']) .timeline__stage {
-        padding-block: calc(var(--header-height) + var(--space-8)) var(--space-24);
+        padding-block: var(--space-24);
       }
 
       .cases:not([data-timeline='off']) .timeline__line-link {

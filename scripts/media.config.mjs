@@ -14,7 +14,7 @@
  *   nos tamanhos certos; aqui guardamos só um original limpo e leve.
  * - kind 'og': imagem de compartilhamento 1200x630 (D41): a capa (src) cabe inteira,
  *   centralizada sobre #111111, sem ampliar. format 'jpeg' ou 'png'. bleed: sem a margem de
- *   48px, para uma arte que já é 1200x630 (a da home, D244).
+ *   48px, para uma arte que já é 1200x630 (a da home, D244, e as dos cases, D269).
  * - kind 'video': MP4 H.264 sem áudio (yuv420p, +faststart) com ffmpeg-static, na
  *   largura `width` e qualidade `crf` (menor = melhor), mais um poster .webp em
  *   src/assets/ tirado do segundo `posterAt`. Só recodifica se algo mudou.
@@ -84,33 +84,33 @@ const jobs = [
     format: 'webp',
   },
 
-  // Capas dos cases para a timeline, como estão hoje (D24)
+  // Capas dos cases para a timeline: quadradas, 2400x2400 (D269)
   {
     kind: 'image',
-    src: 'assets/cases/klubi/cover.png',
+    src: 'assets/cases/klubi/klubi-capa-timeline.png',
     out: 'src/assets/cases/klubi/capa.webp',
-    width: 2880,
+    width: 2400,
     format: 'webp',
   },
   {
     kind: 'image',
-    src: 'assets/cases/suitcase/suitcase-prototype-homeCropped.png',
+    src: 'assets/cases/suitcase/suitcase-capa-timeline.png',
     out: 'src/assets/cases/suitcase/capa.webp',
-    width: 2880,
+    width: 2400,
     format: 'webp',
   },
   {
     kind: 'image',
-    src: 'assets/cases/tc-navegacao/tc-prototype-homeCropped.png',
+    src: 'assets/cases/tc-navegacao/tc-navegacao-capa-timeline.png',
     out: 'src/assets/cases/tc-navegacao/capa.webp',
-    width: 2880,
+    width: 2400,
     format: 'webp',
   },
   {
     kind: 'image',
-    src: 'assets/cases/kenoby/kenoby-prototype-homeCropped.png',
+    src: 'assets/cases/kenoby/kenoby-capa-timeline.png',
     out: 'src/assets/cases/kenoby/capa.webp',
-    width: 2880,
+    width: 2400,
     format: 'webp',
   },
 
@@ -268,12 +268,13 @@ const jobs = [
     bleed: true,
   },
 
-  // Prévia de link do case Suitcase (D41): capa sobre #111111, 1200x630
+  // Prévia de link do case Suitcase (D41, D269): arte própria, 1200x630 inteira
   {
     kind: 'og',
-    src: 'assets/cases/suitcase/suitcase-prototype-homeCropped.png',
+    src: 'assets/cases/suitcase/suitcase-capa-og.png',
     out: 'public/og/case-suitcase.jpg',
     format: 'jpeg',
+    bleed: true,
   },
 
   // Case Navegação TC (etapa 5b): 01 a 15; o GIF 16 não vai (D198)
@@ -410,9 +411,10 @@ const jobs = [
   // Prévia de link do case Navegação TC (D41)
   {
     kind: 'og',
-    src: 'assets/cases/tc-navegacao/tc-prototype-homeCropped.png',
+    src: 'assets/cases/tc-navegacao/tc-navegacao-capa-og.png',
     out: 'public/og/case-tc-navegacao.jpg',
     format: 'jpeg',
+    bleed: true,
   },
   // Case Testes psicométricos Kenoby (etapa 5b): 01 a 21
   {
@@ -586,9 +588,10 @@ const jobs = [
   // Prévia de link do case Kenoby (D41)
   {
     kind: 'og',
-    src: 'assets/cases/kenoby/kenoby-prototype-homeCropped.png',
+    src: 'assets/cases/kenoby/kenoby-capa-og.png',
     out: 'public/og/case-kenoby.jpg',
     format: 'jpeg',
+    bleed: true,
   },
 
   // Case App nativo Klubi (etapa 5c)
@@ -668,28 +671,28 @@ const jobs = [
     kind: 'image',
     src: 'assets/cases/klubi/new-app-screens/consortium.png',
     out: 'src/assets/cases/klubi/telas-novas/consortium.webp',
-    width: 640,
+    width: 824,
     format: 'webp',
   },
   {
     kind: 'image',
     src: 'assets/cases/klubi/new-app-screens/consortium-plan-details.png',
     out: 'src/assets/cases/klubi/telas-novas/consortium-plan-details.webp',
-    width: 640,
+    width: 824,
     format: 'webp',
   },
   {
     kind: 'image',
     src: 'assets/cases/klubi/new-app-screens/simulate-insurance-celular-plan-settings.png',
     out: 'src/assets/cases/klubi/telas-novas/simulate-insurance-celular-plan-settings.webp',
-    width: 640,
+    width: 824,
     format: 'webp',
   },
   {
     kind: 'image',
     src: 'assets/cases/klubi/new-app-screens/simulate-insurance-celular-credit-card-number-validated.png',
     out: 'src/assets/cases/klubi/telas-novas/simulate-insurance-celular-credit-card-number-validated.webp',
-    width: 640,
+    width: 824,
     format: 'webp',
   },
   // Lotties (fonte única: Klubi-assets; o resto vem da raiz do case e de new-app-screens).
@@ -884,9 +887,10 @@ const jobs = [
   // Prévia de link do case Klubi (D41)
   {
     kind: 'og',
-    src: 'assets/cases/klubi/cover.png',
+    src: 'assets/cases/klubi/klubi-capa-og.png',
     out: 'public/og/case-klubi.jpg',
     format: 'jpeg',
+    bleed: true,
   },
 
   // Currículo em PDF, um por idioma (D29): copiado como está

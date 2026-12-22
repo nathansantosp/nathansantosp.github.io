@@ -4,7 +4,7 @@
  * Textos: docs/"Portfólio · Conteúdo e decisões.md", seção "Case 4 · Navegação TC",
  * sem mudança de palavra. Escolhas de apresentação, marcadas como sugestão
  * (fáceis de desfazer aqui):
- *   - o "Contexto e desafio" em dois parágrafos, com "O desafio: …" no segundo;
+ *   - o "Contexto e desafio" em dois parágrafos, com "O desafio era…" no segundo;
  *   - a última frase do "Do ideal ao possível" ("A visão orienta; a entrega
  *     acontece em etapas.") sai do parágrafo e fecha o case como texto
  *     destacado, como no Suitcase. Para desfazer, devolva a frase ao fim do
@@ -61,7 +61,7 @@ export const tc: CaseEntry = {
       intro: [
         'O TC reunia 8 produtos de educação, comunidade e investimentos para quem está começando a investir.',
         'Pela frente de design system e ops, o trabalho envolveu o chapter de design e as squads parceiras, da pesquisa ao padrão final.',
-        'O desafio: uma navegação para os produtos de hoje e os próximos, em meio a uma nova marca e um novo segmento.',
+        'O desafio era criar uma navegação para os produtos de hoje e os próximos, em meio a uma nova marca e um novo segmento.',
       ],
       facts: {
         company: 'TC',
@@ -125,7 +125,7 @@ export const tc: CaseEntry = {
           indexLabel: 'Cocriação',
           text: [
             'Em dinâmicas com o chapter, exploramos a visão de longo prazo para cada produto.',
-            'Dali saíram a nova estrutura de grupos do menu principal e as primeiras soluções: menu pensado para web e mobile, vitrine de produtos e menus secundários.',
+            'Dali saíram a nova estrutura de grupos do menu principal e as primeiras soluções, com um menu pensado para web e mobile, uma vitrine de produtos e menus secundários.',
           ],
           media: [
             {
@@ -145,7 +145,7 @@ export const tc: CaseEntry = {
           title: 'Validar antes de construir',
           indexLabel: 'Validação',
           text: [
-            'Nos testes rápidos com usuários, apareceram conflitos entre funcionalidades e nomes de planos, e a busca usada para tarefas mínimas.',
+            'Os testes rápidos com usuários mostraram conflitos entre funcionalidades e nomes de planos, além do uso da busca até para tarefas mínimas.',
             'Os novos grupos do menu melhoraram a localização, tanto na posição quanto nos termos.',
           ],
           media: [
@@ -161,8 +161,8 @@ export const tc: CaseEntry = {
           title: 'Do ideal ao possível',
           indexLabel: 'Etapas',
           text: [
-            'A visão de longo prazo virou etapas: novo header mobile, vitrine para o novo produto, menu web e o redesenho final.',
-            'O padrão foi documentado no design system e implementado pelas squads parceiras, mais de 15 na mesma estrutura.',
+            'Dividimos a visão de longo prazo em etapas, começando pelo novo header mobile, passando pela vitrine para o novo produto e pelo menu web, até chegar ao redesenho final.',
+            'Documentamos o padrão no design system, e as squads parceiras o implementaram, então mais de 15 squads passaram a usar a mesma estrutura.',
           ],
           media: [
             {
@@ -193,7 +193,7 @@ export const tc: CaseEntry = {
         },
         {
           kind: 'highlight',
-          text: 'A visão orienta; a entrega acontece em etapas.',
+          text: 'A visão dá a direção, e a entrega acontece em etapas.',
         },
       ],
       meta: {
@@ -201,7 +201,7 @@ export const tc: CaseEntry = {
         description: 'Liderei a pesquisa e o novo padrão de navegação web e mobile do TC.',
         image: '/og/case-tc-navegacao.jpg',
         imageAlt:
-          'Capa do case da Navegação TC: telas web e mobile do novo padrão de navegação, em fundo escuro.',
+          'Prévia do case da Navegação TC: o novo menu no celular, com os grupos Investimentos, Educação e Veja mais, em fundo escuro, ao lado do logo de Nathan Santos.',
       },
     },
     en: {
@@ -222,7 +222,7 @@ export const tc: CaseEntry = {
       intro: [
         'TC brought together 8 education, community and investment products for people just starting to invest.',
         'On the design system and ops front, the work involved the design chapter and partner squads, from research to the final pattern.',
-        'The challenge: one navigation for today’s products and the next ones, in the middle of a new brand and a new segment.',
+        'The challenge was to create one navigation for today’s products and the next ones, in the middle of a new brand and a new segment.',
       ],
       facts: {
         company: 'TC',
@@ -286,7 +286,7 @@ export const tc: CaseEntry = {
           indexLabel: 'Co-creation',
           text: [
             'In sessions with the chapter, we explored the long-term vision for each product.',
-            'That produced the new group structure for the main menu and the first solutions: a menu designed for web and mobile, a product showcase and secondary menus.',
+            'That produced the new group structure for the main menu and the first solutions, with a menu designed for web and mobile, a product showcase and secondary menus.',
           ],
           media: [
             {
@@ -306,7 +306,7 @@ export const tc: CaseEntry = {
           title: 'Validate before building',
           indexLabel: 'Validation',
           text: [
-            'In quick tests with users, features clashed with plan names, and people used search for the simplest tasks.',
+            'Quick tests with users showed clashes between features and plan names, as well as people using search even for the simplest tasks.',
             'The new menu groups made things easier to find, in both placement and wording.',
           ],
           media: [
@@ -322,8 +322,8 @@ export const tc: CaseEntry = {
           title: 'From ideal to possible',
           indexLabel: 'Stages',
           text: [
-            'The long-term vision became stages: a new mobile header, a showcase for the new product, the web menu and the final redesign.',
-            'The pattern was documented in the design system and implemented by the partner squads, more than 15 of them on the same structure.',
+            'We split the long-term vision into stages, starting with a new mobile header, then a showcase for the new product and the web menu, until we got to the final redesign.',
+            'We documented the pattern in the design system and the partner squads implemented it, so more than 15 squads ended up on the same structure.',
           ],
           media: [
             {
@@ -354,7 +354,7 @@ export const tc: CaseEntry = {
         },
         {
           kind: 'highlight',
-          text: 'The vision guides; delivery happens in stages.',
+          text: 'The vision sets the direction, and delivery happens in stages.',
         },
       ],
       meta: {
@@ -362,7 +362,7 @@ export const tc: CaseEntry = {
         description: 'I led the research and the new web and mobile navigation pattern at TC.',
         image: '/og/case-tc-navegacao.jpg',
         imageAlt:
-          'Cover of the TC Navigation case: web and mobile screens of the new navigation pattern, on a dark background.',
+          'Preview of the TC Navigation case: the new menu on mobile, with the Investimentos (Investments), Educação (Education) and Veja mais (See more) groups, on a dark background, next to the Nathan Santos logo.',
       },
     },
   },

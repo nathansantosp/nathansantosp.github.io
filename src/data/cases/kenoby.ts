@@ -4,7 +4,7 @@
  * Textos: docs/"Portfólio · Conteúdo e decisões.md", seção "Case 5 · Testes
  * psicométricos Kenoby", sem mudança de palavra. Escolhas de apresentação,
  * marcadas como sugestão (fáceis de desfazer aqui):
- *   - o "Contexto e desafio" em dois parágrafos, com "O desafio: …" no segundo;
+ *   - o "Contexto e desafio" em dois parágrafos, com "O desafio era…" no segundo;
  *   - a última frase do "Um retorno no fim do teste" ("Quem se candidata também
  *     é usuário do produto.") sai do parágrafo e fecha o case como texto
  *     destacado, como no Suitcase. Para desfazer, devolva a frase ao fim do
@@ -68,7 +68,7 @@ export const kenoby: CaseEntry = {
       intro: [
         'A Kenoby, plataforma de recrutamento, criou com especialistas um produto de testes psicométricos.',
         'Na squad responsável, onde atuei como designer, evoluímos o MVP a partir de feedbacks e métricas de uso e criamos o novo teste situacional, com apoio do chapter de design.',
-        'O desafio: tornar o teste claro e útil para quem se candidata.',
+        'O desafio era tornar o teste claro e útil para quem se candidata.',
       ],
       facts: {
         company: 'Kenoby',
@@ -85,7 +85,7 @@ export const kenoby: CaseEntry = {
           text: [
             'A Kenoby já tinha uma ferramenta de testes, com anos de regras e interações de recrutadores e candidatos, mas sobre uma plataforma legada e difícil de evoluir.',
             'O novo produto precisava aproveitar esse histórico sem herdar as limitações.',
-            'Os números de escala são da plataforma, não do projeto: mais de 2 milhões de candidaturas por mês e mais de 450 empresas atendidas.',
+            'A plataforma como um todo recebia mais de 2 milhões de candidaturas por mês e atendia mais de 450 empresas.',
           ],
           media: [
             {
@@ -106,7 +106,7 @@ export const kenoby: CaseEntry = {
           indexLabel: 'Cenário',
           text: [
             'Na mesma época, as redes se enchiam de relatos de candidaturas longas, frias e sem retorno.',
-            'Uma pesquisa do chapter confirmou o cenário. A empresa decidiu olhar de verdade para a pessoa candidata.',
+            'Uma pesquisa do chapter confirmou esse cenário, e a empresa decidiu olhar de verdade para a pessoa candidata.',
           ],
           media: [
             {
@@ -126,8 +126,7 @@ export const kenoby: CaseEntry = {
           title: 'Ouvir o que já existia',
           indexLabel: 'Escuta',
           text: [
-            'Já havia uma rotina de coleta de feedbacks sobre a ferramenta.',
-            'O esforço foi organizar tudo em painéis com indicadores por categoria, para guiar e embasar as decisões.',
+            'Já havia uma rotina de coleta de feedbacks sobre a ferramenta, então nosso esforço foi organizar tudo em painéis com indicadores por categoria, para guiar e embasar as decisões.',
           ],
           media: [
             {
@@ -142,7 +141,7 @@ export const kenoby: CaseEntry = {
           title: 'Hipóteses a partir do MVP',
           indexLabel: 'Benchmark',
           text: [
-            'O MVP saiu com o mínimo: dois tipos de teste e interações simples de seleção e ordenação.',
+            'O MVP saiu com o mínimo, que eram dois tipos de teste e interações simples de seleção e ordenação.',
             'A partir dele, montamos um board de hipóteses e estudamos como o mercado resolvia cenários parecidos.',
           ],
           media: [
@@ -168,8 +167,8 @@ export const kenoby: CaseEntry = {
           title: 'Testar com quem estava perto',
           indexLabel: 'Validação',
           text: [
-            'Por sigilo, os protótipos foram testados com pessoas próximas.',
-            'Eles mostraram ajustes em componentes, visual e termos técnicos que confundiam.',
+            'Como o projeto era sigiloso, testamos os protótipos com pessoas próximas.',
+            'Os testes mostraram que precisávamos ajustar componentes, o visual e termos técnicos que confundiam.',
           ],
           media: [
             {
@@ -194,13 +193,13 @@ export const kenoby: CaseEntry = {
           title: 'Um retorno no fim do teste',
           indexLabel: 'Devolutiva',
           text: [
-            'O teste situacional chegou com a jornada mais clara: o objetivo explicado antes, apoio durante e uma devolutiva logo depois, no lugar do silêncio de sempre.',
+            'O teste situacional chegou mais claro, porque ele explica o objetivo antes, apoia a pessoa durante e entrega uma devolutiva logo depois, para ela não ficar sem resposta.',
           ],
           media: [
             {
               type: 'image',
               src: journey,
-              alt: 'As quatro telas da jornada do teste: "Vamos começar?", "Reserve 25 minutinhos", "OH MY TECH! Como vai funcionar?", com o botão para começar a responder, e "Teste finalizado com sucesso".',
+              alt: 'As quatro telas do teste, do começo ao fim: "Vamos começar?", "Reserve 25 minutinhos", "OH MY TECH! Como vai funcionar?", com o botão para começar a responder, e "Teste finalizado com sucesso".',
             },
             {
               type: 'image',
@@ -230,7 +229,7 @@ export const kenoby: CaseEntry = {
           'Evoluímos os testes psicométricos da Kenoby, criados do zero com especialistas.',
         image: '/og/case-kenoby.jpg',
         imageAlt:
-          'Capa do case dos testes psicométricos da Kenoby: telas do teste situacional, com "Vamos começar?", "Reserve 25 minutinhos" e as escalas de eficácia.',
+          'Prévia do case dos testes psicométricos da Kenoby: telas do teste situacional, com "Vamos começar?", "Reserve 25 minutinhos" e a escala de eficácia, ao lado do logo de Nathan Santos.',
       },
     },
     en: {
@@ -251,7 +250,7 @@ export const kenoby: CaseEntry = {
       intro: [
         'Kenoby, a recruiting platform, built a psychometric test product with specialists.',
         'In the squad responsible, where I worked as a designer, we evolved the MVP from feedback and usage metrics and created the new situational test, with support from the design chapter.',
-        'The challenge: make the test clear and useful for applicants.',
+        'The challenge was to make the test clear and useful for applicants.',
       ],
       facts: {
         company: 'Kenoby',
@@ -268,7 +267,7 @@ export const kenoby: CaseEntry = {
           text: [
             'Kenoby already had a testing tool, with years of rules and interactions from recruiters and applicants, but it sat on a legacy platform that was hard to evolve.',
             'The new product had to build on that history without inheriting its limits.',
-            'The scale numbers belong to the platform, not to the project: more than 2 million applications a month and more than 450 companies served.',
+            'The platform as a whole received more than 2 million applications a month and served more than 450 companies.',
           ],
           media: [
             {
@@ -289,7 +288,7 @@ export const kenoby: CaseEntry = {
           indexLabel: 'Scenario',
           text: [
             'Around the same time, social media filled up with stories of long, cold applications with no reply.',
-            'A survey by the chapter confirmed it. The company decided to truly look at the applicant.',
+            'A survey by the chapter confirmed it, and the company decided to truly look at the applicant.',
           ],
           media: [
             {
@@ -309,8 +308,7 @@ export const kenoby: CaseEntry = {
           title: 'Listening to what was already there',
           indexLabel: 'Listening',
           text: [
-            'There was already a routine for collecting feedback on the tool.',
-            'The work was to organize it all into dashboards with indicators by category, to guide and back our decisions.',
+            'There was already a routine for collecting feedback on the tool, so our work was to organize it all into dashboards with indicators by category, to guide and back our decisions.',
           ],
           media: [
             {
@@ -325,7 +323,7 @@ export const kenoby: CaseEntry = {
           title: 'Hypotheses from the MVP',
           indexLabel: 'Benchmark',
           text: [
-            'The MVP shipped with the bare minimum: two test types and simple select and sort interactions.',
+            'The MVP shipped with the bare minimum, which was two test types and simple select and sort interactions.',
             'From there, we built a hypothesis board and studied how the market solved similar scenarios.',
           ],
           media: [
@@ -351,8 +349,8 @@ export const kenoby: CaseEntry = {
           title: 'Testing with people close by',
           indexLabel: 'Validation',
           text: [
-            'For confidentiality, we tested the prototypes with people close to us.',
-            'They pointed to adjustments in components, visuals and confusing technical terms.',
+            'Since the project was confidential, we tested the prototypes with people close to us.',
+            'The tests showed that we needed to adjust components, visuals and technical terms that were confusing.',
           ],
           media: [
             {
@@ -377,13 +375,13 @@ export const kenoby: CaseEntry = {
           title: 'Feedback at the end of the test',
           indexLabel: 'Feedback',
           text: [
-            'The situational test arrived with a clearer journey: the goal explained up front, support along the way and feedback right after, instead of the usual silence.',
+            'The situational test arrived clearer, because it explains the goal up front, supports people along the way and gives feedback right after, so they aren’t left without an answer.',
           ],
           media: [
             {
               type: 'image',
               src: journey,
-              alt: 'The four screens of the test journey: "Vamos começar?" (Shall we start?), "Reserve 25 minutinhos" (Set aside 25 minutes), "OH MY TECH! Como vai funcionar?" (How will it work?), with the button to start answering, and "Teste finalizado com sucesso" (Test completed successfully).',
+              alt: 'The four screens of the test, from start to finish: "Vamos começar?" (Shall we start?), "Reserve 25 minutinhos" (Set aside 25 minutes), "OH MY TECH! Como vai funcionar?" (How will it work?), with the button to start answering, and "Teste finalizado com sucesso" (Test completed successfully).',
             },
             {
               type: 'image',
@@ -412,7 +410,7 @@ export const kenoby: CaseEntry = {
         description: 'We evolved Kenoby’s psychometric tests, built from scratch with specialists.',
         image: '/og/case-kenoby.jpg',
         imageAlt:
-          'Cover of the Kenoby psychometric tests case: screens of the situational test, with "Vamos começar?" (Shall we start?), "Reserve 25 minutinhos" (Set aside 25 minutes) and the effectiveness scales.',
+          'Preview of the Kenoby psychometric tests case: screens of the situational test, with "Vamos começar?" (Shall we start?), "Reserve 25 minutinhos" (Set aside 25 minutes) and the effectiveness scale, next to the Nathan Santos logo.',
       },
     },
   },
