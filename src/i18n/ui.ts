@@ -22,7 +22,7 @@ export const LANG_STORAGE_KEY = 'lang';
 const pt = {
   'site.title': 'Nathan Santos · Senior Product Designer',
   'site.description':
-    'Senior Product Designer com 10+ anos em design com IA, product discovery, design systems e experiência de ponta a ponta, em fintech, traveltech, HR tech e ecommerce.',
+    'Senior Product Designer em São Paulo. Há 10+ anos resolvo problemáticas e transformo complexidade em clareza, em fintech, traveltech, HR tech e ecommerce.',
   'lang.label': 'Idioma',
   'lang.other': 'English',
   'lang.pt': 'Português',
@@ -93,7 +93,7 @@ export type UIKey = keyof typeof pt;
 const en: Record<UIKey, string> = {
   'site.title': 'Nathan Santos · Senior Product Designer',
   'site.description':
-    'Senior Product Designer with 10+ years in AI-driven design, product discovery, design systems and end-to-end experience across fintech, traveltech, HR tech and ecommerce.',
+    'Senior Product Designer in São Paulo. For 10+ years I’ve been solving problems and turning complexity into clarity in fintech, traveltech, HR tech and ecommerce.',
   'lang.label': 'Language',
   'lang.other': 'Português',
   'lang.pt': 'Português',
