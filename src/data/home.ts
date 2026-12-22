@@ -60,8 +60,8 @@ export const chamada: Record<Locale, string> = {
 export interface AboutText {
   /** A frase depois do "10+" (o número é o mesmo nos dois idiomas). */
   lead: string;
-  /** Três parágrafos, como no portfólio atual (D77). */
-  paragraphs: [string, string, string];
+  /** Dois parágrafos (D274; eram três, D77). */
+  paragraphs: [string, string];
   /** D121: o nome do arquivo na legenda da lente do raio-x (legível, não o do build). */
   xrayName: string;
   photoAlt: string;
@@ -71,11 +71,10 @@ export interface AboutText {
 
 export const about: Record<Locale, AboutText> = {
   pt: {
-    lead: 'anos resolvendo problemas em fintech, traveltech, HR tech e ecommerce, de startups a grandes empresas.',
+    lead: 'anos resolvendo problemáticas em fintech, traveltech, HR tech e ecommerce, de startups a grandes empresas.',
     paragraphs: [
-      'Apaixonado pelo meu time do coração, pai de um menino de 8 anos e de um bulldog de 2. Vivo tentando entender como as coisas funcionam, da placa de substituição no futebol à rota da nave da missão Artemis II.',
-      'Levo essa mesma curiosidade para o design, onde quero entender o problema de verdade, olhar para quem vai usar e encontrar o que faz sentido para o negócio.',
-      'Os resultados estão aqui, e cheguei a eles aprendendo no processo, com acertos e erros que moldaram o que acredito e me fazem seguir melhorando.',
+      'Sou curioso para entender como as coisas funcionam, pai de um menino de 8 anos e de um bulldog de 2.',
+      'Levo essa curiosidade para o design, porque quero entender o problema de verdade e quem vai usar. Os resultados estão aqui, e cheguei a eles aprendendo no processo, com acertos e erros que moldaram o que acredito e me fazem seguir melhorando.',
     ],
     xrayName: 'nathan-santos-retrato.jpg',
     photoAlt:
@@ -94,9 +93,8 @@ export const about: Record<Locale, AboutText> = {
   en: {
     lead: 'years solving problems in fintech, traveltech, HR tech and ecommerce, from startups to large companies.',
     paragraphs: [
-      'Devoted to my favorite soccer team, dad to an 8-year-old boy and a 2-year-old bulldog. I’m always trying to understand how things work, from the substitution board in a soccer match to the route of the Artemis II spacecraft.',
-      'I bring that same curiosity to design, where I want to understand the real problem, look at who will use it and find what makes sense for the business.',
-      'The results are here, and I got to them by learning along the way, with wins and mistakes that shaped what I believe and keep me improving.',
+      'I’m curious about how things work, and I’m a dad to an 8-year-old boy and a 2-year-old bulldog.',
+      'I bring that curiosity to design, because I want to understand the real problem and who will use it. The results are here, and I got to them by learning along the way, with wins and mistakes that shaped what I believe and keep me improving.',
     ],
     xrayName: 'nathan-santos-portrait.jpg',
     photoAlt:
