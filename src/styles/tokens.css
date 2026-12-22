@@ -564,11 +564,9 @@
    * src/scripts/hero-spec.ts): a caixa e a etiqueta de cada elemento aparecem e
    * somem num fade de --hero-spec-fade, com o texto sempre a 100% (D154); sem
    * mouse, um por vez, por --hero-spec-step no nome e --hero-spec-step-long na
-   * chamada e no local. A lupa (src/scripts/hero-loupe.ts), só no Chromium, com
-   * o mouse ou com o dedo (D141): zoom de --hero-loupe-zoom no ponteiro, caindo
-   * até o normal em --hero-loupe-radius (olho de peixe), com as linhas do grid,
-   * o texto e o spec desenhados em vetor (D148, D153). O fundo dentro dela (as
-   * linhas e o halftone) aumenta bem menos, --hero-loupe-zoom-back (D146).
+   * chamada e no local. A mancha de tinta
+   * (src/scripts/hero-ink.ts, D284), com o mouse ou com o dedo (D141), pinta por
+   * onde o ponteiro passa e revela a planta do hero.
    */
   --hero-spec-step: 2.5s; /* D136: tempo de "nathan" e de "santos" em spec no loop */
   --hero-spec-step-long: 3.5s; /* D136: tempo da chamada e do local em spec no loop (mais texto para ler) */
@@ -576,42 +574,43 @@
     --duration-long
   ); /* sugestão (D125, D154): a caixa e a etiqueta do spec aparecem e somem */
   --layer-hero-spec: 1; /* sugestão (D125): a camada spec sobre o hero normal */
-  --layer-hero-loupe: 2; /* sugestão (D125): a lupa sobre a camada spec (abaixo do header) */
-  --hero-loupe-zoom: 1.15; /* sugestão (D211: um pouco menos que o 1,2 do D136, ainda acima do --hero-loupe-zoom-back): zoom no centro do ponteiro */
-  --hero-loupe-name-outline: var(
-    --color-accent
-  ); /* D211: contorno de --line-width em "nathan" e "santos" dentro da lupa */
-  --hero-loupe-radius: var(
-    --hero-loupe-radius-mobile
-  ); /* sugestão (D125, D114, D145): no celular, o --hero-loupe-radius-mobile; do tablet em diante, o --hero-loupe-radius-wide */
-  --hero-loupe-radius-mobile: var(
-    --space-96
-  ); /* sugestão (D145): lupa menor no celular, 96px de raio (círculo de 192px; antes, 320px numa tela de 375px) */
-  --hero-loupe-radius-wide: clamp(
-    10rem,
-    16.6667vw,
-    20rem
-  ); /* D114, D145: do tablet em diante, 1/6 da largura da tela, entre 160 e 320px (240px em 1440px); era a largura da lente antes do D151 */
-  --hero-loupe-zoom-back: 1.05; /* sugestão (D146): zoom do fundo no centro da lupa, bem sutil (as linhas do grid no olho de peixe, em vetor, D148; o halftone, uniforme); o texto e o spec ficam no --hero-loupe-zoom */
-  --hero-loupe-fade: var(--duration-medium); /* sugestão (D125): a lupa aparece e some */
-  --hero-loupe-touch-hold: 1s; /* sugestão (D141): depois de um toque curto, a lupa fica no ponto por este tempo antes de sumir */
-  --color-grid-line-loupe: var(
-    --paper
-  ); /* D139: dentro da lupa, as linhas do grid a 100%, realçando o ponto do mouse (a borda esfumada da lupa faz a transição) */
+  --layer-hero-ink: 2; /* sugestão (D125, D284): a tinta sobre a camada spec (abaixo do header) */
   --color-grid-line-spec: var(
     --paper-16
   ); /* sugestão (D155): as linhas do grid da hero na área de pontos, enquanto o spec é exibido (com os pontos dos cruzamentos, como no resto da página; a máscara da área esmaece até a borda) */
 
+  /* Mancha de tinta no hero e na 404 (D284, no lugar da lupa do D136;
+   * src/scripts/hero-ink.ts): o ponteiro pinta, a tinta revela a planta do hero
+   * e seca das bordas para dentro. */
+  --hero-ink-radius: clamp(
+    1.75rem,
+    7.1429vw,
+    12rem
+  ); /* D284: raio da gota no ponteiro, 1/14 da largura da tela (28px no celular, 103px em 1440px) */
+  --hero-ink-touch-hold: 1s; /* sugestão (D141): depois de um toque curto, a gota fica no ponto por este tempo antes de secar */
+  --hero-ink-dry: 2.4s; /* D284: quanto a gota parada leva para secar */
+  --hero-ink-rest: 3s; /* sugestão (D284): com o ponteiro parado por este tempo, a tinta seca e o texto volta */
+  --color-hero-ink: var(--accent); /* D284: a tinta */
+  --color-hero-ink-edge: color-mix(
+    in srgb,
+    var(--accent) 50%,
+    var(--ink)
+  ); /* D284: a borda da tinta, mais funda */
+  --color-hero-ink-line: var(--paper); /* D284: a planta dentro da tinta */
+
   /* Halftone no fundo do hero (D143, variação 2; src/scripts/hero-halftone.ts):
    * uma área de pontos que segue o mouse ou o dedo e, sem eles, o elemento em
    * spec do loop. A grade de pontos é a da foto do Sobre (--xray-halftone).
-   * D149: o grid da hero só aparece dentro desta área (e na lupa). */
+   * D149: o grid da hero só aparece dentro desta área (e na tinta). */
   --color-hero-halftone: var(
-    --paper-16
-  ); /* sugestão (D143): cor dos pontos, o #F3F3FF com pouca opacidade */
-  --hero-halftone-spot: calc(
-    var(--hero-loupe-radius) * 1.5
-  ); /* sugestão (D143): raio da área de pontos (1,5 vez o da lupa; no celular, acompanha a lupa menor, D145) */
+    --paper-10
+  ); /* D285: cor dos pontos, o #F3F3FF a 10% (era 16% no D143) */
+  --hero-halftone-spot: 9rem; /* sugestão (D143, D145): raio da área de pontos no celular; do tablet em diante, o --hero-halftone-spot-wide */
+  --hero-halftone-spot-wide: clamp(
+    15rem,
+    25vw,
+    30rem
+  ); /* sugestão (D143, D145): 1/4 da largura da tela, de 240 a 480px */
   --hero-halftone-follow: var(
     --duration-short
   ); /* sugestão (D143): atraso da área de pontos atrás do mouse ou do dedo */
@@ -759,9 +758,7 @@
    passo da escala (D28). */
 @media (min-width: 48rem) {
   :root {
-    --hero-loupe-radius: var(
-      --hero-loupe-radius-wide
-    ); /* D145: do tablet em diante, a lupa como antes */
+    --hero-halftone-spot: var(--hero-halftone-spot-wide);
     /* D151: a lente em retrato, 3:4, de 180 × 240 a 240 × 320. */
     --lens-height: clamp(15rem, 16.6667vw, 20rem);
     --lens-width: calc(var(--lens-height) * 0.75);
@@ -803,12 +800,12 @@
   }
 }
 
-/* D114, D151: tamanho da lente e da lupa do hero arredondado, onde o navegador
+/* D114, D151: tamanho da lente e da área de pontos do hero arredondado, onde o navegador
    tem round(). A altura da lente (do tablet em diante) fica em múltiplos de
    16px e a largura em múltiplos de 12px: bordas de 1px nítidas. */
 @supports (width: round(down, 1px, 1px)) {
   :root {
-    --hero-loupe-radius-wide: clamp(10rem, round(down, 16.6667vw, 0.5rem), 20rem);
+    --hero-halftone-spot-wide: clamp(15rem, round(down, 25vw, 0.75rem), 30rem);
   }
 
   @media (min-width: 48rem) {

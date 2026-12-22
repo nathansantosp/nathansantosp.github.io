@@ -41,7 +41,7 @@ const about = aboutText[locale];
         {about.lead}
       </span>
     </h3>
-    <div class="about__photo" data-grid-edge data-photo-xray>
+    <div class="about__photo" data-grid-edge="frame" data-photo-xray>
       <CasePicture
         class="about__image xray-mono"
         src={photo}
@@ -87,6 +87,16 @@ const about = aboutText[locale];
    * maior que o dos cases (ajuste da 4a). */
   .about {
     background: var(--color-bg);
+  }
+
+  /* D286: as linhas do grid em volta da foto ficam inteiras: em cima e embaixo
+   * (data-grid-edge="frame") e as duas verticais que encostam nela. */
+  .about :global(.grid-bg__col:nth-child(1)) {
+    --grid-line-start: var(--color-grid-line);
+  }
+
+  .about :global(.grid-bg__col:nth-child(3)) {
+    --grid-line-end: var(--color-grid-line);
   }
 
   .about__grid {
@@ -194,8 +204,33 @@ const about = aboutText[locale];
     }
   }
 
+  /* D286: até o tablet, a vertical inteira encosta nos textos. O fundo deles não
+   * passa dos lados, para não cortar a linha; o do "10+" começa na margem, e só
+   * o traço passa dela (o recuo ótico). */
+  @media (max-width: 74.9375rem) {
+    .about :global(.grid-bg-text) {
+      box-shadow:
+        0 calc(var(--space-4) * -1) 0 var(--color-bg),
+        0 var(--space-4) 0 var(--color-bg);
+    }
+
+    .about .about__number {
+      background: linear-gradient(var(--color-bg), var(--color-bg)) 100% 0 /
+        calc(100% + var(--display-xxl-offset)) 100% no-repeat;
+      box-shadow: none;
+    }
+  }
+
   /* Tablet: a frase ao lado do "10+" desce um passo, para o h5 (D73). */
   @media (min-width: 48rem) {
+    .about :global(.grid-bg__col:nth-child(2)) {
+      --grid-line-end: var(--color-grid-line);
+    }
+
+    .about :global(.grid-bg__col:nth-child(3)) {
+      --grid-line-end: initial;
+    }
+
     .about__title {
       font-size: var(--text-h5-size);
       line-height: var(--text-h5-leading);
@@ -229,6 +264,19 @@ const about = aboutText[locale];
    * no pé da foto. As tags ficam nas colunas 4 e 5, por cima da foto, com o pé no
    * pé dela; a coluna 5 é do texto, que acaba antes delas (conferido na parte 4a). */
   @media (min-width: 75rem) {
+    .about :global(.grid-bg__col:nth-child(-n + 2)) {
+      --grid-line-start: initial;
+      --grid-line-end: initial;
+    }
+
+    .about :global(.grid-bg__col:nth-child(3)) {
+      --grid-line-start: var(--color-grid-line);
+    }
+
+    .about :global(.grid-bg__col:nth-child(4)) {
+      --grid-line-end: var(--color-grid-line);
+    }
+
     .about__grid {
       /* Rótulo, área do texto e tags. O texto começa no topo e é sticky dentro da
        * 2ª linha: para 24px (o row-gap) antes das tags, que ficam no pé da foto. */

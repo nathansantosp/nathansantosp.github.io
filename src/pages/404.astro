@@ -26,14 +26,13 @@
 // servida em qualquer profundidade de URL.
 //
 // Efeito: o mesmo do hero da home (src/styles/hero-fx.css e os scripts
-// hero-spec.ts, hero-halftone.ts e hero-loupe.ts): o halftone que segue o
+// hero-spec.ts, hero-halftone.ts e hero-ink.ts): o halftone que segue o
 // mouse ou o dedo, a caixa e a etiqueta de spec de cada elemento em loop
-// ("404" → o texto do idioma ativo; o bloco escondido sai do loop) e a lupa em
-// olho de peixe (só no Chromium), que desenha o "404" em contorno e os textos
-// em vetor (src/data/hero-glyphs.json, que inclui src/data/not-found.ts). Os
-// links ficam acima da lupa (data-fx-skip). Diferente do hero, o fundo de grid
-// fica visível, como nas outras páginas. Movimento reduzido: sem spec e sem
-// lupa; o halftone parado no "404". Sem JavaScript: a página normal, sem pontos.
+// ("404" → o texto do idioma ativo; o bloco escondido sai do loop) e a mancha
+// de tinta (D284), que revela a planta da página. Os links ficam acima da tinta
+// (data-fx-skip). Diferente do hero, o fundo de grid fica visível, como nas
+// outras páginas. Movimento reduzido: sem spec e sem tinta; o halftone parado
+// no "404". Sem JavaScript: a página normal, sem pontos.
 import GridBackground from '../components/GridBackground.astro';
 import Header from '../components/Header.astro';
 import SkipLink from '../components/SkipLink.astro';
@@ -280,26 +279,6 @@ const headVars = {
   .nf :global(.hero-inspect) :is(.nf__code, .nf__message) {
     color: transparent;
     -webkit-text-stroke-color: transparent;
-  }
-
-  /* A caixa do "404" abraça o desenho com o contorno (as medidas acima), e
-   * não a linha do texto: a linha começa 0,1005em acima das letras (atrás do
-   * header) e o tracking negativo encurta a largura dela, e a caixa cortava o
-   * último "4". Na cópia, a caixa vira um bloco do tamanho do desenho, com as
-   * margens fechando a altura da linha (1lh): o "404" da cópia ocupa o mesmo
-   * espaço do original e nada abaixo dele se move. O flow-root impede as
-   * margens da caixa de se juntarem à margem negativa do "404". */
-  .nf :global(.hero-spec-copy) .nf__code {
-    display: flow-root;
-  }
-
-  .nf :global(.hero-spec-copy .nf__code .hero-inspect__box) {
-    display: block;
-    inline-size: calc(var(--nf-code-draw) * 1em + var(--nf-stroke));
-    block-size: calc(var(--nf-code-height) + var(--nf-stroke));
-    margin-block: calc(var(--nf-code-ascent-gap) - var(--nf-stroke) / 2)
-      calc(1lh - var(--nf-code-ascent-gap) - var(--nf-code-height) - var(--nf-stroke) / 2);
-    margin-inline-start: calc(var(--nf-code-bearing) - var(--nf-stroke) / 2);
   }
 
   /* A etiqueta do "404" fica abaixo da caixa, no vão antes do texto, e não em

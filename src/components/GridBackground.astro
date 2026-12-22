@@ -6,8 +6,9 @@
 // tem um ponto. As linhas são transparentes e só aparecem enquanto um feixe de
 // luz corre por elas, menos onde --grid-line-paint as deixa inteiras: no hero e
 // na 404 (na área de pontos), na chamada, nas duas verticais do índice dos cases
-// (Case.astro) e em cima de cada elemento com data-grid-edge="line" (a ficha)
-// e no pé do vídeo por scroll (seam="line").
+// (Case.astro), em volta da foto do Sobre (data-grid-edge="frame", About.astro),
+// em cima de cada elemento com data-grid-edge="line" (a ficha) e no pé do vídeo
+// por scroll (seam="line").
 //   - Verticais (só CSS): uma linha em cada borda de
 //     cada coluna do .grid da página (as duas bordas de cada vão, por fora da
 //     coluna) e nas bordas externas das margens. A camada repete o .grid (as
@@ -25,7 +26,7 @@
 //   - Leitura: cada bloco de texto tem fundo sólido (.grid-bg-text, base.css),
 //     e as linhas passam por trás dele. No hero, não (D144): lá as linhas e o
 //     halftone passam por trás do texto. D149: no hero, o grid fica oculto e
-//     só aparece na área de pontos e na lupa (Hero.astro, hero-halftone.ts).
+//     só aparece na área de pontos e na tinta (Hero.astro, hero-halftone.ts).
 //   - Cada redesenho das horizontais avisa a seção (grid-bg:drawn).
 //
 // Uso: primeiro filho da seção, que ganha .grid-bg-host (base.css: position
@@ -119,7 +120,8 @@ const { cut = false, divider = false, seam = true } = Astro.props;
   }
 
   /* As colunas, com o mesmo grid do .grid: cada coluna desenha a linha de fora
-   * das duas bordas (box-shadow, fora do layout). */
+   * das duas bordas (box-shadow, fora do layout). Para deixar inteira só uma
+   * delas: --grid-line-start (a do começo) ou --grid-line-end (a do fim). */
   .grid-bg__cols {
     display: grid;
     grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
@@ -131,8 +133,8 @@ const { cut = false, divider = false, seam = true } = Astro.props;
   .grid-bg__col {
     position: relative;
     box-shadow:
-      calc(var(--line-width) * -1) 0 0 var(--grid-line-paint, transparent),
-      var(--line-width) 0 0 var(--grid-line-paint, transparent);
+      calc(var(--line-width) * -1) 0 0 var(--grid-line-start, var(--grid-line-paint, transparent)),
+      var(--line-width) 0 0 var(--grid-line-end, var(--grid-line-paint, transparent));
   }
 
   /* D120 (cut): as bordas das colunas viram traços de 1px (::before na borda
@@ -225,7 +227,8 @@ const { cut = false, divider = false, seam = true } = Astro.props;
     background: var(--grid-line-paint, transparent);
   }
 
-  /* A linha de cima de um elemento com data-grid-edge="line": inteira. */
+  /* A linha de cima de um elemento com data-grid-edge="line" e as duas de um
+   * com data-grid-edge="frame": inteiras. */
   .grid-line[data-solid] {
     --grid-line-paint: var(--color-grid-line);
   }

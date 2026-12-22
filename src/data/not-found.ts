@@ -5,11 +5,6 @@
  * do caminho (/en/…), senão a escolha guardada no PT/EN, senão o 1º idioma do
  * navegador, senão PT. Os links são absolutos (withBase), para funcionarem em
  * qualquer profundidade de URL.
- *
- * A lupa do hero desenha os textos de `notFound` em vetor (src/pages/404.astro
- * usa o mesmo efeito do hero): scripts/hero-glyphs.mjs lê as strings desse
- * objeto. Mudou um texto dele: rode `npm run glyphs` (o build confere). O
- * título e a descrição da aba (`notFoundMeta`) não passam pela lupa.
  */
 import type { Locale } from '../i18n/ui';
 

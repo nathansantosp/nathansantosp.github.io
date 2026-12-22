@@ -1,6 +1,6 @@
 # Publica o site no GitHub Pages a cada envio para o main (D21, D264).
 # Workflow oficial do Astro: o withastro/action instala com o npm (pelo
-# package-lock.json), roda `npm run build` (glifos, checagem, build e poda) e
+# package-lock.json), roda `npm run build` (checagem, build e poda) e
 # envia o dist/; o deploy-pages publica.
 name: Deploy to GitHub Pages
 

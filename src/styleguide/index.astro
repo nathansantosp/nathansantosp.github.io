@@ -903,38 +903,36 @@ const stageTokens = [
     use: 'Hero em spec: a caixa e a etiqueta do spec aparecem e somem; o texto fica sempre a 100% (D154).',
   },
   { name: '--layer-hero-spec', use: 'Hero em spec: a camada spec sobre o hero normal.' },
-  { name: '--layer-hero-loupe', use: 'Hero em spec: a lupa sobre a camada spec.' },
+  { name: '--layer-hero-ink', use: 'Hero em spec: a mancha de tinta sobre a camada spec.' },
   {
-    name: '--hero-loupe-zoom',
-    use: 'Lupa do hero: zoom do texto no centro do ponteiro (1,15, D211).',
+    name: '--hero-ink-radius',
+    use: 'Mancha de tinta do hero: raio da gota no ponteiro, 1/14 da largura da tela (28px no celular, 103px em 1440px, até 192px).',
+    mark: 'D284',
   },
   {
-    name: '--hero-loupe-name-outline',
-    use: 'Lupa do hero: contorno de 1px em "nathan" e "santos" (D211), no azul de destaque.',
+    name: '--hero-ink-dry',
+    use: 'Mancha de tinta do hero: quanto a gota parada leva para secar.',
+    mark: 'D284',
   },
   {
-    name: '--hero-loupe-radius',
-    use: 'Lupa do hero: raio até onde o zoom volta ao normal; do tablet em diante, o --hero-loupe-radius-wide; no celular, o --hero-loupe-radius-mobile (D145).',
+    name: '--hero-ink-rest',
+    use: 'Mancha de tinta do hero: com o ponteiro parado por este tempo, ela seca e o texto volta.',
+    mark: 'D284',
   },
   {
-    name: '--hero-loupe-radius-wide',
-    use: 'Lupa do hero do tablet em diante: 1/6 da largura da tela, de 160px a 320px (240px em 1440px). Era a largura da lente antes do D151.',
-    mark: 'D145',
+    name: '--hero-ink-touch-hold',
+    use: 'Mancha de tinta do hero: depois de um toque curto, quanto tempo a gota fica no ponto antes de secar (D141).',
+  },
+  { name: '--color-hero-ink', use: 'Mancha de tinta do hero: a tinta, #0000FF.', mark: 'D284' },
+  {
+    name: '--color-hero-ink-edge',
+    use: 'Mancha de tinta do hero: a borda, metade #0000FF e metade #111111.',
+    mark: 'D284',
   },
   {
-    name: '--hero-loupe-radius-mobile',
-    use: 'Lupa do hero no celular: raio menor, 96px (círculo de 192px).',
-    mark: 'D145',
-  },
-  {
-    name: '--hero-loupe-zoom-back',
-    use: 'Lupa do hero: zoom do fundo, bem sutil (1,05): as linhas do grid no olho de peixe, em vetor (D148), e o halftone, uniforme; o texto e o spec ficam no --hero-loupe-zoom.',
-    mark: 'D146',
-  },
-  { name: '--hero-loupe-fade', use: 'Lupa do hero: aparecer e sumir.' },
-  {
-    name: '--hero-loupe-touch-hold',
-    use: 'Lupa do hero: depois de um toque curto, quanto tempo ela fica no ponto (D141).',
+    name: '--color-hero-ink-line',
+    use: 'Mancha de tinta do hero: a planta por dentro (texto, contornos, grid e spec), #F3F3FF.',
+    mark: 'D284',
   },
   {
     name: '--color-grid-line-spec',
@@ -943,13 +941,18 @@ const stageTokens = [
   },
   {
     name: '--color-hero-halftone',
-    use: 'Halftone no fundo do hero: cor dos pontos, #F3F3FF a 16%.',
-    mark: 'D143',
+    use: 'Halftone no fundo do hero: cor dos pontos, #F3F3FF a 10%.',
+    mark: 'D285',
   },
   {
     name: '--hero-halftone-spot',
-    use: 'Halftone do hero: raio da área de pontos (1,5 vez o da lupa; no celular, acompanha a lupa menor).',
+    use: 'Halftone do hero: raio da área de pontos, 144px no celular; do tablet em diante, o --hero-halftone-spot-wide. A opacidade cai de forma linear do centro até a borda.',
     mark: 'D143',
+  },
+  {
+    name: '--hero-halftone-spot-wide',
+    use: 'Halftone do hero do tablet em diante: raio de 1/4 da largura da tela, de 240px a 480px (360px em 1440px).',
+    mark: 'D145',
   },
   {
     name: '--hero-halftone-follow',
@@ -3733,32 +3736,29 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           desktop (a partir de 75rem), na coluna 5, logo acima do local e da linha do grid que passa
           sobre ele, sem marcar linhas próprias; no tablet e no celular, numa linha própria abaixo
           da chamada e do local, no começo. Entra depois do local e sai com a chamada ao rolar. Fica
-          acima da lupa e fora da cópia em spec (<code>data-fx-skip</code>), para continuar nítido e
-          clicável e não duplicar o foco.
+          acima da tinta e fora da cópia em spec (<code>data-fx-skip</code>), para continuar nítido
+          e clicável e não duplicar o foco.
         </p>
         <p class="sg-measure text-secondary">
           Efeito compartilhado: o CSS está em <code>src/styles/hero-fx.css</code> e vale para o hero
           e para a 404. Atributos: <code>data-hero-fx</code> (raiz), <code>data-spec</code>,
           <code>data-spec-hug</code>, <code>data-spec-on</code>, <code>data-fx-skip</code> e
-          <code>data-fx-rest</code> (ponto de repouso do halftone). O conjunto de glifos da lupa
-          inclui o peso 900 (0 a 9 e +) e os textos de <code>src/data/not-found.ts</code>(
-          <code>npm run glyphs</code>).
+          <code>data-fx-rest</code> (ponto de repouso do halftone).
         </p>
         <p class="sg-measure text-secondary">
           Página 404 (D245): <code>src/pages/404.astro</code>, com noindex, o header e o fundo de
           grid. "404" em <code>display-xxl</code> com <code>text-outline</code> (contorno de ~15px,
           como o "10+" do Sobre; <code>--nf-stroke</code>), na largura toda, com o halftone, o spec
-          em loop e a lupa do hero. Abaixo, em h5 (h4 no desktop), o texto e o link de volta num
-          idioma só, ligados nas colunas 2 e 3 no celular, 3 e 4 no tablet e 4 e 5 no desktop,
-          alinhados por baixo. O HTML leva os dois idiomas (<code>data-nf-only</code>) e um script
-          inline no <code>&lt;head&gt;</code>, antes da pintura, escolhe: caminho que começa com
-          /en/; senão a escolha guardada (chave <code>lang</code>, D240); senão o idioma do
+          em loop e a mancha de tinta do hero. Abaixo, em h5 (h4 no desktop), o texto e o link de
+          volta num idioma só, ligados nas colunas 2 e 3 no celular, 3 e 4 no tablet e 4 e 5 no
+          desktop, alinhados por baixo. O HTML leva os dois idiomas (<code>data-nf-only</code>) e um
+          script inline no <code>&lt;head&gt;</code>, antes da pintura, escolhe: caminho que começa
+          com /en/; senão a escolha guardada (chave <code>lang</code>, D240); senão o idioma do
           navegador (D242); senão PT. Ele marca <code>html[data-nf-locale]</code> e troca o{' '}
           <code>lang</code>, o título e a descrição; sem JavaScript, PT. O PT/EN do header troca o
-          idioma ali mesmo, sem navegar. No spec e na lupa, o link fica na cópia como espaço
-          reservado (invisível e <code>inert</code>), para a cópia ter o mesmo layout do original, e
-          a caixa do "404" abraça o desenho com o contorno. Sem rodapé e sem JavaScript fica sem os
-          pontos.
+          idioma ali mesmo, sem navegar. No spec, o link fica na cópia como espaço reservado
+          (invisível e <code>inert</code>), para a cópia ter o mesmo layout do original, e a caixa
+          do "404" abraça o desenho com o contorno. Sem rodapé e sem JavaScript fica sem os pontos.
         </p>
         <p class="sg-measure text-secondary">
           Ritmo (D136): sem mouse nem dedo, um elemento por vez, em loop: "nathan" e "santos" por
@@ -3767,43 +3767,36 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           perto dele. Pausa fora da tela e com a aba escondida.
         </p>
         <p class="sg-measure text-secondary">
-          Toque (D141): o dedo faz o papel do mouse. Tocar mostra a lupa no ponto e põe em spec o
+          Toque (D141): o dedo faz o papel do mouse. Tocar solta tinta no ponto e põe em spec o
           elemento sob o dedo (ou o mais perto); arrastando, os dois seguem o dedo, também enquanto
           a página rola, porque a rolagem vertical continua com o navegador (listeners passivos, sem{' '}
-          <code>touch-action</code>). Ao soltar, a lupa some e o loop volta do elemento em spec; num
-          toque curto, a lupa fica no ponto por <code>--hero-loupe-touch-hold</code> (1s) antes de
-          sumir. Dois dedos soltam a lupa (o zoom da página é do navegador).
+          <code>touch-action</code>). Ao soltar, a tinta seca e o loop volta do elemento em spec;
+          num toque curto, a gota fica no ponto por <code>--hero-ink-touch-hold</code> (1s) antes de
+          secar. Dois dedos param a tinta (o zoom da página é do navegador).
         </p>
         <p class="sg-measure text-secondary">
-          Lupa (<code>src/scripts/hero-loupe.ts</code>, D136): ligada, só no Chromium, com o mouse
-          ou com o dedo (fora dele, sem lupa; o loop, o mouse e o toque continuam trocando o spec).
-          Zoom de <code>--hero-loupe-zoom</code> (1,2) no ponteiro, voltando ao normal em
-          <code>--hero-loupe-radius</code> (no celular, menor:{' '}
-          <code>--hero-loupe-radius-mobile</code>, 96px, D145), num olho de peixe. Duas camadas
-          (D146, D148, D153): os pontos do halftone, num zoom uniforme de
-          <code>--hero-loupe-zoom-back</code> (1,05), sem filtro; e um canvas na densidade da tela,
-          com tudo o mais em vetor (anti-aliasing do próprio canvas): as linhas do grid a 100%
-          (D139), no zoom do fundo; o texto do hero, as caixas e as etiquetas do spec, no zoom
-          inteiro. Cada contorno é uma polilinha deformada ponto a ponto pela conta do olho de
-          peixe. A forma das letras vem da própria Titillium Web: <code>npm run glyphs</code>, em{' '}
-          <code>scripts/hero-glyphs.mjs</code> (ferramenta só de desenvolvimento, sem dependências),
-          lê os arquivos da fonte e grava os contornos dos caracteres do hero (PT e EN) e das
-          etiquetas em <code>src/data/hero-glyphs.json</code> (cerca de 9KB com gzip), carregado só
-          quando a lupa é criada; o build confere se o arquivo está em dia. O lugar, a cor, o
-          tamanho e o peso de cada letra vêm do texto real, lidos só no resize; a saída pelo scroll
-          vem do progresso das próprias animações do CSS. Criada e aquecida num momento livre depois
-          da entrada, para o primeiro hover sair pronto. Por quadro, só
-          <code>transform</code> e o canvas, com o que cruza o círculo (cerca de 1ms). Movimento
-          reduzido (D60, também se mudar com a página aberta) e sem JavaScript: o hero normal, sem
-          loop e sem lupa.
+          Mancha de tinta (<code>src/scripts/hero-ink.ts</code>, D284, no lugar da lupa do D136): o
+          mouse ou o dedo deixa tinta em <code>--color-hero-ink</code> por onde passa, com uma gota
+          de raio <code>--hero-ink-radius</code>. Ela escorre, seca das bordas para dentro em{' '}
+          <code>--hero-ink-dry</code> (2,4s) e revela a planta do hero, em{' '}
+          <code>--color-hero-ink-line</code>: o nome em contorno, a chamada e o local, as linhas e
+          os pontos do grid, e a caixa e a etiqueta de cada elemento, lidas do código. Ao abrir a
+          página, uma gota corre sozinha uma vez entre "nathan" e "santos". Com o mouse parado por
+          <code>--hero-ink-rest</code> (3s), ela para de pintar e o texto volta. A tinta é uma
+          simulação de fluido em WebGL2, que roda só enquanto há tinta na tela; a planta é desenhada
+          só no resize. A caixa de cada elemento cai em cima das linhas do grid (D287), dentro e
+          fora da tinta: a do nome e a do "404" abraçam o desenho das letras (
+          <code>src/scripts/glyph-ink.ts</code>). Sem WebGL2 ou sem placa de vídeo, ficam o spec e o
+          halftone. Movimento reduzido (D60, também se mudar com a página aberta) e sem JavaScript:
+          o hero normal, sem loop e sem tinta.
         </p>
         <p class="sg-measure text-secondary">
           Halftone no fundo (D143, variação 2; <code>src/scripts/hero-halftone.ts</code>): a grade
           de pontos da foto do Sobre (um ponto a cada <code>--xray-halftone</code>, fileiras
           desencontradas; a grade comum fica em <code>src/scripts/halftone.ts</code>) em
           <code>--color-hero-halftone</code>, numa camada <code>aria-hidden</code> abaixo das linhas
-          do grid e do texto, também dentro da lupa. Uma área de <code>--hero-halftone-spot</code>{' '}
-          onde os pontos crescem perto do mouse ou do dedo (atraso
+          do grid e do texto. Uma área de <code>--hero-halftone-spot</code> onde os pontos crescem
+          perto do mouse ou do dedo (atraso
           <code>--hero-halftone-follow</code>) e, sem eles, perto do elemento em spec do loop (
           <code>--hero-halftone-glide</code>), desenhada uma vez num canvas e movida só por
           <code>transform</code>, presa à grade (os pontos não deslizam, só crescem e somem).
@@ -3815,7 +3808,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           dentro dessa área, com o mesmo crossfade e uma máscara radial que esmaece até a borda
           dela, como os pontos (uma cópia do grid que anda ao contrário da área, só por
           <code>transform</code>: as linhas ficam paradas), em <code>--color-grid-line-spec</code>{' '}
-          (16%, D155), e dentro da lupa. Com movimento reduzido, só na área parada; sem JavaScript,
+          (16%, D155), e dentro da tinta. Com movimento reduzido, só na área parada; sem JavaScript,
           sem grid na hero. Nas outras seções, o grid continua igual.
         </p>
         <p class="sg-measure text-secondary">
@@ -3961,14 +3954,16 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           grid acompanha o layout, como um canvas de design por cima da página. Há um ponto (
           <code>--grid-dot</code>, em <code>--color-grid-dot</code>) em todo lugar onde uma vertical
           e uma horizontal se cruzam. As linhas só ficam inteiras (<code>--color-grid-line</code>,
-          10%, por baixo dos pontos) na chamada, nas duas verticais do índice dos cases e em cima
-          dos elementos com <code>data-grid-edge="line"</code> (a ficha técnica) e no pé do vídeo
-          por scroll; no hero e na 404, dentro da área de pontos. As verticais ficam em cada borda
-          de cada coluna do <code>.grid</code> (por fora dela), com as mesmas colunas, gap, margem e
-          largura máxima (5, 4 e 3 colunas). Na horizontal, linhas presas ao conteúdo, medidas seção
-          por seção: o pé do header no topo da página, a divisa entre as seções, a divisa no pé da
-          última seção com o grid (o rodapé é sólido, sem o fundo de grid: D112) e as bordas de cada
-          elemento com
+          10%, por baixo dos pontos) na chamada, nas duas verticais do índice dos cases, em volta da
+          foto do Sobre (D286: <code>data-grid-edge="frame"</code> para as de cima e de baixo, e{' '}
+          <code>--grid-line-start</code> e <code>--grid-line-end</code> nas colunas da foto), em
+          cima dos elementos com <code>data-grid-edge="line"</code> (a ficha técnica) e no pé do
+          vídeo por scroll; no hero e na 404, dentro da área de pontos. As verticais ficam em cada
+          borda de cada coluna do <code>.grid</code> (por fora dela), com as mesmas colunas, gap,
+          margem e largura máxima (5, 4 e 3 colunas). Na horizontal, linhas presas ao conteúdo,
+          medidas seção por seção: o pé do header no topo da página, a divisa entre as seções, a
+          divisa no pé da última seção com o grid (o rodapé é sólido, sem o fundo de grid: D112) e
+          as bordas de cada elemento com
           <code>data-grid-edge</code> (em <code>"glyph"</code>, os limites das letras desenhadas,
           como acima e abaixo de "nathan" e "santos"). As linhas ficam a 12px do elemento, e as que
           ficariam a menos de 16px uma da outra viram uma só, no meio do vão quando os blocos quase
@@ -3977,7 +3972,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           da chamada) e <code>data-grid-sticky</code> (a chamada e o texto do Sobre). Leitura: todo
           bloco de texto tem fundo sólido (<code>.grid-bg-text</code>, na cor de fundo da seção; na
           chamada, o #000000), e as linhas passam por trás dele; no hero, não (D144); lá, o grid
-          fica oculto e só aparece na área de pontos e na lupa (D149, em "Hero em spec"). As outras
+          fica oculto e só aparece na área de pontos e na tinta (D149, em "Hero em spec"). As outras
           linhas só são vistas quando um feixe de luz (<code>src/scripts/grid-beams.ts</code>, em{' '}
           <code>--color-grid-glow</code>) corre de um cruzamento a outro: em cada ponto ele segue ou
           vira, e o ponto acende. No máximo 4 feixes por vez (2 no celular), só com{' '}

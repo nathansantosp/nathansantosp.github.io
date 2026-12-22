@@ -26,12 +26,7 @@ export interface HeroText {
   placeLast: string;
 }
 
-/**
- * Hero. A lupa desenha estes textos em vetor: scripts/hero-glyphs.mjs lê as
- * strings deste objeto (as dos dois idiomas) e grava os glifos em
- * src/data/hero-glyphs.json. Mudou um texto daqui: rode `npm run glyphs` (o
- * build confere e para se faltar algum caractere).
- */
+/** Hero. */
 export const hero: Record<Locale, HeroText> = {
   pt: {
     nameFirst: 'nathan',

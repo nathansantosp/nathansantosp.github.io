@@ -28,9 +28,8 @@ export function setupHero(section: HTMLElement): void {
   const fallback = !(window.CSS && CSS.supports(SCROLL_TIMELINE));
   if (!fallback || !('ResizeObserver' in window)) return;
 
-  // Os elementos que se movem. O hero em spec (hero-spec.ts) e a lupa
-  // (hero-loupe.ts) põem cópias do hero e avisam com hero:refresh: as cópias
-  // passam a se mover junto.
+  // Os elementos que se movem. O hero em spec (hero-spec.ts) põe
+  // uma cópia do hero e avisa com hero:refresh: ela passa a se mover junto.
   const query = (kind: 'name' | 'text') => [
     ...section.querySelectorAll<HTMLElement>(`[data-hero-exit="${kind}"]`),
   ];

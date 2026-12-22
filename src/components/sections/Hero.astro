@@ -9,12 +9,12 @@
 // Efeitos (4c): o fundo de grid (GridBackground, D105: linhas acima e abaixo
 // das letras de "nathan" e "santos", da chamada e do local; D144: aqui sem o
 // fundo sólido atrás do texto, as linhas e os pontos passam por trás dele;
-// D149: oculto, só aparece na área de pontos e na lupa), o halftone (D143,
+// D149: oculto, só aparece na área de pontos e na tinta), o halftone (D143,
 // src/scripts/hero-halftone.ts: a área de pontos que segue o mouse, o dedo ou
 // o elemento em spec) e o hero em spec (D125, D136; src/scripts/hero-spec.ts e
-// src/scripts/hero-loupe.ts): cada elemento troca, um por vez, para a versão
-// spec com a especificação lida do código, e a lupa em olho de peixe segue o
-// mouse ou o dedo (D141). Tudo depois da entrada e só com JavaScript e
+// src/scripts/hero-ink.ts, D284): cada elemento troca, um por vez, para a versão
+// spec com a especificação lida do código, e o mouse ou o dedo
+// (D141) pinta com tinta azul, que revela a planta do hero e seca. Tudo depois da entrada e só com JavaScript e
 // movimento (o halftone também com movimento reduzido, parado). Sem
 // JavaScript, o hero sem grid e sem pontos.
 // D54: os recuos óticos do nome são ajuste local (hero-offsets.ts), aplicados
@@ -22,9 +22,9 @@
 // D254: o LinkedIn do rodapé também aqui. No desktop, na coluna 5, logo acima do local
 // e da linha do grid que passa sobre ele (pedido do Nathan; antes, ao lado de
 // "nathan"); no tablet e no celular, abaixo do conteúdo. Não marca linhas do grid.
-// Fica acima da lupa e fora da cópia em spec (data-fx-skip): a lupa não
+// Fica acima da tinta e fora da cópia em spec (data-fx-skip): a planta não
 // desenha o sublinhado nem a seta, e o link continua nítido e clicável.
-// D245: o CSS do efeito (halftone, spec e lupa) é o src/styles/hero-fx.css,
+// D245: o CSS do efeito (halftone, spec e tinta) é o src/styles/hero-fx.css,
 // o mesmo da 404.
 import { footer as footerText, hero as heroText } from '../../data/home';
 import { getLocale, useTranslations } from '../../i18n/ui';
@@ -212,7 +212,7 @@ const linkedin = footerText[locale].linkedin;
   }
 
   /* D149: o grid da hero fica oculto; só aparece dentro da área de pontos (a
-   * cópia abaixo) e na lupa. O original continua medido pelo script (as
+   * cópia abaixo) e na tinta. O original continua medido pelo script (as
    * horizontais e a cópia saem dele); os feixes de luz não correm nele. Sem
    * JavaScript, a área não aparece: a hero fica sem grid. */
   .hero > :global([data-grid-bg]) {

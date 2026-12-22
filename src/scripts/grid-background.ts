@@ -24,9 +24,10 @@
  *   3. Mede as verticais, para o CSS pôr um ponto em cada cruzamento, e diz aos
  *      feixes (grid-beams.ts) por onde eles podem correr. As linhas em si são
  *      transparentes; o CSS deixa algumas inteiras (--grid-line-paint), e a de
- *      cima de um data-grid-edge="line" sai daqui marcada (data-solid).
+ *      cima de um data-grid-edge="line" e as duas de um "frame" saem daqui marcadas
+ *      (data-solid).
  *   4. Avisa a seção (grid-bg:drawn) a cada redesenho: o hero copia as linhas
- *      para a área de pontos e a lupa as lê (D148, D149).
+ *      para a área de pontos e a tinta as lê (D148, D149).
  *
  * Medidas só no ResizeObserver, no fonts.ready, no resize e nos avisos da
  * timeline (grid-bg:measure); nunca no scroll. As medidas descontam o transform
@@ -34,13 +35,14 @@
  * lugar de repouso. Escrita só de transform e opacity nas linhas.
  */
 
+import { glyphInk } from './glyph-ink';
 import { setBeamFields, setBeamsVisible, startBeams, type BeamField } from './grid-beams';
 
 // px: a distância entre um elemento e as linhas dele (os pontos não encostam nas letras
 // nem somem atrás das imagens), e a menor entre duas linhas (mais perto, viram uma só).
 const GAP = 12;
 const MERGE = 16;
-// No hero e na 404, as linhas aparecem na área de pontos e na lupa: rentes ao elemento.
+// No hero e na 404, as linhas aparecem na área de pontos e na tinta: rentes ao elemento.
 const GAP_FX = 0;
 const MERGE_FX = 4;
 const DOT_ORIGIN = 100; // px: o ::before dos pontos começa fora da caixa (uma sombra em 0 não aparece)
@@ -50,7 +52,7 @@ type Gate = 'item' | 'line' | 'summary';
 interface Edge {
   y: number; // topo da faixa de 1px, rente ao elemento, no anfitrião, em repouso
   side: -1 | 0 | 1; // acima do elemento, sem elemento (divisa, header) ou abaixo dele
-  solid: boolean; // a linha fica inteira (data-grid-edge="line", em cima do elemento)
+  solid: boolean; // a linha fica inteira (data-grid-edge="line", em cima do elemento; "frame", em cima e embaixo)
   shift: boolean; // soma o --timeline-offset do palco (texto abaixo da pilha)
   gate: HTMLElement | null;
   kind: Gate | null;
@@ -64,8 +66,6 @@ interface Host {
   height: number;
   ys: number[]; // as horizontais desenhadas agora
 }
-
-let canvas: CanvasRenderingContext2D | null = null;
 
 function matrixOf(element: Element): DOMMatrixReadOnly | null {
   const value = getComputedStyle(element).transform;
@@ -93,8 +93,8 @@ function restBox(element: Element, frame: Element, frameTop: number) {
 
 /**
  * Limites das letras desenhadas, na caixa de cada elemento (blocos de uma linha
- * de texto): a altura acima e abaixo da linha de base vem do measureText
- * (actualBoundingBox), como no recuo ótico do hero; a linha de base, de uma
+ * de texto): a altura acima e abaixo da linha de base vem do desenho das letras
+ * (glyph-ink.ts), como no recuo ótico do hero; a linha de base, de uma
  * sonda fora do elemento. Nada é inserido no elemento (o h1 do hero fica
  * intocado para a leitura de tela): cada sonda é uma linha vazia, aria-hidden e
  * invisível, no fim do body, com a mesma fonte, tamanho e entrelinha do
@@ -104,8 +104,7 @@ function restBox(element: Element, frame: Element, frameTop: number) {
  */
 function glyphBoxes(elements: HTMLElement[]) {
   const boxes = new Map<HTMLElement, { top: number; bottom: number }>();
-  canvas ??= document.createElement('canvas').getContext('2d');
-  if (!canvas || elements.length === 0) return boxes;
+  if (elements.length === 0) return boxes;
 
   const jobs = elements
     .map((element) => ({ element, text: element.textContent?.trim() ?? '' }))
@@ -141,15 +140,15 @@ function glyphBoxes(elements: HTMLElement[]) {
   jobs.forEach(({ element, text }, i) => {
     const style = styles[i];
     const baseline = baselines[i];
-    if (!style || baseline === undefined || !canvas) return;
+    if (!style || baseline === undefined) return;
     // A linha começa depois do padding e da borda de cima do elemento.
     const inset =
       (Number.parseFloat(style.paddingTop) || 0) + (Number.parseFloat(style.borderTopWidth) || 0);
-    canvas.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const metrics = canvas.measureText(text);
+    const ink = glyphInk(text, style);
+    if (!ink) return;
     boxes.set(element, {
-      top: inset + baseline - metrics.actualBoundingBoxAscent,
-      bottom: inset + baseline + metrics.actualBoundingBoxDescent,
+      top: inset + baseline - ink.ascent,
+      bottom: inset + baseline + ink.descent,
     });
   });
   return boxes;
@@ -441,9 +440,10 @@ function setupSection(
         // O restBox já tirou o transform inteiro, com o deslocamento da pilha: o
         // render soma o deslocamento do item atual (shift).
       }
+      const edge = element.dataset.gridEdge;
       host.edges.push(
-        { y: top - 1, side: -1, solid: element.dataset.gridEdge === 'line', shift, gate, kind },
-        { y: bottom, side: 1, solid: false, shift, gate, kind },
+        { y: top - 1, side: -1, solid: edge === 'line' || edge === 'frame', shift, gate, kind },
+        { y: bottom, side: 1, solid: edge === 'frame', shift, gate, kind },
       );
     }
 
@@ -517,7 +517,7 @@ function setupSection(
     hosts = [...byFrame.values()];
     for (const host of hosts) render(host);
     offerBeams();
-    // Quem copia ou lê as linhas da seção (o hero: a área de pontos e a lupa) refaz.
+    // Quem copia ou lê as linhas da seção (o hero: a área de pontos e a tinta) refaz.
     section.dispatchEvent(new Event('grid-bg:drawn'));
   };
 

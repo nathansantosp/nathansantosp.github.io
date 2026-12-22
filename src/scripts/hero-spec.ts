@@ -25,19 +25,21 @@
  *   - Mouse sobre o hero: o elemento sob o cursor, ou o mais perto dele, fica
  *     em spec. Quando o mouse sai, o loop volta do elemento que estava em spec:
  *     ele fica mais um passo e o loop segue para o próximo.
- *   - Toque (D141): o dedo faz o papel do mouse. Ao tocar, a lupa aparece no
- *     ponto e o elemento sob o dedo (ou o mais perto) entra em spec; arrastando,
- *     os dois seguem o dedo, também enquanto a página rola (a rolagem vertical
- *     continua com o navegador: listeners passivos, sem touch-action). Ao
- *     soltar, a lupa some e o loop volta, como quando o mouse sai; num toque
- *     curto (o dedo quase parado), a lupa fica no ponto por
- *     --hero-loupe-touch-hold antes de sumir, para dar tempo de ver. Dois dedos
- *     (pinça) soltam a lupa: o zoom da página é do navegador.
- *   - Lupa (hero-loupe.ts, D136): ligada, só no Chromium, com ponteiro fino que
- *     passa por cima ((hover: hover) and (pointer: fine)) ou com tela de toque
- *     ((any-pointer: coarse), D141); fora disso, sem lupa (no Safari do iOS, o
- *     toque só troca o spec). Ela é criada e o filtro é aquecido num momento
- *     livre depois da entrada.
+ *   - Toque (D141): o dedo faz o papel do mouse. Ao tocar, a tinta sai no ponto e
+ *     o elemento sob o dedo (ou o mais perto) entra em spec; arrastando, os dois
+ *     seguem o dedo, também enquanto a página rola (a rolagem vertical continua
+ *     com o navegador: listeners passivos, sem touch-action). Ao soltar, a tinta
+ *     seca e o loop volta, como quando o mouse sai; num toque curto (o dedo quase
+ *     parado), a gota fica no ponto por --hero-ink-touch-hold antes de secar,
+ *     para dar tempo de ver. Dois dedos (pinça) param a tinta: o zoom da página
+ *     é do navegador.
+ *   - Mancha de tinta (hero-ink.ts, D284, no lugar da lupa do D136): em qualquer
+ *     navegador com WebGL2, com ponteiro fino que passa por cima ((hover: hover)
+ *     and (pointer: fine)) ou com tela de toque ((any-pointer: coarse), D141).
+ *     Ela é criada num momento livre depois da entrada e, sem mouse nem dedo
+ *     sobre o hero, uma gota corre sozinha uma vez.
+ *   - Caixas (D287): a da chamada e a do local são a área delas no grid; a do nome
+ *     abraça o desenho das letras. Todas caem em cima das linhas do grid.
  *   - Halftone (hero-halftone.ts, D143): a área de pontos segue o mouse ou o
  *     dedo e, sem eles, o centro do elemento em spec.
  *
@@ -60,7 +62,8 @@
  * ponteiro só compara com elas.
  */
 import { createHeroHalftone, type HeroHalftone } from './hero-halftone';
-import { createHeroLoupe, type HeroLoupe } from './hero-loupe';
+import { fontAscent, glyphInk } from './glyph-ink';
+import { createHeroInk, exitOf, readGrid, type HeroInk } from './hero-ink';
 import { toMs } from './units';
 import { idle, parseColor } from './xray-analysis';
 
@@ -122,6 +125,14 @@ function wrap(element: Element, className: string, tag = 'span'): HTMLElement {
   return box;
 }
 
+/** Uma caixa vazia sobre o elemento: o lugar dela vem do desenho das letras (fit). */
+function frameIn(element: Element, className: string): HTMLElement {
+  const frame = document.createElement('span');
+  frame.className = `hero-inspect__hug ${className}`;
+  element.append(frame);
+  return frame;
+}
+
 /**
  * Cópia decorativa: sem id, sem h1 e sem p (viram div), fora das medidas do
  * grid de fundo, sem os feixes de luz do grid (começariam fora de fase com os
@@ -138,7 +149,7 @@ function decorativeCopy(element: HTMLElement): HTMLElement {
     node.removeAttribute('data-grid-edge');
   for (const node of copy.querySelectorAll('.grid-beam')) node.remove();
   // Os links ficam como espaço reservado (o mesmo layout do original), sem
-  // aparecer, sem foco e fora da saída pelo scroll e da lupa.
+  // aparecer, sem foco e fora da saída pelo scroll.
   for (const node of copy.querySelectorAll<HTMLElement>('[data-fx-skip]')) {
     node.removeAttribute('data-fx-skip');
     node.removeAttribute('data-hero-exit');
@@ -218,9 +229,7 @@ function start(
   for (const key of ORDER) {
     const holder = holders[key];
     const name = hugs.has(key);
-    const target = holder
-      ? wrap(holder, name ? `hero-inspect__hug ${box}` : box, name ? 'span' : 'div')
-      : null;
+    const target = holder ? (name ? frameIn(holder, box) : wrap(holder, box, 'div')) : null;
     boxes[key] = target;
     labels[key] = null;
     if (!target) continue;
@@ -259,7 +268,9 @@ function start(
   const step = Math.max(1000, toMs(tokens.getPropertyValue('--hero-spec-step'), 2500));
   const stepLong = Math.max(1000, toMs(tokens.getPropertyValue('--hero-spec-step-long'), 3500));
   const stepOf = (key: Key) => (hugs.has(key) ? step : stepLong);
-  const touchHold = Math.max(0, toMs(tokens.getPropertyValue('--hero-loupe-touch-hold'), 1000));
+  const touchHold = Math.max(0, toMs(tokens.getPropertyValue('--hero-ink-touch-hold'), 1000));
+
+  const grid = section.querySelector<HTMLElement>(':scope > [data-grid-bg]');
 
   // Medidas (ResizeObserver): a posição da seção na página e a caixa de cada
   // elemento em px da seção, sem os transforms da saída pelo scroll. Os
@@ -269,7 +280,63 @@ function start(
   let hostTop = 0;
   let rects: Rect[] = [];
   let active: Key[] = [...ORDER];
+  // D287: a caixa do nome (e a do "404") abraça o desenho das letras, com o
+  // traço, e encaixa nas linhas do grid que passam rentes a elas: dentro da
+  // tinta, a caixa e o grid são a mesma linha. As outras já seguem o grid.
+  const FIT = 4; // px: até aqui, a borda vai para a linha do grid
+  const fit = () => {
+    if (!grid) return;
+    const host = section.getBoundingClientRect();
+    const lines = readGrid(section, grid, 1);
+    const ratio = window.devicePixelRatio || 1;
+    const near = (value: number, edges: number[]) => {
+      const [best] = edges
+        .filter((edge) => Math.abs(edge - value) <= FIT)
+        .sort((a, b) => Math.abs(a - value) - Math.abs(b - value));
+      return best ?? Math.round(value * ratio) / ratio;
+    };
+    const range = document.createRange();
+    for (const key of hugs) {
+      const original = originals[key];
+      const holder = holders[key] as HTMLElement | null;
+      const target = boxes[key];
+      const text = original?.firstChild;
+      const word = text?.textContent ?? '';
+      const from = word.search(/\S/);
+      if (!original || !holder || !target || !text || from < 0) continue;
+      const to = word.trimEnd().length - 1;
+      const at = (index: number) => {
+        range.setStart(text, index);
+        range.setEnd(text, index + 1);
+        return range.getBoundingClientRect();
+      };
+      const style = getComputedStyle(original);
+      const all = glyphInk(word.trim(), style);
+      const start = glyphInk(word.charAt(from), style);
+      const end = glyphInk(word.charAt(to), style);
+      if (!all || !start || !end) continue;
+      const [x, y] = exitOf(original);
+      const first = at(from);
+      const base = first.top - host.top - y + fontAscent(style);
+      // A borda fica por fora da caixa: a faixa de 1px dela é a da linha.
+      const after = (values: number[]) => values.map((value) => value + 1);
+      const left = near(first.left - host.left - x - start.left, after(lines.xs));
+      const right = near(at(to).left - host.left - x + end.right, lines.xs);
+      const top = near(base - all.ascent, after(lines.ys));
+      const bottom = near(base + all.descent, lines.ys);
+      const [copyX, copyY] = exitOf(holder);
+      const place = holder.getBoundingClientRect();
+      Object.assign(target.style, {
+        left: `${left - (place.left - host.left - copyX)}px`,
+        top: `${top - (place.top - host.top - copyY)}px`,
+        width: `${right - left}px`,
+        height: `${bottom - top}px`,
+      });
+    }
+  };
+
   const measure = () => {
+    fit();
     const rect = section.getBoundingClientRect();
     hostLeft = rect.left + window.scrollX;
     hostTop = rect.top + window.scrollY;
@@ -318,7 +385,7 @@ function start(
   let timer = 0;
   let paused = false;
   let visible = true;
-  let pointerInside = false; // o mouse ou o dedo conduz o spec e a lupa
+  let pointerInside = false; // o mouse ou o dedo conduz o spec e a tinta
   let clientX = 0;
   let clientY = 0;
 
@@ -366,58 +433,56 @@ function start(
     if (looping()) timer = window.setTimeout(tick, stepOf(current()));
   };
 
-  // Lupa (D136): só no Chromium (o filtro em url() fora dele não foi medido;
-  // detectado por navigator.userAgentData), com ponteiro fino ou com tela de
-  // toque (D141). Criada num
-  // momento livre depois da entrada (o mapa do olho é desenhado num canvas) e
-  // aquecida logo em seguida: o primeiro hover não paga a montagem do filtro.
+  // Mancha de tinta (D284): com ponteiro fino ou com tela de toque (D141).
+  // Criada num momento livre depois da entrada: compila os programas do WebGL e
+  // desenha a planta sem disputar com o que a pessoa vê ao abrir.
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   const touchScreen = window.matchMedia('(any-pointer: coarse)');
-  const chromium = 'userAgentData' in navigator;
-  const grid = section.querySelector<HTMLElement>(':scope > [data-grid-bg]');
-  let loupe: HeroLoupe | null = null;
-  let loupeQueued = false;
-  const ensureLoupe = () => {
-    if (loupe || loupeQueued || paused || !chromium || !(fine.matches || touchScreen.matches))
-      return;
-    loupeQueued = true;
-    void idle().then(() => {
-      loupeQueued = false;
-      // Movimento reduzido (D60) ligado antes do momento livre: sem lupa; o
+  let ink: HeroInk | null = null;
+  let inkQueued = false;
+  let hinted = false; // a gota da entrada corre uma vez só
+  let inkLosses = 0;
+  const ensureInk = () => {
+    // Perdida 3 vezes (o navegador derrubando o WebGL), não insiste.
+    if (ink || inkQueued || paused || document.hidden || inkLosses > 2) return;
+    if (!fine.matches && !touchScreen.matches) return;
+    inkQueued = true;
+    void idle().then(async () => {
+      // Movimento reduzido (D60) ligado antes do momento livre: sem tinta; o
       // resume() a pede de novo.
+      if (!paused) {
+        ink = await createHeroInk(section, grid, { text: source, spec: layer }, () => {
+          ink = null;
+          inkLosses += 1;
+          ensureInk();
+        });
+      }
+      inkQueued = false;
       if (paused) return;
-      // A cópia do fundo (o halftone, sem as linhas); as linhas, o texto e o
-      // spec a lupa desenha em vetor (D148, D153), lendo o original e a camada spec.
-      const halftoneLayer = section.querySelector<HTMLElement>(':scope > .hero-halftone');
-      loupe = createHeroLoupe(
-        section,
-        () => {
-          if (!halftoneLayer) return [];
-          const copy = decorativeCopy(halftoneLayer);
-          copy.querySelector('[data-halftone-grid]')?.remove();
-          return [copy];
-        },
-        grid,
-        { text: source, spec: layer },
-      );
-      if (pointerInside && !paused) {
-        loupe.moveTo(clientX + window.scrollX - hostLeft, clientY + window.scrollY - hostTop);
-        loupe.show();
-      } else {
-        void idle().then(() => loupe?.warm());
+      // Sem WebGL2 neste navegador: não tenta de novo.
+      if (!ink) inkLosses = Number.POSITIVE_INFINITY;
+      if (pointerInside) {
+        hinted = true;
+        ink?.moveTo(clientX + window.scrollX - hostLeft, clientY + window.scrollY - hostTop);
+        ink?.show();
+      } else if (!hinted) {
+        hinted = true;
+        void idle().then(() => {
+          if (!pointerInside && !paused) ink?.hint();
+        });
       }
     });
   };
-  ensureLoupe();
-  fine.addEventListener('change', ensureLoupe);
-  touchScreen.addEventListener('change', ensureLoupe);
+  ensureInk();
+  fine.addEventListener('change', ensureInk);
+  touchScreen.addEventListener('change', ensureInk);
 
   const follow = () => {
     const x = clientX + window.scrollX - hostLeft;
     const y = clientY + window.scrollY - hostTop;
     const key = nearest(x, y);
     if (key) show(key);
-    loupe?.moveTo(x, y);
+    ink?.moveTo(x, y);
     halftone?.aim(x, y, true);
   };
 
@@ -431,7 +496,7 @@ function start(
         pointerInside = true;
         stopLoop();
         follow();
-        loupe?.show();
+        ink?.show();
         return;
       }
       follow();
@@ -444,7 +509,7 @@ function start(
     (event) => {
       if (event.pointerType === 'touch' || !pointerInside) return;
       pointerInside = false;
-      loupe?.hide();
+      ink?.hide();
       settle();
       startLoop();
     },
@@ -465,7 +530,7 @@ function start(
     holdTimer = 0;
     if (!pointerInside) return;
     pointerInside = false;
-    loupe?.hide();
+    ink?.hide();
     settle();
     startLoop();
   };
@@ -489,10 +554,12 @@ function start(
       touchMoved = false;
       touchStartX = clientX = touch.clientX;
       touchStartY = clientY = touch.clientY;
+      // Um toque logo depois do outro: a gota começa no ponto novo, sem riscar o caminho.
+      if (pointerInside) ink?.hide();
       pointerInside = true;
       stopLoop();
       follow();
-      loupe?.show();
+      ink?.show();
     },
     { passive: true },
   );
@@ -506,16 +573,17 @@ function start(
       clientY = touch.clientY;
       // O dedo levou a hero para fora da tela rolando (o IntersectionObserver
       // devolveu o loop): fora dela, nada; de volta no mesmo gesto, o dedo
-      // retoma o spec e a lupa.
-      if (!pointerInside) {
+      // retoma o spec e a tinta.
+      const back = !pointerInside;
+      if (back) {
         if (!visible) return;
         pointerInside = true;
         stopLoop();
-        loupe?.show();
       }
       if (!touchMoved)
         touchMoved = Math.hypot(clientX - touchStartX, clientY - touchStartY) > TAP_SLOP;
       follow();
+      if (back) ink?.show();
     },
     { passive: true },
   );
@@ -541,7 +609,7 @@ function start(
   const onResize = () => {
     measure();
     writeSpecs();
-    loupe?.refresh();
+    ink?.refresh();
     if (paused) return;
     // O elemento em spec sumiu (o bloco do outro idioma na 404): o primeiro
     // dos que estão na tela entra no lugar dele, e o loop segue dali.
@@ -554,12 +622,14 @@ function start(
   resizes.observe(section);
   for (const element of Object.values(originals)) resizes.observe(element);
   document.fonts?.addEventListener?.('loadingdone', onResize);
+  // As linhas do grid mudaram de lugar: as caixas que encaixam nelas também.
+  section.addEventListener('grid-bg:drawn', measure);
 
   new IntersectionObserver(([entry]) => {
     visible = entry?.isIntersecting ?? false;
     if (!visible && pointerInside) {
       pointerInside = false;
-      loupe?.hide();
+      ink?.hide();
       settle();
     }
     if (visible) startLoop();
@@ -568,7 +638,10 @@ function start(
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopLoop();
-    else startLoop();
+    else {
+      startLoop();
+      ensureInk();
+    }
   });
 
   measure();
@@ -583,7 +656,7 @@ function start(
       touchId = null;
       window.clearTimeout(holdTimer);
       stopLoop();
-      loupe?.hide();
+      ink?.hide();
       delete section.dataset.specActive;
       mark(null);
       halftone?.rest();
@@ -591,9 +664,13 @@ function start(
     resume() {
       if (!paused) return;
       paused = false;
+      // A camada spec estava fora da tela: as medidas dela podem ter mudado.
+      measure();
+      writeSpecs();
+      ink?.refresh();
       show(active.includes(currentKey) ? currentKey : first());
       startLoop();
-      ensureLoupe();
+      ensureInk();
     },
   };
 }

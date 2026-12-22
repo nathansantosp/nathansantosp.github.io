@@ -10,8 +10,7 @@
  *
  * Quem a conduz é o hero em spec (hero-spec.ts): o mouse ou o dedo (atraso
  * --hero-halftone-follow) e, sem eles, o elemento em spec do loop
- * (--hero-halftone-glide). A lupa (hero-loupe.ts) copia a camada (sem as
- * linhas); o aviso hero:refresh faz a área das cópias andar junto.
+ * (--hero-halftone-glide).
  *
  * Grid da hero (D149): o grid de fundo da hero fica oculto (Hero.astro) e só
  * aparece dentro desta área, com o mesmo crossfade dos pontos e uma máscara
@@ -56,7 +55,6 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
   const linesWindow = spot.querySelector<HTMLElement>('[data-halftone-grid]');
   const grid = section.querySelector<HTMLElement>(':scope > [data-grid-bg]');
   let page: HTMLElement | null = null; // a cópia do grid, do tamanho da seção
-  let spots: HTMLElement[] = [];
   let radius = 0; // da área, px (medido no resize)
   let url = '';
   let fast = false;
@@ -68,11 +66,6 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
   let last = 0;
   let lastWritten = '';
 
-  const querySpots = () => {
-    spots = [...section.querySelectorAll<HTMLElement>('[data-halftone-spot]')];
-    lastWritten = '';
-  };
-
   const write = () => {
     if (!radius || Number.isNaN(currentX)) return;
     // Presa à grade: a origem da área anda em passos de uma coluna e de duas fileiras.
@@ -82,7 +75,7 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
     if (key === lastWritten) return;
     lastWritten = key;
     const transform = `translate3d(${x}px, ${y}px, 0)`;
-    for (const element of spots) element.style.transform = transform;
+    spot.style.transform = transform;
     if (page) page.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
   };
 
@@ -163,7 +156,7 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
     }, 'image/png');
   };
 
-  // Só no resize: o raio da área (acompanha a lupa, D145).
+  // Só no resize: o raio da área.
   new ResizeObserver(() => {
     const next = Math.round(spot.offsetWidth / 2);
     if (next && next !== radius) {
@@ -175,14 +168,8 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
     if (reduce.matches) rest();
   }).observe(section);
 
-  querySpots();
   copyGrid();
   section.addEventListener('grid-bg:drawn', copyGrid);
-  // A lupa refez as cópias: a área dentro dela anda junto.
-  section.addEventListener('hero:refresh', () => {
-    querySpots();
-    write();
-  });
 
   return {
     aim(x, y, pointer) {
