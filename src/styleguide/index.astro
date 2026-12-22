@@ -1975,8 +1975,8 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         <p class="text-small text-secondary">
           Teto de largura no desktop (D254): <code>--display-hero-room</code> vale 100cqi até o
           tablet e <code>calc(80cqi - var(--grid-gap) * 0.2)</code> a partir de 75rem, para "nathan"
-          ocupar no máximo 4 colunas e deixar a coluna 5 ao LinkedIn. "nathan" e "santos" seguem
-          sempre no mesmo tamanho.
+          ocupar no máximo 4 colunas e deixar a coluna 5 livre ao lado dele. "nathan" e "santos"
+          seguem sempre no mesmo tamanho.
         </p>
         <p class="text-small text-secondary">
           Teto de altura (D43): as 2 linhas do nome ocupam no máximo {percent(heroShare)} da altura
@@ -3730,10 +3730,11 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         </p>
         <p class="sg-measure text-secondary">
           LinkedIn no hero (D254): o mesmo <code>TextLink external arrow</code> do rodapé. No
-          desktop (a partir de 75rem), na coluna 5, na linha de "nathan", alinhado pela linha de
-          base; no tablet e no celular, numa linha própria abaixo da chamada e do local, no começo.
-          Entra depois do local e sai com a chamada ao rolar. Fica acima da lupa e fora da cópia em
-          spec (<code>data-fx-skip</code>), para continuar nítido e clicável e não duplicar o foco.
+          desktop (a partir de 75rem), na coluna 5, logo acima do local e da linha do grid que passa
+          sobre ele, sem marcar linhas próprias; no tablet e no celular, numa linha própria abaixo
+          da chamada e do local, no começo. Entra depois do local e sai com a chamada ao rolar. Fica
+          acima da lupa e fora da cópia em spec (<code>data-fx-skip</code>), para continuar nítido e
+          clicável e não duplicar o foco.
         </p>
         <p class="sg-measure text-secondary">
           Efeito compartilhado: o CSS está em <code>src/styles/hero-fx.css</code> e vale para o hero

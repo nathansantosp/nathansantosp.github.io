@@ -252,7 +252,7 @@
   --display-hero-fit: 2.726;
   /* D254: a largura que o desenho de "nathan" pode ocupar. No celular e no
    * tablet, o conteúdo inteiro; no desktop, 4 das 5 colunas (o bloco de 75rem,
-   * abaixo): a coluna 5 fica para o LinkedIn, ao lado de "nathan". "santos"
+   * abaixo): a coluna 5 fica livre ao lado de "nathan". "santos"
    * usa o mesmo tamanho (o tamanho é um só para as duas linhas). */
   --display-hero-room: 100cqi;
   --display-hero-size-width: min(var(--display-hero-room) / var(--display-hero-fit), 42rem);

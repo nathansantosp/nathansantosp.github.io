@@ -19,9 +19,9 @@
 // JavaScript, o hero sem grid e sem pontos.
 // D54: os recuos óticos do nome são ajuste local (hero-offsets.ts), aplicados
 // pelo define:vars do <style>.
-// D254: o LinkedIn do rodapé também aqui. No desktop, na coluna 5, ao lado de
-// "nathan" e alinhado pela linha de base dele (o nome ocupa no máximo 4
-// colunas: --display-hero-room); no tablet e no celular, abaixo do conteúdo.
+// D254: o LinkedIn do rodapé também aqui. No desktop, na coluna 5, logo acima do local
+// e da linha do grid que passa sobre ele (pedido do Nathan; antes, ao lado de
+// "nathan"); no tablet e no celular, abaixo do conteúdo. Não marca linhas do grid.
 // Fica acima da lupa e fora da cópia em spec (data-fx-skip): a lupa não
 // desenha o sublinhado nem a seta, e o link continua nítido e clicável.
 // D245: o CSS do efeito (halftone, spec e lupa) é o src/styles/hero-fx.css,
@@ -407,22 +407,31 @@ const linkedin = footerText[locale].linkedin;
       letter-spacing: var(--text-h4-tracking);
     }
 
-    .hero__place {
-      grid-column: 5;
+    /* O LinkedIn em cima do local, na coluna 5, os dois ao lado da chamada. Entre
+     * eles, 24px: cabem a linha do grid que já passa rente ao local e, em spec, a
+     * etiqueta dele. O resto do espaço até o nome (48px) fica na margem do h1. */
+    .hero__grid {
+      grid-template-rows: auto 1fr auto;
+      row-gap: var(--space-24);
     }
 
-    /* D254: o nome na linha 1; o LinkedIn na coluna 5, na mesma linha, alinhado
-     * pela linha de base de "nathan" (a primeira do h1). A chamada e o local
-     * seguem para a linha 2, como antes. */
     .hero__name {
-      grid-row: 1;
-      align-self: first baseline;
+      margin-block-end: var(--space-24);
+    }
+
+    .hero__lead {
+      grid-row: 2 / span 2;
     }
 
     .hero__link {
-      grid-row: 1;
+      grid-row: 2;
       grid-column: 5;
-      align-self: first baseline;
+      align-self: end;
+    }
+
+    .hero__place {
+      grid-row: 3;
+      grid-column: 5;
     }
   }
 </style>
