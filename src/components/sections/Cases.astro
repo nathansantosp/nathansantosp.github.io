@@ -148,6 +148,9 @@ const count = caseItems.length;
                 'aria-hidden': 'true',
                 'data-cursor': 'case',
                 'data-cursor-label': t('cases.view'),
+                'data-track': 'Abrir case',
+                'data-track-case': item.anchor,
+                'data-track-local': 'capa',
               }
             : {
                 'aria-hidden': 'true',
@@ -229,6 +232,9 @@ const count = caseItems.length;
                     href={item.caseUrl}
                     aria-label={`${t('cases.view')}: ${item.caseName}`}
                     arrow
+                    data-track="Abrir case"
+                    data-track-case={item.anchor}
+                    data-track-local="botao"
                   >
                     {t('cases.view')}
                   </Button>
@@ -300,6 +306,9 @@ const count = caseItems.length;
                   aria-label={`${t('cases.view')}: ${item.caseName}. ${item.years}, ${item.highlight}. ${item.company} · ${item.role}`}
                   data-cursor="case"
                   data-cursor-label={t('cases.view')}
+                  data-track="Abrir case"
+                  data-track-case={item.anchor}
+                  data-track-local="trajetoria"
                 >
                   {cells}
                 </a>

@@ -91,7 +91,13 @@ const linkedin = footerText[locale].linkedin;
     </p>
     <p class="hero__link" data-hero-exit="text" data-fx-skip>
       <span class="hero__in hero__in--rise hero__in--link">
-        <TextLink href={linkedin} external arrow>
+        <TextLink
+          href={linkedin}
+          external
+          arrow
+          data-track="Abrir LinkedIn"
+          data-track-local="hero"
+        >
           {t('footer.linkedin')}
         </TextLink>
       </span>

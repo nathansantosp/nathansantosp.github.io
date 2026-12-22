@@ -65,6 +65,9 @@ const links = [
               title={item.highlight}
               data-cursor="case"
               data-cursor-label={t('cases.view')}
+              data-track="Ir para outro case"
+              data-track-case={item.anchor}
+              data-track-local={dir === 'prev' ? 'anterior' : 'proximo'}
             >
               {/* Sugestão (D152): a linha de cima, com a direção e o ano. Para
                     tirar, apague este span e o .case-nav__meta do CSS. */}

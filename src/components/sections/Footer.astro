@@ -35,12 +35,27 @@ const statementLines = footer.statementLines.map((line) => {
     </p>
     <ul class="footer__links" aria-label={t('footer.contact')}>
       <li>
-        <TextLink href={footer.linkedin} external arrow>
+        <TextLink
+          href={footer.linkedin}
+          external
+          arrow
+          data-track="Abrir LinkedIn"
+          data-track-local="rodape"
+        >
           {t('footer.linkedin')}
         </TextLink>
       </li>
       <li>
-        <TextLink href={resumeHref} arrow download data-resume-open data-astro-prefetch="false">
+        <TextLink
+          href={resumeHref}
+          arrow
+          download
+          data-resume-open
+          data-astro-prefetch="false"
+          data-track="Baixar currículo"
+          data-track-local="rodape"
+          data-track-prevented="Ver currículo"
+        >
           {t('footer.resume')}
         </TextLink>
       </li>

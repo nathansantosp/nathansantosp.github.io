@@ -3,6 +3,7 @@ import { Font } from 'astro:assets';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import ScrollTop from '../components/ScrollTop.astro';
+import { REFERRER_STORAGE_KEY } from '../data/analytics';
 import {
   defaultLocale,
   getLocale,
@@ -67,7 +68,11 @@ const redirectTarget = withBase(localePath('en', '/'));
     <meta charset="utf-8" />
     {langRedirect && <script
       is:inline
-      define:vars={{ target: redirectTarget, key: LANG_STORAGE_KEY }}
+      define:vars={{
+        target: redirectTarget,
+        key: LANG_STORAGE_KEY,
+        referrerKey: REFERRER_STORAGE_KEY,
+      }}
     >
       try {
         var nav = navigator;
@@ -77,6 +82,11 @@ const redirectTarget = withBase(localePath('en', '/'));
           /^en(-|$)/i.test(first) &&
           !/bot|crawl|spider|slurp|lighthouse/i.test(nav.userAgent)
         ) {
+          // D277: a origem da visita segue para o /en/, e esta página não conta.
+          window.langRedirecting = true;
+          try {
+            if (document.referrer) sessionStorage.setItem(referrerKey, document.referrer);
+          } catch (error) {}
           location.replace(target + location.search + location.hash);
         }
       } catch (error) {}
@@ -140,6 +150,10 @@ const redirectTarget = withBase(localePath('en', '/'));
       ]}
     />
     <meta name="generator" content={Astro.generator} />
+    {/* D277: visitas sem cookies (Umami) e cliques medidos. */}
+    <script>
+      import '../scripts/track';
+    </script>
   </head>
   <body>
     <slot />

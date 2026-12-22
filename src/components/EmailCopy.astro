@@ -27,7 +27,12 @@ const t = useTranslations(locale);
   data-announce={t('email.announce')}
   data-state={copied ? 'copied' : undefined}
 >
-  <a class="email-copy__link" href={`mailto:${address}`}>
+  <a
+    class="email-copy__link"
+    href={`mailto:${address}`}
+    data-track="Abrir e-mail"
+    data-track-prevented="Copiar e-mail"
+  >
     <span class="email-copy__text">{address}</span>
     <span class="email-copy__copied" aria-hidden="true">
       {t('email.copied')}
