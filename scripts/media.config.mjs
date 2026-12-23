@@ -893,6 +893,15 @@ const jobs = [
     bleed: true,
   },
 
+  // Prévia de link de "Como este portfólio foi feito" (D313): uma arte para os dois idiomas
+  {
+    kind: 'og',
+    src: 'assets/cases/making-of/making-of-capa-og.png',
+    out: 'public/og/case-processo.jpg',
+    format: 'jpeg',
+    bleed: true,
+  },
+
   // Currículo em PDF, um por idioma (D29): copiado como está
   {
     kind: 'copy',

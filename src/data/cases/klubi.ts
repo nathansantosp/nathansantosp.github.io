@@ -34,7 +34,7 @@
  *   - A lacuna que virou a maior entrega: a simulação de consórcio (Lottie),
  *     sem placa; no desktop, o texto preso nas colunas 4 e 5 e a animação na
  *     coluna 2, na altura da tela (layout 'aside').
- *   - Lançar, medir, melhorar (8 telas) e O app também na vitrine (8 telas):
+ *   - Lançar, medir, melhorar (8 telas) e O app também na vitrine (7 telas):
  *     faixas presas (nas colunas 2 a 5 do desktop, ao lado do índice) que
  *     andam na horizontal com o scroll, na ordem do
  *     portfólio atual. A tela de pagamentos do Lançar usa o TelaPagamentos.lottie
@@ -61,7 +61,6 @@ import indicate from '../../assets/cases/klubi/telas-novas/indicate-with-balance
 import shop from '../../assets/cases/klubi/telas-novas/clube-shop.webp';
 import fixedBid from '../../assets/cases/klubi/telas-novas/fixed-bid.webp';
 import consortium from '../../assets/cases/klubi/telas-novas/consortium.webp';
-import planDetails from '../../assets/cases/klubi/telas-novas/consortium-plan-details.webp';
 import insurance from '../../assets/cases/klubi/telas-novas/simulate-insurance-celular-plan-settings.webp';
 import cardValidated from '../../assets/cases/klubi/telas-novas/simulate-insurance-celular-credit-card-number-validated.webp';
 
@@ -335,11 +334,6 @@ export const klubi: CaseEntry = {
                   type: 'image',
                   src: consortium,
                   alt: 'Tela "Consórcios": "O que você quer conquistar?", com as categorias Celular, Moto, Automóvel, Imóvel e Viagem, e o cartão de Celular com "Até 70% de desconto" e parcelas a partir de R$ 40 por mês.',
-                },
-                {
-                  type: 'image',
-                  src: planDetails,
-                  alt: 'Tela de um plano de consórcio de celular: R$ 6.240, 1 plano, o aviso de crédito atualizado pelo IPCA, a próxima mensalidade de R$ 290,77 em dia e os detalhes da compra.',
                 },
                 lottie(
                   'tela-plano',
@@ -636,11 +630,6 @@ export const klubi: CaseEntry = {
                   type: 'image',
                   src: consortium,
                   alt: '"Consórcios" (Consortiums) screen: "O que você quer conquistar?" (What do you want to achieve?), with the Phone, Motorcycle, Car, Real estate and Travel categories, and the Phone card with "Até 70% de desconto" (Up to 70% off) and installments from R$40 a month.',
-                },
-                {
-                  type: 'image',
-                  src: planDetails,
-                  alt: 'Screen of a phone consortium plan: R$6,240, 1 plan, the notice that the credit is adjusted by the IPCA index, the next monthly payment of R$290.77 up to date and the purchase details.',
                 },
                 lottie(
                   'tela-plano',

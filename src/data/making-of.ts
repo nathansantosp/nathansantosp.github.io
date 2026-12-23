@@ -252,8 +252,9 @@ export const makingOf: Record<Locale, MakingOf> = {
         title: 'Como este portfólio foi feito · Nathan Santos',
         description:
           'O processo por trás deste portfólio: a pasta, o documento com as regras, a cocriação com agentes de IA e o que ficou pronto.',
-        image: '/og/home.jpg',
-        imageAlt: 'nathan santos, Senior Product Designer',
+        image: '/og/case-processo.jpg',
+        imageAlt:
+          'Prévia de "Como este portfólio foi feito": seis telas da home em uma pilha 3D, no tema escuro e no claro, ao lado do logo de Nathan Santos.',
       },
     },
     own: {
@@ -551,8 +552,9 @@ export const makingOf: Record<Locale, MakingOf> = {
         title: 'How this portfolio was made · Nathan Santos',
         description:
           'The process behind this portfolio: the folder, the document with the rules, the co-creation with AI agents and what we ended up with.',
-        image: '/og/home.jpg',
-        imageAlt: 'nathan santos, Senior Product Designer',
+        image: '/og/case-processo.jpg',
+        imageAlt:
+          'Preview of "How this portfolio was made": six home page screens in a 3D stack, in the dark and the light theme, next to the Nathan Santos logo.',
       },
     },
     own: {
