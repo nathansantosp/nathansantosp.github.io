@@ -41,6 +41,8 @@ const pt = {
   'link.external': 'abre em nova aba',
   'cases.view': 'Ver case',
   'cases.soon': 'Case em breve',
+  // D302: tag das linhas sem case, na trajetória consolidada.
+  'cases.soonTag': 'Em breve',
   'cases.stack': 'Trajetória',
   'cases.compare': 'Comparar capa e raio-x',
   'cases.compareValue': '{value}% em raio-x',
@@ -113,6 +115,7 @@ const en: Record<UIKey, string> = {
   'link.external': 'opens in a new tab',
   'cases.view': 'View case',
   'cases.soon': 'Case coming soon',
+  'cases.soonTag': 'Coming soon',
   'cases.stack': 'Career path',
   'cases.compare': 'Compare cover and x-ray',
   'cases.compareValue': '{value}% x-ray',
@@ -184,6 +187,16 @@ export function withBase(path: string): string {
 /** Tira a base do site do caminho: '/portfolio/en/' → '/en/' */
 export function withoutBase(pathname: string): string {
   return pathname.startsWith(base) ? `/${pathname.slice(base.length)}` : pathname;
+}
+
+/** O texto como âncora: "Ficha técnica" → "ficha-tecnica". */
+export function anchorOf(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 /** Caminho sem o prefixo de idioma: /en/case/x/ → /case/x/ */

@@ -395,9 +395,10 @@ figcaption,
   color-scheme: light;
 }
 
-/* ── Troca de tema (D288; src/scripts/theme.ts) ────────────────────────────
- * Durante a troca, sem as transições de cor dos componentes: tudo muda junto,
- * e a página nova aparece por cima da atual num fade só.
+/* ── Troca de tema (D288, D308; src/scripts/theme.ts e theme-blot.ts) ──────
+ * No instante da troca, sem as transições de cor dos componentes: tudo muda
+ * junto. O véu (na cor da página) e a mancha ficam acima de tudo, menos do
+ * botão, que usa as cores do tema que chega enquanto a mancha está atrás dele.
  */
 
 :root[data-theme-switching] *,
@@ -406,22 +407,110 @@ figcaption,
   transition: none !important;
 }
 
-:root[data-theme-switching]::view-transition {
-  background: none;
+.theme-blot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-veil);
+  pointer-events: none;
 }
 
-:root[data-theme-switching]::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
+.theme-blot__veil,
+.theme-blot__ink {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-:root[data-theme-switching]::view-transition-new(root) {
-  animation: theme-in var(--theme-duration) var(--ease-standard) both;
-  mix-blend-mode: normal;
+.theme-blot__veil {
+  background: var(--color-bg);
 }
 
-@keyframes theme-in {
+:root:is([data-theme-blot], [data-lang-switch]) [data-theme-float] {
+  z-index: var(--layer-over-veil);
+}
+
+:root[data-theme-blot='light'] [data-theme-float] {
+  --color-bg: transparent;
+  --color-text: var(--ink);
+  --color-text-secondary: var(--ink-64);
+  --color-fill: var(--ink-16);
+  --color-line: var(--ink-16);
+}
+
+:root[data-theme-blot='dark'] [data-theme-float] {
+  --color-bg: transparent;
+  --color-text: var(--paper);
+  --color-text-secondary: var(--paper-64);
+  --color-fill: var(--paper-16);
+  --color-line: var(--paper-16);
+}
+
+/* ── Troca de idioma (D308; src/scripts/lang-switch.ts) ────────────────────
+ * Um véu na cor da página cobre os textos, a outra página abre já coberta e o
+ * véu sai. O header fica por cima, só com os nomes das seções no fade. Se o
+ * script da página nova falhar, o véu sai sozinho depois de --lang-wait. Os
+ * nomes "-late" são de propósito: com o mesmo nome, a volta continuaria a
+ * animação que já corre, em vez de começar do zero.
+ */
+
+:root[data-lang-switch]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-veil);
+  background: var(--color-bg);
+  pointer-events: none;
+}
+
+:root[data-lang-switch='out']::before {
+  animation: veil-in var(--lang-out) var(--ease-standard) both;
+}
+
+:root[data-lang-switch='in']::before {
+  animation: veil-out-late var(--lang-in) ease-in-out var(--lang-wait) both;
+}
+
+:root[data-lang-switch='reveal']::before {
+  animation: veil-out var(--lang-in) ease-in-out both;
+}
+
+:root[data-lang-switch] [data-header-scroll] {
+  z-index: var(--layer-over-veil);
+}
+
+:root[data-lang-switch='out'] .header__list {
+  animation: veil-out var(--lang-out) var(--ease-standard) both;
+}
+
+:root[data-lang-switch='in'] .header__list {
+  animation: veil-in-late var(--lang-in) ease-in-out var(--lang-wait) both;
+}
+
+:root[data-lang-switch='reveal'] .header__list {
+  animation: veil-in var(--lang-in) ease-in-out both;
+}
+
+@keyframes veil-in-late {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes veil-out-late {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes veil-out {
+  to {
     opacity: 0;
   }
 }

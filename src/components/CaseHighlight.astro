@@ -1,9 +1,9 @@
 ---
 // Texto destacado do case (etapa 5a; seção 9 do PLANO, item 6; D167): uma
-// frase em display-xl, como a chamada da home. Entre 66rem e o desktop, a
-// primeira linha recuada uma coluna mais um gap (o recuo do D57); no desktop de
-// 5 colunas, o texto fica nas colunas 2 a 5 (D188: a 1 é do índice fixo, e a
-// 2 e a 5 são dos destaques), já deslocado, sem o recuo (D182); abaixo de 66rem, sem recuo. Não é
+// frase em display-xl, como a chamada da home. No desktop de 5 colunas, o texto fica
+// nas colunas 2 a 5 (D188: a 1 é do índice fixo, e a 2 e a 5 são dos destaques). Nele,
+// a primeira linha tem o recuo de uma coluna mais um gap e começa na coluna 3, como os
+// textos das seções (D304); abaixo do desktop, sem recuo. Não é
 // título nem citação: é um <p>, e o display fica no span (base.css). Entra de
 // baixo para cima ao chegar na tela (src/scripts/reveal.ts). Seção própria, com
 // o fundo de grid, sem a divisa no topo (D207).
@@ -51,15 +51,15 @@ const { text, seam = false } = Astro.props;
     text-wrap: balance;
   }
 
-  @media (min-width: 66rem) and (max-width: 74.9375rem) {
-    .case-highlight__text > span {
-      text-indent: var(--display-xl-indent);
-    }
-  }
-
   @media (min-width: 75rem) {
     .case-highlight__text {
       grid-column: 2 / -1;
+    }
+
+    /* Uma coluna do grid mais o gap, pela largura do .grid (cqi): em %, uma frase curta,
+     * que encolhe o bloco, teria um recuo menor. */
+    .case-highlight__text > span {
+      text-indent: calc((100cqi + var(--grid-gap)) / 5);
     }
   }
 </style>

@@ -13,9 +13,15 @@
  * escrito. A altura do header vem de um ResizeObserver, nunca do scroll. Sem
  * JavaScript, o header fica parado e visível.
  *
+ * D308: na própria home, os links do header rolam até a seção como os do índice dos cases
+ * (smooth-jump.ts), e o logo rola até o topo, em vez de recarregar a página. Enquanto o
+ * idioma troca (lang-switch.ts), o scroll que põe a página no ponto certo não o esconde.
+ *
  * Movimento reduzido (D60): sem deslocamento. O CSS troca a saída por um fade
  * de opacidade em --duration-short.
  */
+
+import { isPlainClick, smoothJump } from './smooth-jump';
 
 export function setupHeader(header: HTMLElement): void {
   let height = header.offsetHeight;
@@ -37,6 +43,7 @@ export function setupHeader(header: HTMLElement): void {
     const y = Math.max(0, window.scrollY);
     const previous = lastY;
     lastY = y;
+    if ('langSwitch' in document.documentElement.dataset) return;
 
     if (keyboardFocus || y <= height || y < previous) setHidden(false);
     else if (y > previous) setHidden(true);
@@ -64,4 +71,19 @@ export function setupHeader(header: HTMLElement): void {
   });
 
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  header.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest('a');
+    if (!link || !isPlainClick(event) || link.hasAttribute('data-lang-choice')) return;
+    if (link.pathname !== window.location.pathname) return;
+    if (link.hash) {
+      if (!reduced.matches && document.getElementById(link.hash.slice(1))) smoothJump();
+      return;
+    }
+    // O logo, já na home.
+    event.preventDefault();
+    if (window.location.hash) window.history.pushState(null, '', link.href);
+    window.scrollTo({ top: 0, behavior: reduced.matches ? 'instant' : 'smooth' });
+  });
 }

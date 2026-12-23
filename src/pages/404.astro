@@ -147,6 +147,7 @@ const headVars = {
   import { notFoundMeta } from '../data/not-found';
   import { htmlLang, isLocale, type Locale } from '../i18n/ui';
   import { setupHeroSpec } from '../scripts/hero-spec';
+  import { fadeLang } from '../scripts/lang-switch';
 
   const section = document.querySelector<HTMLElement>('[data-not-found]');
   if (section) setupHeroSpec(section);
@@ -164,6 +165,7 @@ const headVars = {
       ?.setAttribute('content', notFoundMeta[locale].description);
   };
 
+  let goal = root.dataset.nfLocale; // para onde a última troca vai: o fade leva um instante
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -173,12 +175,16 @@ const headVars = {
     const choice = link?.dataset.langChoice;
     if (!isLocale(choice)) return;
     event.preventDefault();
-    if (choice === root.dataset.nfLocale) return;
-    apply(choice);
-    // O header que aparece tem o mesmo PT/EN: o foco vai para o idioma escolhido nele.
-    document
-      .querySelector<HTMLElement>(`[data-nf-only="${choice}"] [data-lang-choice="${choice}"]`)
-      ?.focus({ preventScroll: true });
+    if (choice === goal) return;
+    goal = choice;
+    // D308: o mesmo fade do resto do site.
+    fadeLang(() => {
+      apply(choice);
+      // O header que aparece tem o mesmo PT/EN: o foco vai para o idioma escolhido nele.
+      document
+        .querySelector<HTMLElement>(`[data-nf-only="${choice}"] [data-lang-choice="${choice}"]`)
+        ?.focus({ preventScroll: true });
+    });
   });
 </script>
 

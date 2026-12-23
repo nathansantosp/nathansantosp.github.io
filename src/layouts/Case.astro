@@ -45,7 +45,7 @@ import SkipLink from '../components/SkipLink.astro';
 import Footer from '../components/sections/Footer.astro';
 import { timelineItemOf } from '../data/cases';
 import type { CaseContent, CaseEntry } from '../data/cases/types';
-import { locales, useTranslations, type Locale } from '../i18n/ui';
+import { anchorOf, locales, useTranslations, type Locale } from '../i18n/ui';
 import Base from './Base.astro';
 import '../styles/reveal.css';
 
@@ -75,17 +75,30 @@ const blocks = content.blocks.map((block) => {
   if (block.kind !== 'section') return { block };
   sectionCount += 1;
   const number = String(sectionCount).padStart(2, '0');
-  return { block, number, id: `secao-${number}` };
+  return { block, number, id: anchorOf(block.indexLabel) };
 });
+
+/** As âncoras do resumo: a introdução (o Impacto), o contexto e a ficha. */
+const rows = {
+  intro: anchorOf(t('case.index.intro')),
+  context: anchorOf(t('case.context')),
+  facts: anchorOf(t('case.facts')),
+};
+const anchors = [...Object.values(rows), ...blocks.flatMap(({ id }) => id ?? [])];
+if (new Set(anchors).size !== anchors.length || anchors.includes('')) {
+  throw new Error(
+    `Case "${entry.slug}" (${locale}): âncoras repetidas ou vazias: ${anchors.join(', ')}.`,
+  );
+}
 
 /**
  * Itens do índice (D162, D186, D187): "00 Introdução" (as três linhas de
  * resumo; a âncora é a primeira, o Impacto) e as seções, com o nome curto de
  * cada uma (indexLabel), diferente do título.
  */
-const introTimeline = timelineOf('introducao');
+const introTimeline = timelineOf(rows.intro);
 const indexItems: CaseIndexItem[] = [
-  { id: 'impacto', number: '00', label: t('case.index.intro'), timeline: introTimeline },
+  { id: rows.intro, number: '00', label: t('case.index.intro'), timeline: introTimeline },
   ...blocks.flatMap(({ block, number, id }) =>
     block.kind === 'section' && number && id
       ? [{ id, number, label: block.indexLabel, timeline: timelineOf(id) }]
@@ -128,7 +141,7 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
           {/* D207: sem a divisa no topo; as linhas do conteúdo bastam. */}
           <GridBackground seam={false} />
           <div class="grid case__summary-grid">
-            <CaseRow label={t('case.impact')} id="impacto" reveal={false}>
+            <CaseRow label={t('case.impact')} id={rows.intro} reveal={false}>
               <div class="case__numbers">
                 {content.numbers.map((number, index) => (
                   <BigNumber value={number.value} {index} gridEdge>
@@ -137,14 +150,14 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
                 ))}
               </div>
             </CaseRow>
-            <CaseRow label={t('case.context')} id="contexto" width="text">
+            <CaseRow label={t('case.context')} id={rows.context} width="text">
               <div class="case__intro">
                 {content.intro.map((paragraph) => (
                   <p class="grid-bg-text">{paragraph}</p>
                 ))}
               </div>
             </CaseRow>
-            <CaseRow label={t('case.facts')} id="ficha" width="text">
+            <CaseRow label={t('case.facts')} id={rows.facts} width="text">
               <CaseFacts facts={content.facts} role={item.role} />
             </CaseRow>
           </div>

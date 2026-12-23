@@ -3,13 +3,15 @@
  * antes de pintar pelo script do <head> (Base.astro). Aqui: o clique, a escolha
  * guardada e o desenho do ícone, do sol à lua.
  *
- * A troca: a página nova aparece por cima da atual num fade de --theme-duration
- * (View Transition, base.css); sem suporte ou com movimento reduzido, na hora. As
- * transições de cor dos componentes ficam desligadas nesse instante, para tudo
- * mudar junto. O evento theme:change (no documento) avisa quem desenha em canvas
+ * A troca (D308): uma mancha na cor do outro tema cresce do botão, enquanto o conteúdo
+ * some no fundo; com a tela coberta, o tema muda, e o conteúdo volta já na cor certa
+ * (theme-blot.ts). Com movimento reduzido, ou quando a troca vem de outra aba, muda na
+ * hora. As transições de cor dos componentes ficam desligadas no instante da troca, para
+ * tudo mudar junto. O evento theme:change (no documento) avisa quem desenha em canvas
  * ou escreve a cor em texto (hero-halftone.ts, hero-spec.ts, cover-compare.ts).
  */
 import { THEME_STORAGE_KEY, themeColors, type Theme } from '../data/theme';
+import { startBlot, stopBlot, turnBlot } from './theme-blot';
 import { mix, round, themeGlyph } from './theme-glyph';
 import { toMs } from './units';
 
@@ -33,11 +35,11 @@ function paint(): void {
   }
 }
 
-/** Leva o ícone até o tema atual; um clique no meio do caminho continua de onde está. */
-function morph(): void {
+/** Leva o ícone até o tema pedido; um clique no meio do caminho continua de onde está. */
+function morph(theme: Theme): void {
   window.cancelAnimationFrame(frame);
   const from = shape;
-  const to = current() === 'light' ? 1 : 0;
+  const to = theme === 'light' ? 1 : 0;
   const duration = reduce.matches
     ? 0
     : toMs(getComputedStyle(root).getPropertyValue('--theme-morph'), 600);
@@ -53,35 +55,40 @@ function morph(): void {
   else step(1);
 }
 
+/** Muda o tema da página, sem as transições de cor dos componentes por dois quadros. */
 function apply(theme: Theme): void {
+  root.dataset.themeSwitching = '';
   root.dataset.theme = theme;
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[theme]);
   document.dispatchEvent(new CustomEvent('theme:change'));
-  morph();
+  window.requestAnimationFrame(() =>
+    window.requestAnimationFrame(() => delete root.dataset.themeSwitching),
+  );
 }
 
-let turn = 0;
 let goal = current(); // para onde a última troca vai: a página muda um pouco depois do clique
 
-function change(theme: Theme): void {
+/** Muda para o tema; com o botão clicado, a mancha sai dele. */
+function change(theme: Theme, button?: Element): void {
   if (theme === goal) return;
   goal = theme;
-  const mine = ++turn;
-  root.dataset.themeSwitching = '';
-  // Um clique seguinte assume a troca: só a última religa as transições.
-  const done = () => {
-    if (mine === turn) delete root.dataset.themeSwitching;
-  };
-  if (!document.startViewTransition || reduce.matches || document.hidden) {
-    apply(goal);
-    window.requestAnimationFrame(() => window.requestAnimationFrame(done));
+  morph(theme);
+  if (!button || reduce.matches || document.hidden) {
+    stopBlot();
+    if (theme !== current()) apply(theme);
     return;
   }
-  const transition = document.startViewTransition(() => apply(goal));
-  // Pulada por outra troca (dois cliques seguidos): o tema já mudou, nada a fazer.
-  transition.ready.catch(() => undefined);
-  void transition.finished.then(done, done);
+  // No meio da ida, o clique recolhe a mancha (ou a solta de novo).
+  if (turnBlot()) return;
+  const box = button.getBoundingClientRect();
+  startBlot({
+    x: box.left + box.width / 2,
+    y: box.top + box.height / 2,
+    color: themeColors[theme],
+    theme,
+    swap: () => apply(theme),
+  });
 }
 
 function saved(): Theme {
@@ -92,35 +99,18 @@ function saved(): Theme {
   }
 }
 
-/**
- * O clique foi no botão? Durante o fade o navegador entrega o clique ao <html>, e não
- * ao que está sob o ponteiro: aí vale a posição.
- */
-function onToggle(event: MouseEvent): boolean {
-  if ((event.target as Element | null)?.closest('[data-theme-toggle]')) return true;
-  if (event.target !== root || !('themeSwitching' in root.dataset)) return false;
-  return [...document.querySelectorAll('[data-theme-toggle]')].some((button) => {
-    const box = button.getBoundingClientRect();
-    return (
-      event.clientX >= box.left &&
-      event.clientX < box.right &&
-      event.clientY >= box.top &&
-      event.clientY < box.bottom
-    );
-  });
-}
-
 export function setupTheme(): void {
   paint();
   document.addEventListener('click', (event) => {
-    if (!onToggle(event)) return;
+    const button = (event.target as Element | null)?.closest('[data-theme-toggle]');
+    if (!button) return;
     const wanted = goal === 'light' ? 'dark' : 'light';
     try {
       localStorage.setItem(THEME_STORAGE_KEY, wanted);
     } catch {
       // Bloqueado (modo privado): o tema vale só nesta página.
     }
-    change(wanted);
+    change(wanted, button);
   });
   const sync = () => change(saved());
   // Outra aba trocou o tema, ou a página voltou do histórico com o tema antigo.

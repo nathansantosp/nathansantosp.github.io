@@ -147,8 +147,29 @@ const items = [
   }
 
   .header__logo {
+    position: relative;
+    isolation: isolate;
     padding: var(--space-8) var(--space-12);
     color: var(--color-text);
+  }
+
+  /* D309: o hover do NavLink. Fica dentro do box, com a mesma borda de 4px em volta, e o
+   * fundo sólido do box continua por baixo (a cor do hover é translúcida). */
+  .header__logo::before {
+    content: '';
+    position: absolute;
+    inset: var(--space-4);
+    z-index: -1;
+    border-radius: var(--radius-inner);
+    transition: background-color var(--duration-short) var(--ease-standard);
+  }
+
+  .header__logo:hover::before {
+    background: var(--color-fill);
+  }
+
+  .header__logo:active::before {
+    background: var(--color-line);
   }
 
   /* O contorno do foco por dentro do box: por fora, no tema claro, some sobre o

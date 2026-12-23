@@ -3,7 +3,8 @@
 // /en/case/mesmo-slug/). O idioma atual leva aria-current. Funciona sem
 // JavaScript. D240: o clique guarda a escolha no localStorage
 // (LANG_STORAGE_KEY); com ela guardada, a home em PT não redireciona mais quem
-// tem o navegador em inglês (Base.astro, langRedirect).
+// tem o navegador em inglês (Base.astro, langRedirect). D308: a outra página abre no mesmo
+// ponto, com os textos saindo e voltando num fade (src/scripts/lang-switch.ts).
 import {
   getLocale,
   htmlLang,
@@ -48,6 +49,9 @@ const t = useTranslations(locale);
 
 <script>
   import { LANG_STORAGE_KEY } from '../i18n/ui';
+  import { setupLangSwitch } from '../scripts/lang-switch';
+
+  setupLangSwitch();
 
   // Um ouvinte só, no documento: vale para todos os PT/EN da página.
   document.addEventListener('click', (event) => {

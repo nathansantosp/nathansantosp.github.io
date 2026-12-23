@@ -153,6 +153,17 @@ const redirectTarget = withBase(localePath('en', '/'));
         document.querySelector('meta[name="theme-color"]').content = themeColors[theme];
       }
     </script>
+    {/* D308: a página que chega de uma troca de idioma já nasce coberta (lang-switch.ts). */}
+    <script is:inline>
+      try {
+        var place = JSON.parse(sessionStorage.getItem('lang-switch'));
+        sessionStorage.removeItem('lang-switch');
+        if (place && place.path === location.pathname && Date.now() - place.time < 10000) {
+          window.langPlace = place;
+          document.documentElement.dataset.langSwitch = 'in';
+        }
+      } catch (error) {}
+    </script>
     <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />

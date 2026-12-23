@@ -52,6 +52,7 @@ import GridBackground from '../GridBackground.astro';
 import CompareHandle from '../CompareHandle.astro';
 import Icon from '../Icon.astro';
 import SectionLabel from '../SectionLabel.astro';
+import Tag from '../Tag.astro';
 
 const locale = getLocale(Astro.currentLocale);
 const t = useTranslations(locale);
@@ -285,7 +286,10 @@ const count = caseItems.length;
           const cells = (
             <Fragment>
               <span class="timeline__row-years grid-bg-text">{item.years}</span>
-              <span class="timeline__row-highlight grid-bg-text">{item.highlight}</span>
+              <span class="timeline__row-highlight grid-bg-text">
+                {item.highlight}
+                {!item.caseUrl && <Tag kind="soon">{t('cases.soonTag')}</Tag>}
+              </span>
               <span class="timeline__row-info">
                 <span class="timeline__row-meta grid-bg-text">
                   {item.company} · {item.role}
@@ -298,7 +302,10 @@ const count = caseItems.length;
           // cursor, como as capas; sem case, uma linha sem link e com o cursor
           // padrão, como as experiências anteriores.
           return (
-            <li class="timeline__row" style={`--i: ${index}`}>
+            <li
+              class:list={['timeline__row', { 'timeline__row--soon': !item.caseUrl }]}
+              style={`--i: ${index}`}
+            >
               {item.caseUrl ? (
                 <a
                   class="timeline__row-link"
@@ -319,10 +326,13 @@ const count = caseItems.length;
           );
         })}
         {timelineEarlier.map((item, index) => (
-          <li class="timeline__row" style={`--i: ${items.length + index}`}>
+          <li class="timeline__row timeline__row--soon" style={`--i: ${items.length + index}`}>
             <div class="timeline__row-link">
               <span class="timeline__row-years grid-bg-text">{item.years}</span>
-              <span class="timeline__row-highlight grid-bg-text">{item.highlight}</span>
+              <span class="timeline__row-highlight grid-bg-text">
+                {item.highlight}
+                <Tag kind="soon">{t('cases.soonTag')}</Tag>
+              </span>
               <span class="timeline__row-info">
                 <span class="timeline__row-meta grid-bg-text">
                   {item.company} · {item.role}
@@ -451,6 +461,17 @@ const count = caseItems.length;
   .timeline__row-highlight {
     grid-area: highlight;
     font-weight: var(--weight-bold);
+  }
+
+  /* D302: sem case, o ano e o resultado recuam para o terciário, e a tag "Em breve"
+   * fica ao lado do resultado. */
+  .timeline__row--soon :is(.timeline__row-years, .timeline__row-highlight) {
+    color: var(--color-text-tertiary);
+  }
+
+  .timeline__row-highlight :global(.tag) {
+    position: relative; /* por cima do fundo sólido da linha de baixo (D105) */
+    margin-inline-start: var(--space-8);
   }
 
   .timeline__row-title {

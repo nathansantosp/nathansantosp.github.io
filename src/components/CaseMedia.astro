@@ -332,13 +332,15 @@ const resolved = await Promise.all(
     inset: var(--case-media-inset);
     inline-size: calc(100% - 2 * var(--case-media-inset));
     block-size: calc(100% - 2 * var(--case-media-inset));
-    border-radius: inherit;
+    /* D311: o raio da placa menos o respiro dela, igual ao canto do vídeo embaixo. */
+    border-radius: max(0px, var(--radius-small) - var(--case-media-inset));
     object-fit: cover;
     pointer-events: none;
     transition: opacity var(--duration-medium) var(--ease-standard);
   }
 
   .case-media__item--bare :global(.case-media__still) {
+    border-radius: var(--radius-small);
     inset: 0;
     inline-size: 100%;
     block-size: 100%;

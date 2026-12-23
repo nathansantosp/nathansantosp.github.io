@@ -91,6 +91,10 @@ const links = [
   /* A faixa: o #000000 da chamada (D152, como no caioribeiro.work). */
   .case-nav {
     background: var(--color-bg-call);
+    /* D307: a borda da ProcessBand. O fundo para antes dela, para a cor sair igual à do
+     * grid (sobre o preto da faixa, ela quase sumia). */
+    background-clip: padding-box;
+    border-block: var(--line-width) solid var(--color-grid-line);
   }
 
   .case-nav__list {

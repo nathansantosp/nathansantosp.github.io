@@ -165,13 +165,16 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
   }
 
   /* Desktop: nas colunas 2 a 5 (4 colunas e 3 gaps do grid de 5), cortada na
-   * borda esquerda da coluna 2; pela direita, na borda da tela (a seção). */
+   * linha do índice (a borda direita da coluna 1); pela direita, na borda da tela (a seção). */
   @media (min-width: 75rem) {
     .case-strip {
       --strip-width: calc(80cqi - var(--grid-gap) / 5);
 
       grid-column: 2 / -1;
-      clip-path: inset(-100vh -100vw -100vh 0);
+      /* Logo depois da linha: 1px dela, 1px do fundo do índice (CaseIndex) e meio de folga
+       * para as telas em 125%. Assim a vertical fica inteira por cima das telas, na altura
+       * do índice e fora dele (pedido do Nathan). */
+      clip-path: inset(-100vh -100vw -100vh calc(2.5 * var(--line-width) - var(--grid-gap)));
     }
   }
 

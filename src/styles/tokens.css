@@ -406,8 +406,12 @@
    * Valores simples, todos sugestão até o D61.
    */
   --radius-small: 0.25rem; /* sugestão: boxes do header, botão e tag (4px) */
+  --radius-inner: max(
+    0px,
+    var(--radius-small) - var(--space-4)
+  ); /* D311: raio de dentro = raio do box menos o respiro dele (4px − 4px = 0) */
   --layer-header: 100; /* sugestão: o header fixo fica acima do conteúdo da página */
-  --icon-size: 1.25em; /* sugestão: ícone cresce com o texto ao redor */
+  --icon-size: 1.25em; /* o ícone cresce com o texto ao redor, de 4 em 4px (round() no fim do arquivo, D307) */
 
   /* ── Cortina e cursor (etapa 4a) ─────────────────────────────────────
    * Sugestão. A chamada fica em --layer-page, e os cases (a timeline, logo
@@ -424,6 +428,8 @@
     --space-48
   ); /* D270 (antes D73): onde a chamada do Sobre gruda e o respiro do topo da timeline no desktop; sem reservar espaço para o header, que some ao descer */
   --about-photo-ratio: 3 / 5; /* sugestão: proporção da foto do Sobre, largura / altura (D77) */
+  --layer-veil: 200; /* D308: o véu e a mancha das trocas de tema e de idioma, acima de tudo */
+  --layer-over-veil: 201; /* D308: o que fica parado por cima deles (o botão de tema e o header) */
   --layer-cursor: 150; /* sugestão: rótulo "Ver case" que acompanha o ponteiro, acima do header */
 
   /* ── Timeline dos cases (etapa 4b) ───────────────────────────────────
@@ -717,7 +723,11 @@
   --hero-lift: var(
     --space-24
   ); /* sugestão: deslocamento vertical da chamada e do local (sobem ao sair, vêm de baixo ao entrar) */
-  --theme-duration: 300ms; /* sugestão (D288): a página no outro tema aparece por cima da atual */
+  --theme-blot: 800ms; /* sugestão (D308): a mancha do outro tema cresce do botão até cobrir a tela */
+  --theme-reveal: 400ms; /* sugestão (D308): o conteúdo volta, já no tema novo */
+  --lang-out: 100ms; /* sugestão (D308): os textos somem antes da troca de idioma */
+  --lang-in: 200ms; /* sugestão (D308): e voltam no outro idioma */
+  --lang-wait: 3s; /* D308: o véu do idioma sai sozinho se o script falhar */
   --theme-morph: 700ms; /* sugestão (D288): o sol vira lua, e a lua vira sol */
   --copied-duration: 2s; /* sugestão: quanto tempo o "Copiado!" fica na tela (tempo de leitura) */
 }
@@ -860,9 +870,12 @@
 
 /* D114, D151: tamanho da lente e da área de pontos do hero arredondado, onde o navegador
    tem round(). A altura da lente (do tablet em diante) fica em múltiplos de
-   16px e a largura em múltiplos de 12px: bordas de 1px nítidas. */
+   16px e a largura em múltiplos de 12px: bordas de 1px nítidas. D307: os ícones, em
+   múltiplos de 4px. */
 @supports (width: round(down, 1px, 1px)) {
   :root {
+    /* D307: todo ícone num múltiplo de 4px (a base do espaço). */
+    --icon-size: round(1.25em, var(--space-4));
     --hero-halftone-spot-wide: clamp(15rem, round(down, 25vw, 0.75rem), 30rem);
   }
 

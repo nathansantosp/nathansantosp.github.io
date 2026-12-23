@@ -3,9 +3,10 @@
 // uma imagem (as tags do Sobre, sobre a foto, D73).
 //   sector (outline): fundo --color-bg, borda e texto --color-text.
 //   skill (filled): fundo e borda --color-text, texto --color-bg.
+//   soon (D302): menor, ao lado de um título; fundo --color-text-tertiary, sem borda.
 // Não é interativa; quem usa agrupa as tags numa lista.
 interface Props {
-  kind?: 'sector' | 'skill';
+  kind?: 'sector' | 'skill' | 'soon';
 }
 
 const { kind = 'sector' } = Astro.props;
@@ -37,5 +38,16 @@ const { kind = 'sector' } = Astro.props;
     /* D288: um filete na cor da página, para a tag aparecer sobre a foto do Sobre no
      * tema claro (preto sobre preto). Sobre a página, não se vê. */
     box-shadow: 0 0 0 var(--line-width) var(--color-bg);
+  }
+
+  .tag--soon {
+    min-block-size: var(--space-24);
+    padding-inline: var(--space-8);
+    border: 0;
+    background: var(--color-text-tertiary);
+    font-size: var(--text-label-size);
+    line-height: var(--text-label-leading);
+    letter-spacing: normal;
+    vertical-align: middle;
   }
 </style>

@@ -12,7 +12,7 @@
  * 2. Rolagem suave no clique, só sem movimento reduzido: o link segue sendo
  *    uma âncora nativa (o endereço, o :target e o ponto de partida do Tab vão
  *    para a seção); o script só liga scroll-behavior: smooth no <html> durante
- *    esse salto. Com movimento reduzido, o salto é seco.
+ *    esse salto (smooth-jump.ts, o mesmo dos links do header). Com movimento reduzido, o salto é seco.
  * 3. O nome curto da seção ativa (D174, D186), acima da lista, troca com um fade curto
  *    (--duration-medium), sem fade com movimento reduzido.
  *
@@ -26,8 +26,8 @@
  *
  * Sem JavaScript, nada disso: os links são âncoras, sem item apagado.
  */
+import { isPlainClick, smoothJump } from './smooth-jump';
 
-const SMOOTH_FALLBACK_MS = 1500; // devolve o scroll-behavior se o scrollend não vier
 const ABOVE = 100000; // px acima da tela incluídos na janela do observer (ver abaixo)
 
 interface Entry {
@@ -103,21 +103,9 @@ export function setupCaseIndex(nav: HTMLElement): void {
   setupHide(nav);
 
   // Rolagem suave só durante o salto da âncora.
-  const root = document.documentElement;
-  let fallback = 0;
-  const restore = () => {
-    window.clearTimeout(fallback);
-    root.style.removeProperty('scroll-behavior');
-  };
   nav.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = (event.target as Element | null)?.closest('[data-case-index-link]');
-    if (!link || reduced.matches) return;
-    root.style.scrollBehavior = 'smooth';
-    window.clearTimeout(fallback);
-    fallback = window.setTimeout(restore, SMOOTH_FALLBACK_MS);
-    window.addEventListener('scrollend', restore, { once: true });
+    if (reduced.matches || !isPlainClick(event)) return;
+    if ((event.target as Element | null)?.closest('[data-case-index-link]')) smoothJump();
   });
 }
 

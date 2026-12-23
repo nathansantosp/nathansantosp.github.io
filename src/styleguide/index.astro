@@ -680,6 +680,10 @@ const stageTokens = [
   },
   { name: '--color-pressed', use: 'Fundo do botão pressionado, um nível acima do secundário.' },
   { name: '--radius-small', use: 'Raio dos boxes do header, do botão e da tag.' },
+  {
+    name: '--radius-inner',
+    use: 'Raio do que fica dentro dos boxes fixos (header, tema e voltar ao topo): o raio do box menos o respiro de 4px dele, hoje 0 (D311).',
+  },
   { name: '--layer-header', use: 'Camada do header fixo, acima do conteúdo.' },
   {
     name: '--layer-cursor',
@@ -1138,6 +1142,7 @@ import Tag from '../components/Tag.astro';
   <li><Tag>Fintech</Tag></li>
   <li><Tag kind="skill">design-system</Tag></li>
   <li><Tag kind="skill">ai-driven-design</Tag></li>
+  <li><Tag kind="soon">Em breve</Tag></li>
 </ul>`,
   label: `---
 import SectionLabel from '../components/SectionLabel.astro';
@@ -1279,23 +1284,24 @@ import CaseIndex from '../components/CaseIndex.astro';
 {/* Último filho do corpo do case (position: relative), do Impacto ao fim.
   Cada item aponta para uma âncora e para a view-timeline da seção dela, que o
   CaseRow ou o CaseSection declara (indexName) e o corpo põe no timeline-scope. */}
-<div class="case__body" style="timeline-scope: --case-index-introducao, --case-index-secao-01">
+<div class="case__body" style="timeline-scope: --case-index-introducao, --case-index-problema">
   {/* D187: as três linhas de resumo num bloco, que é a seção do item 00. */}
   <div style="view-timeline-name: --case-index-introducao" data-case-index-subject>
-    <CaseRow label="Impacto" id="impacto">…</CaseRow>
-    <CaseRow label="Contexto e desafio" id="contexto" width="text">…</CaseRow>
-    <CaseRow label="Ficha técnica" id="ficha" width="text">…</CaseRow>
+    <CaseRow label="Impacto" id="introducao">…</CaseRow>
+    <CaseRow label="Contexto e desafio" id="contexto-e-desafio" width="text">…</CaseRow>
+    <CaseRow label="Ficha técnica" id="ficha-tecnica" width="text">…</CaseRow>
   </div>
-  <CaseSection number="01" id="secao-01" indexName="--case-index-secao-01" … />
+  <CaseSection number="01" id="problema" indexName="--case-index-problema" … />
   <CaseIndex
     items={[
-      { id: 'impacto', number: '00', label: t('case.index.intro'), timeline: '--case-index-introducao' },
-      { id: 'secao-01', number: '01', label: 'Problema', timeline: '--case-index-secao-01' },
+      { id: 'introducao', number: '00', label: t('case.index.intro'), timeline: '--case-index-introducao' },
+      { id: 'problema', number: '01', label: 'Problema', timeline: '--case-index-problema' },
     ]}
   />
 </div>
 
-{/* D186: cada seção tem o nome curto do índice nos dados do case. */}
+{/* D186: cada seção tem o nome curto do índice nos dados do case. D305: a âncora
+  sai dele, no idioma da página (anchorOf, ui.ts): "Aquisição" → #aquisicao. */}
 { kind: 'section', title: 'Cada produto falava uma língua', indexLabel: 'Problema', … }`,
   imageViewer: `---
 import ImageViewer from '../components/ImageViewer.astro';
@@ -1312,14 +1318,14 @@ import CaseFacts from '../components/CaseFacts.astro';
 {/* Dentro de um .grid. O nome (h2) só para leitor de tela (D163). id: a
   âncora do índice. width (D179, D188): "wide" (padrão), colunas 2 a 5 do
   desktop; "text", colunas 2 a 5 do desktop (D202) e 2 e 3 do tablet. */}
-<CaseRow label={t('case.context')} id="contexto" width="text">
+<CaseRow label={t('case.context')} id="contexto-e-desafio" width="text">
   <p>…</p>
 </CaseRow>
-<CaseRow label={t('case.facts')} id="ficha" width="text">
+<CaseRow label={t('case.facts')} id="ficha-tecnica" width="text">
   <CaseFacts facts={content.facts} />
 </CaseRow>
 {/* Os big numbers têm a entrada própria (D48): sem a do bloco. */}
-<CaseRow label={t('case.impact')} id="impacto" reveal={false}>…</CaseRow>
+<CaseRow label={t('case.impact')} id="introducao" reveal={false}>…</CaseRow>
 
 {/* Ficha (D164): Time e Quando em linhas. */}
 facts: {
@@ -1358,8 +1364,8 @@ import CaseSection from '../components/CaseSection.astro';
   do item no índice (D175). */}
 <CaseSection
   number="05"
-  id="secao-05"
-  indexName="--case-index-secao-05"
+  id="desenvolvimento"
+  indexName="--case-index-desenvolvimento"
   title="A primeira versão"
   text={['Faltava um marco…']}
   link={{ label: 'Ver a documentação oficial', href: 'https://…' }}
@@ -2513,6 +2519,16 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           navegador em inglês (D240: <code>langRedirect</code>, no <code>Base.astro</code>, só na
           home em PT, num script pequeno no começo do <code>&lt;head&gt;</code>, antes de pintar).
         </p>
+        <p class="sg-measure text-secondary">
+          Troca de idioma (D308, <code>lang-switch.ts</code>): os textos somem no fundo (
+          <code>--lang-out</code>), a outra página abre no mesmo ponto e eles voltam (
+          <code>--lang-in</code>). O PT/EN e o botão de tema ficam parados, e a marca do idioma muda
+          no clique. Links do header na home (D308): rolam até a seção como os do índice dos cases (
+          <code>smooth-jump.ts</code>), e o logo rola até o topo. Movimento reduzido: tudo na hora,
+          com o ponto da página mantido. Se a outra página demorar mais de 2s, os textos voltam
+          enquanto ela carrega (D310). O item de dentro do box usa <code>--radius-inner</code>{' '}
+          (D311).
+        </p>
         <div class="sg-surfaces">
           {(['dark', 'light'] as const).map((surface) => (
             <div class="sg-surface" data-surface={surface}>
@@ -2568,7 +2584,7 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
       <div class="sg-block" id="c-theme">
         <h3 class="text-h6">
           ThemeToggle{' '}
-          <span class="text-small text-secondary">· D288 e D290 · sugestão nos detalhes</span>
+          <span class="text-small text-secondary">· D288, D290 e D308 · sugestão nos detalhes</span>
         </h3>
         <p class="sg-measure text-secondary">
           Flutua no canto inferior esquerdo, em todas as páginas, num box de 32px, com a mesma
@@ -2577,9 +2593,11 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           ou o LinkedIn da hero passa pelo pé da tela. Aqui, em <code>inline</code>, no fluxo da
           página. O ícone mostra o tema para onde o clique leva: sol no escuro, lua no claro. Os
           dois são o mesmo contorno (<code>src/scripts/theme-glyph.ts</code>), então um vira o outro
-          em <code>--theme-morph</code>, enquanto os raios recolhem. A página nova aparece por cima
-          da atual em <code>--theme-duration</code>. Nome acessível em <code>ui.ts</code>, que troca
-          com o tema.
+          em <code>--theme-morph</code>, enquanto os raios recolhem. Na troca (D308), o conteúdo
+          some no fundo e uma mancha na cor do outro tema cresce do botão até cobrir a tela (
+          <code>--theme-blot</code>, <code>theme-blot.ts</code>); o tema muda com tudo coberto, e o
+          conteúdo volta já na cor certa (<code>--theme-reveal</code>). Outro clique no meio recolhe
+          a mancha. Nome acessível em <code>ui.ts</code>, que troca com o tema.
         </p>
         <p class="sg-measure text-secondary">
           A escolha fica no <code>localStorage</code> (<code>THEME_STORAGE_KEY</code>) e vale para
@@ -2821,6 +2839,9 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
                 </li>
                 <li>
                   <Tag kind="skill">ai-driven-design</Tag>
+                </li>
+                <li>
+                  <Tag kind="soon">Em breve</Tag>
                 </li>
               </ul>
             </div>
@@ -3115,11 +3136,12 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
 
       <div class="sg-block" id="c-case-nav">
         <h3 class="text-h6">
-          Navegação entre cases <span class="text-small text-secondary">· D152</span>
+          Navegação entre cases <span class="text-small text-secondary">· D152, D307</span>
         </h3>
         <p class="sg-measure text-secondary">
           <code>CaseNav.astro</code>, para o fim de cada página de case (as páginas vêm na próxima
-          etapa). Uma faixa no apoio (<code>--color-bg-call</code>, como a chamada) com o resultado
+          etapa). Uma faixa no apoio (<code>--color-bg-call</code>, como a chamada), com uma borda
+          na cor do grid (<code>--color-grid-line</code>) em cima e embaixo (D307) e o resultado
           destaque do case vizinho em <code>display-s</code> (pedido do Nathan; era
           <code>display-m</code>), em até 2 linhas, equilibrado (<code>text-wrap: balance</code>) e
           sem reticências (D247); o texto inteiro fica no link (nome acessível) e no
@@ -3629,13 +3651,13 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         </h3>
         <p class="sg-measure text-secondary">
           Texto destacado: uma frase em <code>display-xl</code>, como a chamada da home, com linhas
-          equilibradas. Entre 66rem e 1199px, a primeira linha recuada uma coluna mais um gap (D57);
-          no desktop de 5 colunas, o texto nas colunas 2 a 5 (D188: a 2 e a 5 são dos destaques), já
-          deslocado, sem o recuo (D182). É um <code>&lt;p&gt;</code>, não um título. No Suitcase
-          (D167): a última frase da "Escuta contínua" sai do parágrafo e fecha o case aqui (as
-          palavras são as dos docs). Embaixo, o espaço é o dobro do <code>--case-block-space</code>:
-          até a faixa do próximo case fica o mesmo espaço que há acima, onde somam o fim da seção
-          anterior e o topo deste bloco.
+          equilibradas. No desktop de 5 colunas, o texto nas colunas 2 a 5 (D188: a 2 e a 5 são dos
+          destaques), com a primeira linha recuada uma coluna mais um gap: ela começa na coluna 3,
+          como os textos das seções (D304). Abaixo do desktop, sem recuo. É um{' '}
+          <code>&lt;p&gt;</code>, não um título. No Suitcase (D167): a última frase da "Escuta
+          contínua" sai do parágrafo e fecha o case aqui (as palavras são as dos docs). Embaixo, o
+          espaço é o dobro do <code>--case-block-space</code>: até a faixa do próximo case fica o
+          mesmo espaço que há acima, onde somam o fim da seção anterior e o topo deste bloco.
         </p>
         <div class="sg-case-nav">
           <CaseHighlight text="Consistência não se impõe: se negocia com cada time." />

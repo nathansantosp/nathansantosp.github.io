@@ -142,12 +142,12 @@ export interface FooterText {
 
 export const footer: Record<Locale, FooterText> = {
   pt: {
-    statementLines: ['IA em todas as etapas,', 'mas nenhuma [só] com IA'],
+    statementLines: ['IA em todas as etapas,', 'mas nenhuma [só] com IA.'],
     linkedin: 'https://www.linkedin.com/in/nathansantosp/',
     resume: '/curriculo/nathan-santos-curriculo-pt.pdf',
   },
   en: {
-    statementLines: ['AI at every step,', 'but never [just] AI'],
+    statementLines: ['AI at every step,', 'but never [just] AI.'],
     linkedin: 'https://www.linkedin.com/in/nathansantosp/',
     resume: '/curriculo/nathan-santos-curriculo-en.pdf',
   },
@@ -260,13 +260,13 @@ const timelineEntries: TimelineEntry[] = [
     soon: true,
     text: {
       pt: {
-        highlight: '5x conversão',
-        stackLine: '25 — 24 · Klubi · 5x conversão ↑',
+        highlight: '5x+ conversão',
+        stackLine: '25 — 24 · Klubi · 5x+ conversão ↑',
         description: 'Jornada de aquisição do site e ferramenta de experimentos do Klubi',
       },
       en: {
-        highlight: '5x conversion',
-        stackLine: '25 — 24 · Klubi · 5x conversion ↑',
+        highlight: '5x+ conversion',
+        stackLine: '25 — 24 · Klubi · 5x+ conversion ↑',
         description: 'Website acquisition journey and experimentation tool for Klubi',
       },
     },

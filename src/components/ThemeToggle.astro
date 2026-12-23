@@ -2,7 +2,7 @@
 // Troca de tema (D288): alterna entre o escuro (o padrão, D10) e o claro, e guarda a
 // escolha no navegador. O ícone mostra o tema para onde o clique leva: sol no
 // escuro, lua no claro, com o contorno de um virando o outro
-// (src/scripts/theme.ts). O nome acessível troca junto, pelo data-theme do
+// (src/scripts/theme.ts), e a troca é uma mancha que cresce dele (theme-blot.ts, D308). O nome acessível troca junto, pelo data-theme do
 // <html>. Sem JavaScript não há data-theme, e o botão não aparece: a página fica
 // no escuro.
 //
@@ -106,7 +106,7 @@ const rays = Array.from({ length: 8 }, (_, i) => {
     block-size: var(--space-24);
     padding: 0;
     border: 0;
-    border-radius: var(--radius-small);
+    border-radius: var(--radius-inner);
     background: none;
     color: var(--color-text-secondary);
     cursor: pointer;

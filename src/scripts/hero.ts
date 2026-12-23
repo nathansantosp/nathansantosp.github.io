@@ -20,7 +20,8 @@ const SCROLL_TIMELINE = 'animation-timeline: view()';
 
 export function setupHero(section: HTMLElement): void {
   const markScrolled = () => {
-    if (window.scrollY > 2) section.dataset.heroEnter = 'off';
+    if (window.scrollY > 2 || 'langSwitch' in document.documentElement.dataset)
+      section.dataset.heroEnter = 'off';
   };
   markScrolled();
   window.addEventListener('load', markScrolled, { once: true });
