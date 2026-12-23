@@ -13,8 +13,8 @@ import NavLink from './NavLink.astro';
 
 interface Props {
   locale?: Locale;
-  /** Caminho da página sem o prefixo de idioma, para o LangToggle. */
-  path?: string;
+  /** Caminho da página sem o prefixo de idioma, para o LangToggle; um por idioma, se mudar. */
+  path?: string | Record<Locale, string>;
   /** Item atual da navegação. */
   current?: 'cases' | 'about';
   /**

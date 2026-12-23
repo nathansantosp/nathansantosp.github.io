@@ -1,0 +1,27 @@
+---
+// Fundo em halftone de um bloco (pedido do Nathan; sugestão D301;
+// src/scripts/halftone-field.ts): os pontos da hero, com um degradê radial no bloco
+// inteiro. O centro vem de --field-x e --field-y (em %) de quem usa. Decorativo:
+// aria-hidden e atrás do conteúdo. O bloco precisa de position: relative e isolation.
+---
+
+<canvas class="halftone-field" aria-hidden="true" data-halftone-field></canvas>
+
+<script>
+  import { setupHalftoneField } from '../scripts/halftone-field';
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-halftone-field]').forEach(setupHalftoneField);
+</script>
+
+<style>
+  .halftone-field {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    color: var(--color-halftone-field);
+    pointer-events: none;
+  }
+</style>

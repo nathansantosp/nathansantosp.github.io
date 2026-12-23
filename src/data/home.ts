@@ -132,6 +132,15 @@ export const about: Record<Locale, AboutText> = {
   },
 };
 
+/**
+ * O endereço de "Como este portfólio foi feito" (D305), sem o prefixo do idioma: sob
+ * /case/, como os cases, com o título de cada idioma. É o nome do arquivo da página em src/pages/.
+ */
+export const processPath: Record<Locale, string> = {
+  pt: '/case/como-este-portfolio-foi-feito/',
+  en: '/case/how-this-portfolio-was-made/',
+};
+
 export interface FooterText {
   /** Duas linhas, quebra depois da vírgula (D75). A palavra entre colchetes vira <em>. */
   statementLines: [string, string];

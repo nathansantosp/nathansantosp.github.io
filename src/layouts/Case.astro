@@ -53,23 +53,36 @@ interface Props {
   entry: CaseEntry;
   content: CaseContent;
   locale: Locale;
+  /**
+   * D293: uma página com o layout de case que não está na timeline (ex.: "Como este
+   * portfólio foi feito"): o caminho dela em cada idioma e os dados que viriam do item da timeline.
+   * O conteúdo próprio de uma seção entra pelo slot com o
+   * número dela (slot="secao-01"), e um destaque próprio, pelo slot="destaque". Os cases não usam.
+   */
+  page?: { path: Record<Locale, string>; years: string; company: string; role: string };
 }
 
-const { entry, content, locale } = Astro.props;
+const { entry, content, locale, page } = Astro.props;
 
 // D205: as 2 linhas do título da abertura têm de formar o título inteiro.
 if (content.titleLines.join(' ') !== content.title) {
   throw new Error(`Case "${entry.slug}": titleLines não forma o title.`);
 }
+if (!page && !content.feature) {
+  throw new Error(`Case "${entry.slug}": falta a imagem de destaque (feature).`);
+}
 const t = useTranslations(locale);
-const item = timelineItemOf(entry.slug, locale);
-const path = `/case/${entry.slug}/`;
+const item = page ?? timelineItemOf(entry.slug, locale);
+const path = page?.path ?? `/case/${entry.slug}/`;
 const alternates = locales.filter((l) => Boolean(entry.content[l]));
 
 /** Nome da view-timeline de uma âncora do índice (D175). */
 const timelineOf = (id: string) => `--case-index-${id}`;
 
-/** Numeração das seções com título: 01, 02… */
+/**
+ * Numeração das seções com título: 01, 02… A âncora é o nome curto da seção, no
+ * idioma da página (D305): "Aquisição" → #aquisicao, "Acquisition" → #acquisition.
+ */
 let sectionCount = 0;
 const blocks = content.blocks.map((block) => {
   if (block.kind !== 'section') return { block };
@@ -90,6 +103,22 @@ if (new Set(anchors).size !== anchors.length || anchors.includes('')) {
     `Case "${entry.slug}" (${locale}): âncoras repetidas ou vazias: ${anchors.join(', ')}.`,
   );
 }
+
+/** O conteúdo próprio de cada seção (page), pelo slot com o número dela. */
+const own: Record<string, string> = {};
+for (const { id, number } of blocks) {
+  const slot = `secao-${number}`;
+  if (page && id && Astro.slots.has(slot)) own[id] = await Astro.slots.render(slot);
+}
+/** O destaque próprio da página, no lugar da imagem (slot="destaque"). */
+const ownFeature =
+  page && Astro.slots.has('destaque') ? await Astro.slots.render('destaque') : undefined;
+
+/** O que a página mostra logo depois da ficha técnica (slot="depois-da-ficha"). */
+const ownAfterFacts =
+  page && Astro.slots.has('depois-da-ficha')
+    ? await Astro.slots.render('depois-da-ficha')
+    : undefined;
 
 /**
  * Itens do índice (D162, D186, D187): "00 Introdução" (as três linhas de
@@ -112,11 +141,18 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
   title={content.meta.title}
   description={content.meta.description}
   {alternates}
+  paths={page?.path}
   ogType="article"
   image={{ src: content.meta.image, alt: content.meta.imageAlt, width: 1200, height: 630 }}
 >
   <SkipLink />
-  <Header {locale} {path} current="cases" caseSlug={entry.slug} {alternates} />
+  <Header
+    {locale}
+    {path}
+    current={page ? undefined : 'cases'}
+    caseSlug={page ? undefined : entry.slug}
+    {alternates}
+  />
   <main id="conteudo" tabindex="-1">
     <article class="case">
       <header class="case__top grid-bg-host">
@@ -128,7 +164,11 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
             years={item.years}
             company={item.company}
           />
-          <CaseMedia items={[content.feature]} priority wide />
+          {ownFeature ? (
+            <Fragment set:html={ownFeature} />
+          ) : (
+            content.feature && <CaseMedia items={[content.feature]} priority wide />
+          )}
         </div>
       </header>
 
@@ -160,6 +200,7 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
             <CaseRow label={t('case.facts')} id={rows.facts} width="text">
               <CaseFacts facts={content.facts} role={item.role} />
             </CaseRow>
+            {ownAfterFacts && <Fragment set:html={ownAfterFacts} />}
           </div>
         </div>
 
@@ -196,14 +237,16 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
               layout={block.layout}
               {seam}
               {continued}
-            />
+            >
+              {id && own[id] && <Fragment set:html={own[id]} />}
+            </CaseSection>
           );
         })}
         <CaseIndex items={indexItems} />
       </div>
     </article>
   </main>
-  <CaseNav slug={entry.slug} />
+  <CaseNav slug={page ? undefined : entry.slug} />
   <Footer />
   <CursorLabel />
   <ResumeModal />

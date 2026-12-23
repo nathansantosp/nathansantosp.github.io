@@ -56,8 +56,17 @@ const OLD_CASE_SLUGS = [
   'kenoby-psychometric-tests',
 ];
 
+const SITE = 'https://nathansantos.design';
+
+// A página do processo tem um endereço em cada idioma (o processPath do src/data/home.ts), e o
+// sitemap só junta sozinho as páginas com o mesmo caminho (D312).
+const PROCESS_LINKS = [
+  { lang: 'pt-BR', url: `${SITE}/case/como-este-portfolio-foi-feito/` },
+  { lang: 'en', url: `${SITE}/en/case/how-this-portfolio-was-made/` },
+];
+
 export default defineConfig({
-  site: 'https://nathansantos.design',
+  site: SITE,
 
   // Pastas com index.html e URLs terminando em "/", como o GitHub Pages serve.
   trailingSlash: 'always',
@@ -101,6 +110,10 @@ export default defineConfig({
         !/\/404\/?$/.test(page) &&
         !OLD_CASE_SLUGS.some((slug) => new URL(page).pathname === `/${slug}/`),
       i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', en: 'en' } },
+      serialize: (item) =>
+        PROCESS_LINKS.some(({ url }) => url === item.url)
+          ? { ...item, links: PROCESS_LINKS }
+          : item,
     }),
   ],
 });

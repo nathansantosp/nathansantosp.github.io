@@ -1,0 +1,187 @@
+---
+// Slider de versões (pedido do Nathan; sugestão D298; src/scripts/version-slider.ts):
+// três versões da mesma tela numa imagem só, separadas por duas barras. São as barras
+// do slider das capas da timeline (CompareHandle.astro, compare.css, compare.ts), uma
+// por camada: a última versão embaixo, a segunda até a barra da direita e a primeira
+// até a da esquerda. As barras abrem com o scroll até um terço e dois terços, até a
+// pessoa mexer nelas; uma empurra a outra quando encosta.
+//
+// Por cima, a lente da foto do Sobre (Lens.astro): dentro dela, as mesmas versões com o
+// tema invertido, cortadas nas mesmas barras. As imagens invertidas são geradas a partir
+// das capturas (fundo, texto e azul trocados pelos do outro tema).
+//
+// Movimento reduzido (D60): as barras paradas nos terços, sem a lente. Sem JavaScript:
+// só a última versão.
+import type { ImageMetadata } from 'astro';
+import CasePicture from './CasePicture.astro';
+import CompareHandle from './CompareHandle.astro';
+import Lens from './Lens.astro';
+
+interface Version {
+  src: ImageMetadata;
+  /** A mesma imagem, no outro tema. */
+  inverted: ImageMetadata;
+  alt: string;
+}
+
+interface Props {
+  /** Da mais antiga à mais nova. */
+  versions: [Version, Version, Version];
+  /** Nome de cada barra: entre a 1ª e a 2ª versão e entre a 2ª e a 3ª. */
+  bars: [string, string];
+  /** Texto do valor, com {value} no lugar da porcentagem. */
+  valueText: string;
+  /** Legenda da lente. */
+  caption: string;
+}
+
+const { versions, bars, valueText, caption } = Astro.props;
+const [first, second, third] = versions;
+const SIZES = [
+  '(min-width: 120rem) 1376px',
+  '(min-width: 75rem) calc(80vw - 86px)',
+  '(min-width: 48rem) calc(100vw - 48px)',
+  'calc(100vw - 32px)',
+].join(', ');
+const picture = {
+  widths: [640, 960, 1440, 1920, 2560],
+  fallbackWidth: 1440,
+  sizes: SIZES,
+  loading: 'lazy' as const,
+};
+/** Da esquerda para a direita, na ordem do Tab; a primeira fica por cima (z-index). */
+const layers = [
+  { name: 'a', version: first, label: bars[0] },
+  { name: 'b', version: second, label: bars[1] },
+];
+---
+
+<div
+  class="versions"
+  style={`aspect-ratio: ${third.src.width} / ${third.src.height}`}
+  data-versions
+>
+  {layers.map(({ name, version, label }) => (
+    <div class="versions__layer compare" data-version-layer={name}>
+      <div class="compare__clip" data-compare-clip hidden>
+        <div class="compare__inner" data-compare-inner>
+          <CasePicture src={version.src} alt={version.alt} class="versions__img" {...picture} />
+        </div>
+      </div>
+      <CompareHandle {label} {valueText} />
+    </div>
+  ))}
+  <CasePicture src={third.src} alt={third.alt} class="versions__img" {...picture} />
+  <Lens xray {caption}>
+    <div class="versions__view">
+      <CasePicture src={third.inverted} alt="" class="versions__img" {...picture} />
+    </div>
+    {[
+      { name: 'b', version: second },
+      { name: 'a', version: first },
+    ].map(({ name, version }) => (
+      <div class="versions__view versions__view--clip" data-version-view={name}>
+        <div class="versions__view">
+          <CasePicture src={version.inverted} alt="" class="versions__img" {...picture} />
+        </div>
+      </div>
+    ))}
+  </Lens>
+</div>
+
+<script>
+  import { setupVersionSlider } from '../scripts/version-slider';
+
+  document.querySelectorAll<HTMLElement>('[data-versions]').forEach(setupVersionSlider);
+</script>
+
+<style>
+  /* A lente deitada, como a tela que ela mostra (a do Sobre é em pé, como a foto). */
+  .versions {
+    --lens-width: 7.5rem;
+    --lens-height: 5rem;
+
+    position: relative;
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    overflow: hidden;
+    border: var(--line-width) solid var(--color-line);
+    border-radius: var(--radius-small);
+    isolation: isolate;
+    user-select: none;
+    -webkit-user-select: none;
+
+    /* As capturas são escuras nos dois temas, então as barras ficam claras. */
+    --color-text: var(--paper);
+    --color-compare-line: var(--paper-80);
+    --color-compare-shadow: var(--ink-50);
+    /* Quatro vezes a barra das capas (pedido do Nathan). */
+    --compare-line-width: calc(4 * var(--line-width));
+  }
+
+  .versions :global(picture),
+  .versions :global(.versions__img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    -webkit-user-drag: none;
+  }
+
+  .versions__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* As barras por cima da lente: dá para pegar uma mesmo com a lente ali. */
+  .versions__layer :global(.compare__handle) {
+    z-index: calc(var(--layer-lens) + 1);
+    pointer-events: auto;
+  }
+
+  /* Enquanto uma barra anda na mão da pessoa, a lente sai da frente. */
+  .versions:has(:global(.compare__handle[data-dragging])) :global(.lens) {
+    opacity: 0;
+  }
+
+  /* A primeira versão por cima da segunda, e as duas por cima da última. */
+  .versions__layer :global(.compare__clip) {
+    z-index: 1;
+  }
+
+  .versions__layer[data-version-layer='a'] :global(.compare__clip) {
+    z-index: 2;
+  }
+
+  /* Na lente, a mesma pilha: cada recorte anda com a barra dele (version-slider.ts). */
+  .versions__view {
+    position: absolute;
+    inset: 0;
+  }
+
+  .versions__view--clip {
+    overflow: hidden;
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  .versions__view--clip > .versions__view {
+    transform: translate3d(100%, 0, 0);
+  }
+
+  @media (min-width: 48rem) {
+    .versions {
+      --lens-width: 13.5rem;
+      --lens-height: 9rem;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .versions {
+      --lens-width: clamp(15rem, 20vw, 24rem);
+      --lens-height: calc(var(--lens-width) * 2 / 3);
+
+      grid-column: 2 / -1;
+    }
+  }
+</style>

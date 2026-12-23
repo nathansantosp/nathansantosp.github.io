@@ -190,6 +190,8 @@ const group = media.filter((item) => item.type !== 'strip');
     {strips.map((strip) => (
       <CaseStrip label={strip.label} items={strip.items} />
     ))}
+    {/* D293: conteúdo próprio da página, dentro do grid da seção. Os cases não usam. */}
+    <slot />
   </div>
 </section>
 

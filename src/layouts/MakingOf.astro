@@ -1,0 +1,681 @@
+---
+// "Como este portfólio foi feito" (D293, no ar desde a D312), nos dois idiomas:
+// src/pages/case/como-este-portfolio-foi-feito.astro (PT) e
+// src/pages/en/case/how-this-portfolio-was-made.astro (EN) chamam este layout. A faixa
+// antes do rodapé da home (ProcessBand.astro) leva até ela. Os textos estão em
+// src/data/making-of.ts.
+//
+// O layout é o de um case (layouts/Case.astro): abertura, destaque, números, contexto,
+// ficha, seções com índice e a faixa do próximo case. Aqui fica só o que os cases não
+// têm: a conversa depois da ficha técnica e, dentro das seções, a pasta (01), as etapas e a
+// tabela dos agentes (03), o slider de versões da hero (04), o styleguide e o kit (05). No
+// desktop, nas colunas 2 a 5 (a 1 é do índice); a tabela, nas 3 a 5.
+//
+// O styleguide da seção 05 é montado com os tokens e os componentes de verdade, então
+// acompanha o tema, o idioma e qualquer mudança neles.
+import BigNumber from '../components/BigNumber.astro';
+import Button from '../components/Button.astro';
+import CaseMedia from '../components/CaseMedia.astro';
+import CaseStrip from '../components/CaseStrip.astro';
+import CaseTicker from '../components/CaseTicker.astro';
+import HalftoneField from '../components/HalftoneField.astro';
+import HomeStack from '../components/HomeStack.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import MessageToScreen from '../components/MessageToScreen.astro';
+import Tag from '../components/Tag.astro';
+import TextLink from '../components/TextLink.astro';
+import VersionSlider from '../components/VersionSlider.astro';
+import { makingOf } from '../data/making-of';
+import type { CaseEntry } from '../data/cases/types';
+import { processPath } from '../data/home';
+import { anchorOf, getLocale, useTranslations } from '../i18n/ui';
+import Case from '../layouts/Case.astro';
+
+const locale = getLocale(Astro.currentLocale);
+const { content, own, years, company, role } = makingOf[locale];
+const t = useTranslations(locale);
+const videoLabels = { playing: t('case.video.playing'), paused: t('case.video.paused') };
+const { conversation, plan, agents, hero, changes, styleguide: sg, kit } = own;
+const entry: CaseEntry = {
+  slug: 'como-este-portfolio-foi-feito',
+  content: { pt: makingOf.pt.content, en: makingOf.en.content },
+};
+
+const colors = [
+  { name: 'ink', hex: '#111111' },
+  { name: 'paper', hex: '#F3F3FF' },
+  { name: 'accent', hex: '#0000FF' },
+  { name: 'black', hex: '#000000' },
+  { name: 'white', hex: '#FFFFFF' },
+];
+const spaces = [4, 8, 16, 24, 32, 48, 64, 80, 96, 128];
+const headings = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p'];
+const weights = [400, 600, 700, 900];
+/** A âncora da última seção ("O que ficou pronto"), para o link de exemplo do kit. */
+const lastSection = anchorOf(
+  content.blocks.findLast((block) => block.kind === 'section')?.indexLabel ?? '',
+);
+const stagger = (index: number) =>
+  index ? `--reveal-delay: calc(var(--enter-stagger) * ${index})` : undefined;
+---
+
+<Case {entry} {content} {locale} page={{ path: processPath, years, company, role }}>
+  <HomeStack slot="destaque" {locale} {...own.stack} />
+
+  <MessageToScreen slot="depois-da-ficha" {...conversation} {videoLabels} />
+
+  <Fragment slot="secao-01">
+    {own.folder.map((group, index) => (
+      <div class="making-half grid-bg-text" data-grid-edge style={stagger(index)} data-reveal>
+        <h3 class="making-label text-label">{group.label}</h3>
+        <dl class="making-list">
+          {group.items.map((item) => (
+            <div class="making-list__item">
+              <dt>{item.name}</dt>
+              <dd>{item.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ))}
+  </Fragment>
+
+  <Fragment slot="secao-03">
+    <ol
+      class="making-stages grid-bg-text"
+      role="list"
+      aria-label={plan.label}
+      data-grid-edge
+      data-reveal
+    >
+      {plan.stages.map((stage, index) => (
+        <li>
+          <span class="making-stages__number" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <span>{stage}</span>
+        </li>
+      ))}
+    </ol>
+
+    <table class="making-agents grid-bg-text" aria-label={agents.label} data-grid-edge data-reveal>
+      <thead>
+        <tr>
+          {agents.head.map((name) => (
+            <th class="text-label" scope="col">
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {agents.rows.map((row) => (
+          <tr>
+            <th scope="row">{row.name}</th>
+            <td>{row.scope}</td>
+            <td>{row.effort}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </Fragment>
+
+  <Fragment slot="secao-04">
+    <VersionSlider {...hero} />
+    <CaseMedia items={changes} />
+  </Fragment>
+
+  <Fragment slot="secao-05">
+    <div class="making-item" data-grid-edge>
+      <h3 class="visually-hidden">{sg.name}</h3>
+      <div class="making-board">
+        <div class="making-tile making-tile--wide making-tile--flush" data-reveal>
+          <h4 class="visually-hidden">{sg.colors}</h4>
+          <ul class="making-colors" role="list">
+            {colors.map(({ name, hex }) => (
+              <li style={`--swatch: var(--${name})`} data-swatch={name}>
+                <strong>{hex}</strong>
+                <span class="text-small">--{name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <CaseStrip label={sg.strip} panels={4} class="making-strip">
+      <div class="making-tile making-panel" slot="painel-1">
+        <HalftoneField />
+        <h4 class="making-label text-label">{sg.type}</h4>
+        <p class="making-aa" aria-hidden="true">
+          <span class="display-xxl">Aa</span>
+        </p>
+        <p class="text-h5">Titillium Web</p>
+        <ul class="making-weights" role="list">
+          {sg.weights.map((weight, index) => (
+            <li style={`font-weight: ${weights[index]}`}>{weight}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="making-tile making-panel" slot="painel-2">
+        <HalftoneField />
+        <h4 class="making-label text-label">{sg.scale}</h4>
+        <ul class="making-scale" role="list">
+          {headings.map((name) => (
+            <li>
+              <span class="text-small text-tertiary">{name}</span>
+              <span class={`text-${name}`}>{sg.sample}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="making-tile making-panel" slot="painel-3">
+        <HalftoneField />
+        <h4 class="making-label text-label">{sg.space}</h4>
+        <ul class="making-spaces" role="list">
+          {spaces.map((space) => (
+            <li>
+              <span class="text-small">{space}px</span>
+              <span class="making-spaces__bar" style={`inline-size: ${(space / 128) * 100}%`} />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="making-tile making-panel" slot="painel-4">
+        <HalftoneField />
+        <h4 class="making-label text-label">{sg.grid}</h4>
+        <ul class="making-grids" role="list">
+          {sg.grids.map(({ columns, text }) => (
+            <li>
+              <span class="text-small">
+                {text} · {columns}
+              </span>
+              <span
+                class="making-grids__columns"
+                style={`--columns: ${columns}`}
+                aria-hidden="true"
+              >
+                {Array.from({ length: columns }, () => (
+                  <span />
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </CaseStrip>
+
+    <div class="making-item" data-grid-edge>
+      <div class="making-board">
+        <div class="making-tile making-tile--wide" data-reveal>
+          <h4 class="making-label text-label">{sg.components}</h4>
+          {/* Só para ver: inert tira os componentes do Tab, do clique e do leitor de tela. */}
+          <p class="visually-hidden">{sg.componentsAlt}</p>
+          <div class="making-components" inert>
+            <Logo size="large" />
+            <Button arrow>{sg.button}</Button>
+            <TextLink href={`#${lastSection}`} arrow>
+              {sg.link}
+            </TextLink>
+            <div class="making-components__row">
+              <Tag kind="sector">{sg.tags[0]}</Tag>
+              <Tag kind="skill">{sg.tags[1]}</Tag>
+            </div>
+            <div class="making-components__row">
+              <Icon />
+              <Icon direction="up-right" />
+              <Icon name="download" />
+              <Icon name="plus" />
+              <Icon name="close" />
+            </div>
+            <span class="spec-label">h4 · 37/40 · 600</span>
+            <BigNumber value={sg.number.name} size="s" enter={false}>
+              {sg.number.text}
+            </BigNumber>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="visually-hidden">{kit.name}</h3>
+    <CaseMedia items={kit.media} />
+    <div class="making-mural" data-grid-edge>
+      <CaseTicker label={kit.mural.label} rows={kit.mural.rows} />
+    </div>
+  </Fragment>
+</Case>
+
+<style>
+  .making-item,
+  .making-half,
+  .making-stages,
+  .making-agents {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .making-label {
+    display: block;
+    margin-block-end: var(--space-8);
+    color: var(--color-text-tertiary);
+  }
+
+  /* Pasta: um item por linha, com um fio acima. */
+  .making-list {
+    display: grid;
+    margin: 0;
+  }
+
+  .making-list__item {
+    display: grid;
+    gap: var(--space-4) var(--grid-gap);
+    padding-block: var(--space-16);
+    border-block-start: var(--line-width) solid var(--color-line);
+  }
+
+  .making-list dt {
+    font-weight: var(--weight-semibold);
+  }
+
+  .making-list dd {
+    margin: 0;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  /* A tabela dos agentes: um fio acima de cada linha; o esforço numa coluna curta. */
+  .making-agents {
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  .making-agents :is(th, td) {
+    padding: var(--space-16) var(--space-8) var(--space-16) 0;
+    border-block-end: var(--line-width) solid var(--color-line);
+    color: var(--color-text-secondary);
+    text-align: start;
+    vertical-align: top;
+    text-wrap: pretty;
+  }
+
+  .making-agents thead th {
+    padding-block-start: 0;
+    color: var(--color-text-tertiary);
+  }
+
+  .making-agents tbody th {
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+  }
+
+  .making-agents :is(th, td):last-child {
+    padding-inline-end: 0;
+    white-space: nowrap;
+  }
+
+  /* As etapas do plano: uma linha com um ponto por etapa. */
+  .making-stages {
+    display: grid;
+    row-gap: var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .making-stages li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding-inline-start: var(--space-24);
+    color: var(--color-text-secondary);
+  }
+
+  .making-stages li::before,
+  .making-stages li::after {
+    position: absolute;
+    inset-inline-start: 0;
+    content: '';
+  }
+
+  .making-stages li::before {
+    inset-block: var(--space-12) calc((var(--space-24) + var(--space-12)) * -1);
+    inset-inline-start: calc(var(--space-4) - var(--line-width) / 2);
+    inline-size: var(--line-width);
+    background: var(--color-line);
+  }
+
+  .making-stages li:last-child::before {
+    display: none;
+  }
+
+  .making-stages li::after {
+    inset-block-start: var(--space-8);
+    inline-size: var(--space-8);
+    block-size: var(--space-8);
+    border-radius: 50%;
+    background: var(--color-text);
+  }
+
+  .making-stages__number {
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* O styleguide em blocos. */
+  .making-board {
+    display: grid;
+    gap: var(--grid-gap);
+  }
+
+  .making-tile {
+    display: grid;
+    align-content: start;
+    min-inline-size: 0;
+    padding: var(--space-24);
+    border: var(--line-width) solid var(--color-line);
+    border-radius: var(--radius-small);
+    background: var(--color-bg);
+    container-type: inline-size;
+  }
+
+  /* Os quatro blocos na faixa presa (CaseStrip): altos no celular e deitados do tablet em
+   * diante, com pouco mais de um na tela. */
+  :global(.making-strip) {
+    --case-strip-fit: 1.15;
+    --strip-ratio: 1.55;
+  }
+
+  .making-panel {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    --field-x: 72%;
+    --field-y: 64%;
+  }
+
+  /* Celular deitado: o conteúdo encolhe para caber na altura. */
+  @media (max-height: 30rem) {
+    .making-panel > * {
+      zoom: 0.55;
+    }
+  }
+
+  /* A faixa anda para o lado: a seção corta o que sai da tela. */
+  :global(.case-section:has(> .case-section__grid > .making-strip)) {
+    overflow-x: clip;
+  }
+
+  /* O mural do kit, com as peças encostadas, como na montagem acima dele. Vai de borda a
+   * borda da tela; no desktop, começa na linha do índice (a borda direita da coluna 1). */
+  .making-mural {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    margin-block-start: var(--space-16);
+    margin-inline: calc(50cqi - 50vw);
+    border-block: var(--line-width) solid var(--color-line);
+  }
+
+  .making-mural :global(.ticker) {
+    --grid-gap: 0px;
+  }
+
+  /* A peça nunca encolhe pela altura da tela, então as filas sempre cobrem a largura. */
+  .making-mural :global(.ticker__row) {
+    --ticker-item: var(--ticker-item-column);
+  }
+
+  .making-mural :global(.ticker__item) {
+    border-radius: 0;
+  }
+
+  .making-tile > .making-label {
+    margin-block-end: var(--space-24);
+  }
+
+  .making-tile--flush {
+    padding: 0;
+    overflow: clip;
+  }
+
+  .making-tile ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .making-colors li {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    padding: var(--space-24);
+    background: var(--swatch);
+    color: var(--paper);
+  }
+
+  .making-colors [data-swatch='paper'],
+  .making-colors [data-swatch='white'] {
+    color: var(--ink);
+  }
+
+  .making-aa {
+    margin-block: var(--space-8) var(--space-32);
+  }
+
+  /* Na largura do bloco: o "Aa" ocupa o espaço ao lado da escala. */
+  .making-aa .display-xxl {
+    font-size: min(48cqi, 18rem);
+    font-weight: var(--weight-bold);
+  }
+
+  .making-tile .making-weights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-24);
+    margin-block-start: var(--space-8);
+  }
+
+  /* No cartão da faixa, cada lista ocupa a altura toda. A frase fica numa linha só, e
+   * no tablet e no celular os tamanhos maiores são cortados na borda do cartão. */
+  .making-scale {
+    display: grid;
+    align-content: space-between;
+  }
+
+  .making-scale li {
+    display: grid;
+    grid-template-columns: var(--space-32) minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .making-scale span {
+    text-wrap: nowrap;
+  }
+
+  .making-spaces {
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .making-spaces li {
+    display: grid;
+    grid-template-columns: var(--space-64) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  /* Barras na proporção umas das outras: a de 128px ocupa a largura toda. */
+  .making-spaces__bar {
+    block-size: var(--space-16);
+    background: var(--color-text);
+  }
+
+  .making-grids {
+    display: grid;
+    gap: var(--space-24);
+  }
+
+  .making-grids li {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .making-grids__columns {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  .making-grids__columns span {
+    block-size: 100%;
+    background: var(--color-fill);
+  }
+
+  .making-components {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-32) var(--space-48);
+  }
+
+  .making-components__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+  }
+
+  /* Uma borda fina nas capturas: as escuras não se perdem no fundo escuro, nem as
+   * claras no claro. */
+  :global(.case-section .case-media__item--bare .case-media__img) {
+    border: var(--line-width) solid var(--color-line);
+  }
+
+  @media (max-width: 22.5rem) {
+    .making-panel {
+      padding-inline: var(--space-16);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .making-agents :is(th, td):not(:last-child) {
+      padding-inline-end: var(--space-16);
+    }
+
+    :global(.making-strip) {
+      --case-strip-fit: 1.3;
+      --strip-ratio: 0.82;
+    }
+
+    .making-half {
+      grid-column: span 2;
+    }
+
+    .making-board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .making-tile--wide {
+      grid-column: 1 / -1;
+    }
+
+    .making-colors {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .making-colors li {
+      flex-direction: column;
+      align-items: start;
+      justify-content: end;
+      min-block-size: var(--space-200);
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .making-mural {
+      grid-column: 2 / -1;
+      /* Logo depois da linha, como o corte da faixa (CaseStrip). */
+      margin-inline-start: calc(2.5 * var(--line-width) - var(--grid-gap));
+    }
+
+    :global(.making-strip) {
+      --case-strip-fit: 1.5;
+      --strip-ratio: 0.76;
+    }
+
+    /* O cartão da escala é mais largo, para a frase caber inteira no maior tamanho. O que
+     * ele tem a mais entra também no quanto a faixa anda (--strip-travel, CaseStrip). */
+    :global(.case-strip.making-strip) {
+      --making-scale-extra: max(0px, 54rem - var(--strip-item));
+      --strip-travel: calc(
+        var(--strip-count) * (var(--strip-item) + var(--grid-gap)) - var(--grid-gap) -
+          var(--strip-width) + var(--making-scale-extra)
+      );
+    }
+
+    :global(.making-strip .case-strip__item:nth-child(2)) {
+      flex-basis: calc(var(--strip-item) + var(--making-scale-extra));
+      inline-size: calc(var(--strip-item) + var(--making-scale-extra));
+      block-size: calc(var(--strip-item) * var(--strip-ratio));
+      aspect-ratio: auto;
+    }
+
+    .making-item,
+    .making-stages {
+      grid-column: 2 / -1;
+    }
+
+    /* A tabela alinhada ao texto da seção, a partir da coluna 3. */
+    .making-agents {
+      grid-column: 3 / -1;
+      table-layout: fixed;
+    }
+
+    .making-agents th:first-child {
+      inline-size: 30%;
+    }
+
+    .making-agents th:last-child {
+      inline-size: 18%;
+    }
+
+    .making-half {
+      grid-column: 2 / span 2;
+    }
+
+    .making-half + .making-half {
+      grid-column: 4 / span 2;
+    }
+
+    /* As sete etapas na horizontal, com a linha entre os pontos. */
+    .making-stages {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      column-gap: var(--space-16);
+    }
+
+    .making-stages li {
+      padding-inline-start: 0;
+      padding-block-start: var(--space-24);
+    }
+
+    .making-stages li::before {
+      inset-block: calc(var(--space-4) - var(--line-width) / 2) auto;
+      inset-inline: 0 calc(var(--space-16) * -1);
+      inline-size: auto;
+      block-size: var(--line-width);
+    }
+
+    .making-stages li::after {
+      inset-block-start: 0;
+    }
+  }
+</style>

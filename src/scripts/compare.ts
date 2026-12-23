@@ -27,6 +27,10 @@ export interface CompareOptions {
   onInteract?: () => void;
   /** O anfitrião mudou de largura (depois de medir). */
   onResize?: (width: number) => void;
+  /** A barra andou: a posição dela e a largura do anfitrião (px). */
+  onMove?: (px: number, width: number) => void;
+  /** A pessoa moveu a barra (arrasto ou teclado): a posição nova (px). */
+  onDrag?: (px: number) => void;
 }
 
 export interface CompareHandle {
@@ -38,6 +42,8 @@ export interface CompareHandle {
   setActive(on: boolean): void;
   /** O lado raio-x está pronto: o controle aparece. */
   setReady(): void;
+  /** Leva a barra direto à posição (px) e conta como interação da pessoa. */
+  place(px: number): void;
   /** Largura do anfitrião (px), do ResizeObserver. */
   readonly width: number;
   /** A pessoa já mexeu desde o último reset. */
@@ -84,6 +90,7 @@ export function setupCompare(
     clip.style.transform = `translate3d(${v - width}px, 0, 0)`;
     inner.style.transform = `translate3d(${width - v}px, 0, 0)`;
     handle.style.transform = `translate3d(${v}px, 0, 0)`;
+    options.onMove?.(v, width);
     // O ícone não sai da capa: perto das bordas, ele anda para dentro.
     const edge = knobHalf + KNOB_PAD;
     const shift = Math.max(0, edge - v) - Math.max(0, v - (width - edge));
@@ -165,6 +172,7 @@ export function setupCompare(
       interact();
       target = clamp(startValue + dx);
       set(target);
+      options.onDrag?.(target);
     },
     { passive: true },
   );
@@ -199,6 +207,7 @@ export function setupCompare(
     interact();
     target = clamp(next);
     set(target);
+    options.onDrag?.(target);
   });
 
   // ── Medidas ───────────────────────────────────────────────────────────
@@ -249,6 +258,11 @@ export function setupCompare(
       window.requestAnimationFrame(() => {
         handle.dataset.ready = '';
       });
+    },
+    place(px) {
+      interact();
+      target = clamp(px);
+      set(target);
     },
     get width() {
       return width;

@@ -1,0 +1,182 @@
+---
+// Faixa do processo (D305 a D307), entre o Sobre e o rodapé da home: leva à página "Como
+// este portfólio foi feito". A referência é a faixa de próximo case (CaseNav.astro): a
+// linha pequena em cima, o mesmo display-s e os mesmos espaços. O texto fica à esquerda e a
+// seta ↗ na linha do título, no mesmo link, que ocupa a altura da faixa: à direita até o
+// tablet e, no desktop, no começo da coluna 4, como os links do rodapé. O fundo é o da
+// página, com uma borda na cor do grid em cima e embaixo, de lado a lado da tela. A borda
+// fica por fora do palco da tinta, que mede só o conteúdo.
+//
+// Mancha de tinta (src/scripts/ink-band.ts e hero-ink.ts, D284): a gota segue o mouse em
+// cima da faixa e, sem ele, não aparece. Dentro dela aparece a planta da faixa: as colunas
+// do grid, o texto e a seta, cada um com a caixa e a especificação lida do código (a linha
+// pequena, só o texto: data-spec-plain). Toque, movimento reduzido, sem WebGL2 ou sem
+// JavaScript: a faixa normal, sem tinta. Com o foco do teclado no link, a tinta sai, para o
+// contorno do foco ficar inteiro.
+//
+// As linhas da planta (data-ink-grid) usam as classes do GridBackground, sem o script
+// dele: ficam transparentes, só a tinta as lê, e o fundo de grid da página continua
+// terminando no Sobre (D112).
+import { processPath } from '../../data/home';
+import { getLocale, localePath, useTranslations, withBase } from '../../i18n/ui';
+import '../../styles/hero-fx.css';
+import Icon from '../Icon.astro';
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const columns = [1, 2, 3, 4, 5];
+---
+
+<aside class="process-band" aria-label={t('process.label')}>
+  <div class="process-band__stage grid-bg-host" data-hero-fx data-ink-band>
+    <div class="grid-bg" aria-hidden="true" data-ink-grid>
+      <div class="grid-bg__cols">
+        {columns.map(() => (
+          <span class="grid-bg__col" />
+        ))}
+      </div>
+      <div class="process-band__lines" data-grid-lines>
+        <span class="grid-line"></span>
+        <span class="grid-line process-band__line--end"></span>
+      </div>
+    </div>
+    <div class="grid">
+      <a
+        class="process-band__link"
+        href={withBase(localePath(locale, processPath[locale]))}
+        data-track="Abrir processo"
+        data-track-local="faixa"
+      >
+        <span class="process-band__meta text-small text-secondary" data-spec="meta" data-spec-plain>
+          {t('process.meta')}
+        </span>
+        <span class="display-s process-band__title" data-spec="title">
+          {t('process.title')}
+        </span>
+        <span class="display-s process-band__icon" data-spec="icon">
+          <Icon direction="up-right" />
+        </span>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<script>
+  import { setupInkBand } from '../../scripts/ink-band';
+
+  const band = document.querySelector<HTMLElement>('[data-ink-band]');
+  if (band) setupInkBand(band);
+</script>
+
+<style>
+  .process-band {
+    background: var(--color-bg);
+    border-block: var(--line-width) solid var(--color-grid-line);
+  }
+
+  .process-band__stage {
+    /* A gota acompanha a altura da faixa, menor que a do hero. */
+    --hero-ink-radius: clamp(var(--space-48), 7vw, var(--space-128));
+    --process-band-space: var(--space-48);
+    /* Da linha pequena ao título: a linha do grid passa no meio. */
+    --process-band-gap: var(--space-24);
+  }
+
+  .process-band__link {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--process-band-gap) var(--space-24);
+    padding-block: var(--process-band-space);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .process-band__meta {
+    grid-column: 1 / -1;
+    justify-self: start;
+    transition: color var(--duration-short) var(--ease-standard);
+  }
+
+  .process-band__link:hover .process-band__meta,
+  .process-band__link:focus-visible .process-band__meta {
+    color: var(--color-text);
+  }
+
+  .process-band__title {
+    --spec-name: display-s;
+
+    justify-self: start;
+    min-inline-size: 0;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .process-band__icon {
+    display: flex;
+  }
+
+  /* As duas linhas da planta, acima e abaixo do título; a linha pequena fica fora delas. */
+  .process-band__lines {
+    position: absolute;
+    inset-block-start: calc(
+      var(--process-band-space) + var(--text-small-leading) + var(--process-band-gap) -
+        var(--space-12)
+    );
+    inset-block-end: calc(var(--process-band-space) - var(--space-12));
+    inset-inline: 0;
+  }
+
+  .process-band__line--end {
+    inset-block: auto 0;
+  }
+
+  /* A etiqueta da seta alinha pelo fim: não sai da faixa. */
+  .process-band :global([data-spec='icon'] .hero-inspect__label) {
+    inset-inline: auto 0;
+  }
+
+  /* O contorno do foco passa da faixa, que corta o que sai dela (hero-fx.css). */
+  .process-band__stage:has(:focus-visible) {
+    overflow: visible;
+  }
+
+  .process-band__stage:has(:focus-visible) :global(.hero-ink) {
+    visibility: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .process-band__stage {
+      --process-band-space: var(--space-80);
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .process-band__stage {
+      --process-band-space: var(--space-128);
+    }
+
+    /* D307: as colunas do grid, para a seta começar na 4, como os links do rodapé. */
+    .process-band__link {
+      grid-template-columns: subgrid;
+      column-gap: normal;
+    }
+
+    .process-band__title {
+      grid-column: 1 / span 3;
+    }
+
+    .process-band__icon {
+      grid-column: 4 / -1;
+      justify-self: start;
+      /* O desenho tem um respiro dentro do quadro: 1/6 a menos (8px em 48px) põe o traço
+         na coluna, junto do texto dos links. */
+      margin-inline-start: calc(var(--icon-size) / -6);
+    }
+
+    .process-band :global([data-spec='icon'] .hero-inspect__label) {
+      inset-inline: 0 auto;
+    }
+  }
+</style>

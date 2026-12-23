@@ -19,8 +19,8 @@ import NavLink from './NavLink.astro';
 interface Props {
   /** Idioma da página. Padrão: o da rota. */
   locale?: Locale;
-  /** Caminho da página sem o prefixo de idioma, como '/' ou '/case/x/'. */
-  path?: string;
+  /** Caminho da página sem o prefixo de idioma, como '/' ou '/case/x/'; um por idioma, se mudar (D305). */
+  path?: string | Record<Locale, string>;
   /**
    * Idiomas em que esta página existe. Os outros levam à home do idioma (ex.: um
    * case ainda sem a versão num idioma leva à home dele). Padrão: todos.
@@ -30,12 +30,13 @@ interface Props {
 
 const { locale = getLocale(Astro.currentLocale), path = '/', alternates = locales } = Astro.props;
 const t = useTranslations(locale);
+const pathIn = (l: Locale) => (typeof path === 'string' ? path : path[l]);
 ---
 
 <nav class="lang-toggle" aria-label={t('lang.label')}>
   {locales.map((l) => (
     <NavLink
-      href={withBase(localePath(l, alternates.includes(l) ? path : '/'))}
+      href={withBase(localePath(l, alternates.includes(l) ? pathIn(l) : '/'))}
       current={l === locale ? 'true' : false}
       lang={htmlLang[l]}
       hreflang={htmlLang[l]}

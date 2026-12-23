@@ -23,12 +23,15 @@
 // reduzido: troca de página normal. Sem JavaScript: links comuns.
 import Icon from './Icon.astro';
 import { casesIn } from '../data/cases';
-import { caseNeighbors, type CaseNeighbor } from '../data/home';
+import { caseNeighbors, timelineIn, type CaseNeighbor } from '../data/home';
 import { getLocale, localePath, useTranslations, withBase } from '../i18n/ui';
 
 interface Props {
-  /** O slug do case desta página, igual ao anchor dele na timeline (D45). */
-  slug: string;
+  /**
+   * O slug do case desta página, igual ao anchor dele na timeline (D45). Sem ele (página
+   * com o layout de case, fora da timeline, D293), a faixa leva ao primeiro case.
+   */
+  slug?: string;
   /** Mostra também os vizinhos ainda sem página (só no styleguide). Padrão: false. */
   unpublished?: boolean;
 }
@@ -39,7 +42,12 @@ const t = useTranslations(locale);
 const published = new Set(casesIn(locale).map(({ entry }) => entry.slug));
 const live = (neighbor?: CaseNeighbor) =>
   neighbor && (unpublished || published.has(neighbor.item.anchor)) ? neighbor : undefined;
-const neighbors = caseNeighbors(slug, locale);
+const first = timelineIn(locale).find((item): item is CaseNeighbor['item'] =>
+  Boolean(item.caseHref),
+);
+const neighbors: ReturnType<typeof caseNeighbors> = slug
+  ? caseNeighbors(slug, locale)
+  : { next: first && { item: first, year: first.years.split('—')[0]?.trim() ?? first.years } };
 const prev = live(neighbors.prev);
 const next = live(neighbors.next);
 

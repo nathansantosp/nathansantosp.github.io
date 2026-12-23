@@ -41,6 +41,11 @@ export interface HeroInk {
   refresh(): void;
 }
 
+export interface InkOptions {
+  /** Seção baixa (a faixa do processo): grades menores, na proporção da altura. */
+  low?: boolean;
+}
+
 export interface InkSources {
   /** O grid da seção com o texto original. */
   text: HTMLElement;
@@ -87,6 +92,9 @@ const JETS = 7;
 const SPLASH = 1500; // px/s
 /** Elementos com posição própria na planta (o hero tem 4). */
 const MAX_PARTS = 6;
+/** Lado menor (px) em que uma seção baixa (InkOptions.low) usa as grades inteiras: abaixo
+ * dele, usa menos células, do mesmo tamanho das do hero. */
+const FULL_SIDE = 900;
 /** Traço das letras do nome na planta, em px. */
 const OUTLINE = 2;
 
@@ -310,6 +318,7 @@ export async function createHeroInk(
   grid: HTMLElement | null,
   sources: InkSources,
   onLost: (forGood: boolean) => void,
+  { low = false }: InkOptions = {},
 ): Promise<HeroInk | 'lost' | null> {
   const canvas = document.createElement('canvas');
   canvas.className = 'hero-ink';
@@ -448,8 +457,10 @@ export async function createHeroInk(
     }
   };
   const gridOf = (short: number): [number, number] => {
-    const side = Math.min(short, Math.min(width, height));
-    const scale = side / Math.min(width, height);
+    const least = Math.min(width, height);
+    const share = low ? Math.min(1, least / FULL_SIDE) : 1;
+    const side = Math.min(Math.round(short * share), least);
+    const scale = side / least;
     return [Math.round(width * scale), Math.round(height * scale)];
   };
 
@@ -620,6 +631,24 @@ export async function createHeroInk(
 
       write(original, shiftX, shiftY, original.hasAttribute('data-spec-hug'));
 
+      // Os ícones: o mesmo desenho do SVG, no lugar e no traço dele.
+      for (const icon of original.querySelectorAll('svg')) {
+        const at = icon.getBoundingClientRect();
+        const grid = icon.viewBox.baseVal;
+        if (!at.width || !grid.width) continue;
+        const line = getComputedStyle(icon);
+        ctx.save();
+        ctx.translate(at.left - host.left - shiftX, at.top - host.top - shiftY);
+        ctx.scale(at.width / grid.width, at.height / grid.height);
+        ctx.strokeStyle = mark(1);
+        ctx.lineWidth = Number.parseFloat(line.strokeWidth) || 1;
+        ctx.lineCap = line.strokeLinecap as CanvasLineCap;
+        ctx.lineJoin = line.strokeLinejoin as CanvasLineJoin;
+        for (const shape of icon.querySelectorAll('path'))
+          ctx.stroke(new Path2D(shape.getAttribute('d') ?? ''));
+        ctx.restore();
+      }
+
       // A caixa e a etiqueta (clara, com o texto vazado).
       const rect = box.getBoundingClientRect();
       const left = rect.left - host.left - copyX;
@@ -631,7 +660,9 @@ export async function createHeroInk(
       const y2 = px(top + rect.height);
       ctx.strokeStyle = mark(1);
       ctx.lineWidth = thick;
-      ctx.strokeRect(x1 + thick / 2, y1 + thick / 2, x2 - x1, y2 - y1);
+      // data-spec-plain: só o texto, sem a caixa.
+      if (!original.hasAttribute('data-spec-plain'))
+        ctx.strokeRect(x1 + thick / 2, y1 + thick / 2, x2 - x1, y2 - y1);
       const area: Part['box'] = [left - 4, top - 4, left + rect.width + 4, top + rect.height + 4];
       const label = box.querySelector<HTMLElement>('.hero-inspect__label');
       if (label) {

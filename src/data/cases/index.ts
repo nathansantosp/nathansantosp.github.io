@@ -46,7 +46,7 @@ function mediaShape(media: CaseMedia | CaseTickerItem): unknown {
  */
 function caseShape(content: CaseContent): string {
   return JSON.stringify({
-    feature: mediaShape(content.feature),
+    feature: content.feature && mediaShape(content.feature),
     numbers: content.numbers.map((number) =>
       Array.isArray(number.value) ? number.value.length : 1,
     ),

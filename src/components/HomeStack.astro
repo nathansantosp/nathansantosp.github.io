@@ -1,0 +1,306 @@
+---
+// Pilha 3D das seções da home (pedido do Nathan; src/scripts/home-stack.ts), no
+// lugar da imagem de destaque de "Como este portfólio foi feito". Quatro seções
+// (hero, chamada, timeline e sobre), cada uma no tema escuro e no claro,
+// intercaladas: 8 telas em projeção isométrica (3D sem perspectiva), espalhadas
+// por igual da esquerda à direita da página.
+//
+// Scroll: o painel, do tamanho da tela, fica preso no topo por
+// --home-stack-screens alturas de tela. As telas se juntam no centro e giram até
+// ficar de frente, na maior largura que cabe, só com a primeira à vista.
+//
+// Giro: com o mouse ou o dedo, em qualquer momento. O scroll continua mandando:
+// ao descer, o giro da pessoa volta ao ponto de origem junto com a pilha. No
+// celular, o gesto vertical rola a página e o horizontal gira. No teclado, as
+// setas giram e Home volta à posição inicial.
+//
+// Cada tela leva um traço fino e uma sombra, para se separar do fundo e da tela
+// de trás (as escuras somem no tema escuro sem eles).
+//
+// Movimento reduzido (D60): a pilha aberta e parada, sem prender, e o giro
+// continua, sem inércia. Sem JavaScript: só a primeira tela, de frente.
+import { getImage } from 'astro:assets';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  /** O que a pilha mostra (nome da imagem para leitor de tela). */
+  alt: string;
+  /** Nome do controle de giro. */
+  label: string;
+  /** Valor do controle, com {y} (giro) e {x} (inclinação) em graus. */
+  value: string;
+  /** Texto do cursor e do aviso no toque. */
+  hint: string;
+}
+
+const { locale, alt, label, value, hint } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/making-of/pilha/*.webp', {
+  eager: true,
+});
+const fileOf = (name: string) => {
+  const file = files[`../assets/making-of/pilha/${name}.webp`];
+  if (!file) throw new Error(`HomeStack: falta a imagem ${name}.webp`);
+  return file.default;
+};
+const avifSet = async (src: ImageMetadata, widths: number[]) =>
+  (
+    await Promise.all(
+      widths.map(async (width) => {
+        const image = await getImage({ src, format: 'avif', width });
+        return `${image.src} ${width}w`;
+      }),
+    )
+  ).join(', ');
+
+const sheets = await Promise.all(
+  ['hero', 'chamada', 'timeline', 'sobre'].flatMap((section) =>
+    ['dark', 'light'].map(async (theme) => {
+      const wide = fileOf(`${section}-${theme}-${locale}`);
+      const tall = fileOf(`${section}-${theme}-${locale}-m`);
+      // Só a primeira tela termina de frente, no tamanho inteiro.
+      const front = section === 'hero' && theme === 'dark';
+      return {
+        theme,
+        front,
+        wide: await avifSet(wide, front ? [800, 1600, 2400, 3200] : [800, 1600]),
+        tall: await avifSet(tall, front ? [600, 1170] : [600, 900]),
+        fallback: (await getImage({ src: wide, format: 'webp', width: 1600 })).src,
+      };
+    }),
+  ),
+);
+---
+
+<div class="home-stack" data-home-stack>
+  <div class="home-stack__panel" data-home-stack-panel>
+    <div class="home-stack__scene" role="img" aria-label={alt} data-home-stack-scene>
+      {sheets.map((sheet) => (
+        <div class="home-stack__sheet" data-sheet-theme={sheet.theme} data-home-stack-sheet>
+          <span class="home-stack__shadow" data-home-stack-shadow></span>
+          <picture>
+            <source
+              media="(max-width: 47.9375rem)"
+              srcset={sheet.tall}
+              type="image/avif"
+              sizes={sheet.front ? '92vw' : '60vw'}
+            />
+            <source srcset={sheet.wide} type="image/avif" sizes={sheet.front ? '90vw' : '50vw'} />
+            <img
+              src={sheet.fallback}
+              alt=""
+              width="1600"
+              height="1000"
+              decoding="async"
+              draggable="false"
+              fetchpriority={sheet.front ? 'high' : 'low'}
+            />
+          </picture>
+        </div>
+      ))}
+    </div>
+    <div
+      class="home-stack__handle"
+      role="slider"
+      tabindex="0"
+      aria-label={label}
+      aria-valuemin="-78"
+      aria-valuemax="78"
+      aria-valuenow="0"
+      aria-valuetext={value.replace('{y}', '0').replace('{x}', '0')}
+      data-home-stack-value={value}
+      data-cursor="case"
+      data-cursor-label={hint}
+      data-home-stack-handle
+    ></div>
+    <p class="home-stack__hint text-small" aria-hidden="true">
+      {hint}
+    </p>
+  </div>
+</div>
+
+<script>
+  import { setupHomeStack } from '../scripts/home-stack';
+
+  document.querySelectorAll<HTMLElement>('[data-home-stack]').forEach(setupHomeStack);
+</script>
+
+<style>
+  .home-stack {
+    /* Alturas de tela do trecho: o painel fica preso por uma a menos. */
+    --home-stack-screens: 3;
+    /* Proporção das telas: a captura do desktop e, no celular, a dele. */
+    --home-stack-ratio: 1.6;
+    --home-stack-gutter: var(--space-24);
+
+    /* A largura toda da página, por cima das margens do grid. */
+    position: relative;
+    z-index: 1; /* a chamada da abertura sai por baixo (Case.astro) */
+    grid-column: 1 / -1;
+    margin-inline: calc(var(--grid-margin) * -1);
+    /* O painel já traz a altura do header no topo. */
+    margin-block-start: calc(var(--space-48) * -1);
+  }
+
+  .home-stack__panel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: var(--screen-height);
+    /* Sem overflow: a pilha é calculada para caber, e um corte aqui aparecia na
+     * sombra. As laterais já são cortadas pelo topo do case (Case.astro). */
+    padding: var(--header-height) var(--home-stack-gutter) var(--space-24);
+  }
+
+  /* O tamanho final, de frente: a maior tela que cabe no painel e no grid. O
+   * script só reduz a partir dele, então nada é ampliado. */
+  .home-stack__scene {
+    position: relative;
+    inline-size: min(
+      100vw - 2 * var(--grid-margin),
+      (var(--screen-height) - var(--header-height) - var(--space-24)) * var(--home-stack-ratio)
+    );
+    aspect-ratio: var(--home-stack-ratio);
+    transform-style: preserve-3d;
+  }
+
+  .home-stack__sheet {
+    position: absolute;
+    inset: 0;
+  }
+
+  .home-stack__sheet picture {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: calc(var(--line-width) * 2) solid var(--sheet-stroke);
+    border-radius: var(--radius-small);
+    background: var(--sheet-bg);
+  }
+
+  .home-stack__sheet[data-sheet-theme='dark'] {
+    --sheet-bg: var(--ink);
+    --sheet-stroke: color-mix(in srgb, var(--paper) 40%, var(--ink));
+  }
+
+  .home-stack__sheet[data-sheet-theme='light'] {
+    --sheet-bg: var(--white);
+    --sheet-stroke: color-mix(in srgb, var(--ink) 24%, var(--white));
+  }
+
+  .home-stack__sheet {
+    --sheet-shadow: color-mix(in srgb, var(--black) 80%, transparent);
+  }
+
+  :global([data-theme='light']) .home-stack__sheet {
+    --sheet-shadow: var(--ink-32);
+  }
+
+  /* A sombra, desenhada num quarto do tamanho e ampliada (é um desfoque, e a
+   * textura fica pequena). O script apaga a das telas de trás quando a pilha
+   * fecha, para as oito não se somarem num borrão. */
+  .home-stack__shadow {
+    position: absolute;
+    inset: 0 auto auto 0;
+    inline-size: 25%;
+    block-size: 25%;
+    border-radius: var(--space-4);
+    box-shadow: 0 var(--space-4) var(--space-16) var(--sheet-shadow);
+    transform: scale(4);
+    transform-origin: 0 0;
+  }
+
+  .home-stack__sheet img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .home-stack__handle {
+    position: absolute;
+    inset: 0;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .home-stack__handle:focus-visible {
+    outline-offset: calc(var(--space-4) * -1);
+  }
+
+  /* No toque não há rótulo no cursor: o aviso some no primeiro giro. */
+  .home-stack__hint {
+    position: absolute;
+    inset-block-end: var(--space-24);
+    display: none;
+    padding: var(--space-8) var(--space-12);
+    border-radius: var(--radius-small);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-semibold);
+    pointer-events: none;
+    transition: opacity var(--duration-medium) var(--ease-exit);
+  }
+
+  @media (max-width: 47.9375rem) {
+    .home-stack {
+      --home-stack-ratio: 0.5;
+      --home-stack-gutter: var(--space-12);
+    }
+  }
+
+  /* Sem JavaScript: a primeira tela, de frente. */
+  @media (scripting: none) {
+    .home-stack__sheet:not(:first-child),
+    .home-stack__handle {
+      display: none;
+    }
+  }
+
+  @media (scripting: enabled) {
+    /* A entrada fica no painel: opacidade na cena achataria o 3D. */
+    .home-stack__panel {
+      opacity: 0;
+      transition: opacity var(--duration-long) var(--ease-enter);
+    }
+
+    .home-stack__scene {
+      will-change: transform;
+    }
+
+    .home-stack__sheet {
+      will-change: transform;
+    }
+
+    .home-stack__shadow {
+      will-change: opacity;
+    }
+
+    .home-stack[data-ready] .home-stack__panel {
+      opacity: 1;
+    }
+  }
+
+  @media (scripting: enabled) and (hover: none) {
+    .home-stack__hint {
+      display: block;
+    }
+
+    .home-stack[data-turned] .home-stack__hint {
+      opacity: 0;
+    }
+  }
+
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .home-stack {
+      block-size: calc(var(--screen-height) * var(--home-stack-screens));
+    }
+
+    .home-stack__panel {
+      position: sticky;
+      inset-block-start: 0;
+    }
+  }
+</style>

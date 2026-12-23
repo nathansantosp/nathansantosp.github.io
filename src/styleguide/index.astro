@@ -31,6 +31,7 @@ import CallPhrase from '../components/CallPhrase.astro';
 import Divider from '../components/Divider.astro';
 import EmailCopy from '../components/EmailCopy.astro';
 import GridBackground from '../components/GridBackground.astro';
+import HalftoneField from '../components/HalftoneField.astro';
 import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
 import IconButton from '../components/IconButton.astro';
@@ -43,6 +44,7 @@ import NavLink from '../components/NavLink.astro';
 import ResumeModal from '../components/ResumeModal.astro';
 import SectionLabel from '../components/SectionLabel.astro';
 import Tag from '../components/Tag.astro';
+import ProcessBand from '../components/sections/ProcessBand.astro';
 import TextLink from '../components/TextLink.astro';
 import {
   heroOffsets as heroOffsetsLocal,
@@ -1256,6 +1258,13 @@ import Cases from '../components/sections/Cases.astro';
 
 {/* Endereço de cada item, para voltar a ele (D45): */}
 <a href="#cases-suitcase-design-system">Suitcase Design System</a>`,
+  processBand: `---
+import ProcessBand from '../components/sections/ProcessBand.astro';
+---
+
+{/* Na home, entre o </main> e o rodapé, fora de qualquer .grid. O endereço vem do
+  processPath (home.ts) e o texto, do ui.ts. */}
+<ProcessBand />`,
   caseNav: `---
 import CaseNav from '../components/CaseNav.astro';
 import CursorLabel from '../components/CursorLabel.astro';
@@ -3194,6 +3203,32 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
         ><code>{usage.caseNav}</code></pre>
       </div>
 
+      <div class="sg-block" id="c-process-band">
+        <h3 class="text-h6">
+          Faixa do processo <span class="text-small text-secondary">· D305, D306, D307</span>
+        </h3>
+        <p class="sg-measure text-secondary">
+          <code>ProcessBand.astro</code>, entre o Sobre e o rodapé da home: leva a "Como este
+          portfólio foi feito". A linha pequena "Veja também", o título em <code>display-s</code> e
+          os espaços (48, 80 e 128px) são os da navegação entre cases, com a seta ↗ na linha do
+          título: à direita até o tablet e, no desktop, no começo da coluna 4, como os links do
+          rodapé (D307). O fundo é o da página, com uma borda na cor do grid (
+          <code>--color-grid-line</code>) em cima e embaixo, de lado a lado da tela (D306). A mancha
+          de tinta (<code>ink-band.ts</code>, com o <code>hero-ink.ts</code> da hero) segue o mouse
+          em cima da faixa e, sem ele, não aparece (D307). Dentro dela, a planta: as colunas do
+          grid, o texto e a seta, com a especificação de cada um. No toque, com movimento reduzido
+          ou sem WebGL2, a faixa fica sem tinta; com o foco do teclado no link, a tinta sai.
+        </p>
+        <div class="sg-case-nav">
+          <ProcessBand />
+        </div>
+        <pre
+          class="sg-code"
+          tabindex="0"
+          aria-label="Código de uso"
+        ><code>{usage.processBand}</code></pre>
+      </div>
+
       <div class="sg-block" id="c-case-page">
         <h3 class="text-h6">
           Página de case <span class="text-small text-secondary">· D4, D41, D152 · sugestão</span>
@@ -3643,6 +3678,91 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
           tabindex="0"
           aria-label="Código de uso"
         ><code>{usage.caseAside}</code></pre>
+      </div>
+
+      <div class="sg-block" id="c-home-stack">
+        <h3 class="text-h6">
+          HomeStack <span class="text-small text-secondary">· sugestão (D295)</span>
+        </h3>
+        <p class="sg-measure text-secondary">
+          Pilha 3D das seções da home (pedido do Nathan), no lugar da imagem de destaque de "Como
+          este portfólio foi feito". Hero, chamada, timeline e sobre, cada uma no escuro e no claro,
+          intercaladas em projeção isométrica (3D sem perspectiva) e espalhadas por igual de uma
+          lateral à outra. O painel fica preso por <code>--home-stack-screens</code> alturas de
+          tela: com o scroll, as telas se juntam no centro e giram até ficar de frente, só com a
+          primeira à vista. A pessoa gira a pilha com o mouse, o dedo ou as setas do teclado, e ao
+          descer a página o giro dela volta ao ponto de origem junto com a pilha. A escala é sempre
+          a maior em que a pilha inteira cabe no painel. Cada tela leva um traço de 2px e uma
+          sombra, para se separar do fundo. No celular, as telas são as do celular. Movimento
+          reduzido: a pilha aberta e parada, com o giro sem inércia. Sem JavaScript: só a primeira
+          tela. Sem exemplo vivo aqui (são 3 telas de scroll): veja{' '}
+          <code>/case/como-este-portfolio-foi-feito/</code>.
+        </p>
+      </div>
+
+      <div class="sg-block" id="c-message-to-screen">
+        <h3 class="text-h6">
+          MessageToScreen <span class="text-small text-secondary">· sugestão (D297)</span>
+        </h3>
+        <p class="sg-measure text-secondary">
+          "Da mensagem à tela" (pedido do Nathan), depois da ficha técnica de "Como este portfólio
+          foi feito". Cada etapa tem uma mensagem dele na cor inversa, a ação do orquestrador só com
+          o traço e a tela que saiu dali. A linha dos agentes é a da timeline: o ponto atual em azul
+          e maior, os que passaram na cor do texto. O bloco fica preso e o scroll passa as etapas (
+          <code>--m2s-step</code> de tela para cada uma); os pontos são botões e levam até a etapa.
+          No desktop, a conversa fica na coluna 2 e a tela nas 3 a 5; abaixo dele, a tela em cima e
+          só a etapa atual da conversa. Se o bloco não cabe na tela, ou com movimento reduzido, nada
+          prende e os botões trocam a etapa. Uma etapa pode ter vídeo, que toca só enquanto ela é a
+          atual e está na tela; clique, Enter ou espaço pausam. Sem JavaScript: a conversa inteira e
+          a última tela. Sem exemplo vivo aqui (são 3 telas de scroll): veja{' '}
+          <code>/case/como-este-portfolio-foi-feito/</code>.
+        </p>
+      </div>
+
+      <div class="sg-block" id="c-version-slider">
+        <h3 class="text-h6">
+          VersionSlider <span class="text-small text-secondary">· sugestão (D298)</span>
+        </h3>
+        <p class="sg-measure text-secondary">
+          Três versões da mesma tela numa imagem, com duas barras do slider das capas (
+          <code>CompareHandle</code>) e a lente da foto do Sobre (<code>Lens</code>), que mostra as
+          mesmas versões com o tema invertido. As barras abrem com o scroll até um terço e dois
+          terços; na mão da pessoa, uma empurra a outra quando encosta. Funciona com mouse, toque,
+          setas, Home e End. As barras são claras nos dois temas, porque as capturas são escuras.
+          Movimento reduzido: barras paradas nos terços, sem a lente. Sem JavaScript: só a última
+          versão. A barra tem quatro vezes a espessura da barra das capas (
+          <code>--compare-line-width</code>). Exemplo em{' '}
+          <code>/case/como-este-portfolio-foi-feito/</code>.
+        </p>
+      </div>
+
+      <div class="sg-block" id="c-halftone-field">
+        <h3 class="text-h6">
+          HalftoneField <span class="text-small text-secondary">· sugestão (D301)</span>
+        </h3>
+        <p class="sg-measure text-secondary">
+          Fundo em halftone de um bloco inteiro (pedido do Nathan): a grade de pontos da hero, com o
+          ponto crescendo num degradê radial. O centro vem de <code>--field-x</code> e{' '}
+          <code>--field-y</code>, e a cor, de <code>--color-halftone-field</code>. O bloco precisa
+          de <code>position: relative</code> e <code>isolation: isolate</code>. É desenhado uma vez,
+          perto da tela, e de novo só se o tamanho ou o tema mudar.
+        </p>
+        <div class="sg-halftone-field">
+          <HalftoneField />
+        </div>
+      </div>
+
+      <div class="sg-block" id="c-case-strip-panels">
+        <h3 class="text-h6">
+          CaseStrip com painéis <span class="text-small text-secondary">· sugestão (D299)</span>
+        </h3>
+        <p class="sg-measure text-secondary">
+          A mesma faixa horizontal dos cases, com conteúdo próprio em cada cartão:{' '}
+          <code>panels</code> diz quantos são e cada um vem num slot (<code>painel-1</code>,{' '}
+          <code>painel-2</code>…). A classe de quem usa define a proporção (
+          <code>--strip-ratio</code>) e quantos cabem (<code>--case-strip-fit</code>). Exemplo em{' '}
+          <code>/case/como-este-portfolio-foi-feito/</code>: tipografia, escala, espaço e grid.
+        </p>
       </div>
 
       <div class="sg-block" id="c-case-highlight">
@@ -4226,6 +4346,18 @@ const sectionOf = (id: string) => sections.find((s) => s.id === id) ?? { id, n: 
 </script>
 
 <style>
+  .sg-halftone-field {
+    --field-x: 72%;
+    --field-y: 64%;
+    position: relative;
+    isolation: isolate;
+    block-size: 16rem;
+    margin-block-start: var(--space-16);
+    overflow: clip;
+    border: var(--line-width) solid var(--color-line);
+    border-radius: var(--radius-small);
+  }
+
   /* Lente: um card de exemplo e, dentro do vidro, o mesmo card em modo outline. */
   .sg-lens-demo {
     position: relative;

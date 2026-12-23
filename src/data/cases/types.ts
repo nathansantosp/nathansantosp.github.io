@@ -283,8 +283,8 @@ export interface CaseContent {
   titleLines: [string, string];
   /** Chamada logo abaixo do título. "Linha" nos docs. */
   line: string;
-  /** Imagem ou vídeo de destaque. "Entrega" nos docs. */
-  feature: CaseMedia;
+  /** Imagem ou vídeo de destaque. "Entrega" nos docs. Só uma página com destaque próprio fica sem (D295). */
+  feature?: CaseMedia;
   numbers: CaseNumber[];
   /** "Contexto e desafio", em parágrafos. */
   intro: string[];

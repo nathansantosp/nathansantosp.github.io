@@ -58,12 +58,19 @@ import { getLocale, useTranslations } from '../i18n/ui';
 
 interface Props {
   label: string;
-  items: CaseTickerItem[];
+  items?: CaseTickerItem[];
+  /**
+   * No lugar das telas, painéis com conteúdo próprio (D299): quantos são; cada um vem num
+   * slot (painel-1, painel-2…). A proporção (--strip-ratio) e quantos cabem
+   * (--case-strip-fit) ficam com a classe de quem usa.
+   */
+  panels?: number;
+  class?: string;
 }
 
-const { label, items } = Astro.props;
+const { label, items = [], panels = 0, class: className } = Astro.props;
 const t = useTranslations(getLocale(Astro.currentLocale));
-if (items.length < 2) throw new Error(`Faixa "${label}": 2 telas ou mais.`);
+if (items.length < 2 && panels < 2) throw new Error(`Faixa "${label}": 2 telas ou mais.`);
 
 /** Largura / altura de cada tela. */
 const sizeOf = (item: CaseTickerItem) => {
@@ -72,7 +79,9 @@ const sizeOf = (item: CaseTickerItem) => {
   return { width: info.width, height: info.height };
 };
 /** A proporção mais alta (altura / largura): a altura das telas cabe na janela. */
-const ratio = Math.max(...items.map((item) => sizeOf(item).height / sizeOf(item).width));
+const ratio = panels
+  ? 0
+  : Math.max(...items.map((item) => sizeOf(item).height / sizeOf(item).width));
 
 /*
  * sizes: a largura de uma tela, no máximo a altura da janela menos o header
@@ -80,6 +89,11 @@ const ratio = Math.max(...items.map((item) => sizeOf(item).height / sizeOf(item)
  * limite: ~(as colunas 2 a 5) / 3,5 − 1 gap no desktop, (100vw − as margens)
  * / 2,5 − 1 gap no tablet, / 1,2 − 1 gap no celular.
  */
+/** Os painéis, na ordem dos slots. */
+const own = await Promise.all(
+  Array.from({ length: panels }, (_, index) => Astro.slots.render(`painel-${index + 1}`)),
+);
+
 const SIZES = [
   '(min-width: 75rem) min(30rem, calc(23vw - 70px))',
   '(min-width: 48rem) min(30rem, calc(40vw - 44px))',
@@ -89,10 +103,14 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
 ---
 
 <div
-  class="case-strip"
+  class:list={['case-strip', className]}
   role="group"
   aria-label={label}
-  style={`--strip-count: ${items.length}; --strip-ratio: ${ratio.toFixed(4)}`}
+  style={
+    panels
+      ? `--strip-count: ${panels}`
+      : `--strip-count: ${items.length}; --strip-ratio: ${ratio.toFixed(4)}`
+  }
   data-case-strip
   data-lottie-scope
 >
@@ -104,6 +122,11 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
     data-case-strip-stage
   >
     <ul class="case-strip__track" role="list">
+      {own.map((panel) => (
+        <li class="case-strip__item case-strip__item--panel">
+          <Fragment set:html={panel} />
+        </li>
+      ))}
       {items.map((item) => {
         const { width, height } = sizeOf(item);
         return (
@@ -226,6 +249,11 @@ const widthsFor = (width: number) => [...[320, 480, 640].filter((w) => w < width
     overflow: clip;
     border-radius: var(--radius-small);
     scroll-snap-align: start;
+  }
+
+  .case-strip__item--panel {
+    display: grid;
+    aspect-ratio: 1 / var(--strip-ratio);
   }
 
   .case-strip__item :global(picture),

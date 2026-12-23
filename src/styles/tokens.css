@@ -616,6 +616,9 @@
    * uma área de pontos que segue o mouse ou o dedo e, sem eles, o elemento em
    * spec do loop. A grade de pontos é a da foto do Sobre (--xray-halftone).
    * D149: o grid da hero só aparece dentro desta área (e na tinta). */
+  --color-halftone-field: var(
+    --paper-16
+  ); /* sugestão (D301): pontos do fundo em halftone de um bloco */
   --color-hero-halftone: var(
     --paper-10
   ); /* D285: cor dos pontos, o #F3F3FF a 10% (era 16% no D143) */
@@ -763,6 +766,7 @@
   --color-scrim: var(--white-80); /* sugestão (D288) */
   --color-viewer-scrim: var(--white-96); /* sugestão (D288) */
   --color-grid-line-spec: var(--ink-16); /* sugestão (D288) */
+  --color-halftone-field: var(--ink-16); /* sugestão (D301) */
   --color-hero-halftone: var(--ink-10); /* sugestão (D288) */
 
   /* Lente e fundo de grid na superfície clara (D80): o P/B inverte. O azul do
@@ -803,6 +807,7 @@
   --color-scrim: var(--ink-80);
   --color-viewer-scrim: var(--ink-96);
   --color-grid-line-spec: var(--paper-16);
+  --color-halftone-field: var(--paper-16);
   --color-hero-halftone: var(--paper-10);
   --color-lens-handle: var(--paper);
   --color-lens-glass-tint: var(--ink-80);

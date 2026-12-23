@@ -1,0 +1,495 @@
+---
+// "Da mensagem à tela" (pedido do Nathan; sugestão D297; src/scripts/message-to-screen.ts):
+// a cocriação passo a passo, em "Como este portfólio foi feito". Cada etapa tem uma
+// mensagem que o Nathan mandou, o que o orquestrador fez com ela, o agente chamado e a
+// tela que saiu dali.
+//
+// Desktop: a conversa na primeira coluna e, nas outras três, a tela com a linha dos
+// agentes embaixo. Tablet e celular: a tela, a linha e a etapa atual da conversa.
+//
+// O bloco fica preso no meio da tela enquanto as etapas passam com o scroll
+// (--m2s-step de altura de tela para cada uma). A linha é a da timeline (D97): o ponto
+// atual em azul e maior, os que já passaram na cor do texto. Cada ponto é um botão, que
+// leva à etapa dele. A tela nova entra da esquerda para a direita, como nos sliders.
+//
+// Uma etapa pode ter vídeo: toca só quando é a atual e está na tela, e o clique, Enter
+// ou espaço pausam, como nos vídeos dos cases.
+//
+// Movimento reduzido (D60): nada preso, os botões trocam a etapa sem transição e o
+// vídeo não toca (fica a imagem). Sem
+// JavaScript: a conversa inteira e a última tela.
+import type { ImageMetadata } from 'astro';
+import CasePicture from './CasePicture.astro';
+
+interface Step {
+  /** Quem trabalha na etapa, na linha dos agentes. */
+  agent: string;
+  /** A mensagem do Nathan, com as aspas. */
+  message: string;
+  /** O que o orquestrador fez com ela. */
+  action: string;
+  src: ImageMetadata;
+  alt: string;
+  /** Vídeo sem som sobre a imagem (que vira o poster), só na etapa dele. */
+  video?: string;
+}
+
+interface Props {
+  label: string;
+  orchestrator: string;
+  /** Nome de cada botão da linha, com {n} e {agent}. */
+  stepLabel: string;
+  steps: Step[];
+  /** O estado e a ação do vídeo, no nome acessível dele. */
+  videoLabels: { playing: string; paused: string };
+}
+
+const { label, orchestrator, stepLabel, steps, videoLabels } = Astro.props;
+const last = steps.length - 1;
+const SIZES = [
+  '(min-width: 120rem) 1027px',
+  '(min-width: 75rem) calc(60vw - 77px)',
+  '(min-width: 48rem) calc(100vw - 48px)',
+  'calc(100vw - 32px)',
+].join(', ');
+---
+
+<section class="m2s" aria-label={label} style={`--m2s-count: ${steps.length}`} data-m2s>
+  <div class="m2s__stage" data-m2s-stage>
+    <div class="m2s__screens">
+      {steps.map((step, index) => (
+        <div class="m2s__screen" data-m2s-screen data-on={index === last ? '' : undefined}>
+          <CasePicture
+            src={step.src}
+            alt={step.alt}
+            widths={[640, 960, 1440, 1920].filter((w) => w <= step.src.width)}
+            fallbackWidth={1440}
+            sizes={SIZES}
+            loading="lazy"
+            class="m2s__img"
+          />
+          {step.video && (
+            <video
+              class="m2s__video"
+              data-src={step.video}
+              aria-label={step.alt}
+              data-label-playing={videoLabels.playing}
+              data-label-paused={videoLabels.paused}
+              muted
+              loop
+              playsinline
+              preload="none"
+              hidden
+              data-m2s-video
+            />
+          )}
+        </div>
+      ))}
+    </div>
+
+    <ol class="m2s__line" role="list">
+      <li class="m2s__fill" aria-hidden="true" data-m2s-fill></li>
+      {steps.map((step, index) => (
+        <li class="m2s__agent" data-m2s-agent data-current={index === last ? '' : undefined}>
+          <button
+            type="button"
+            class="m2s__dot"
+            aria-label={stepLabel.replace('{n}', String(index + 1)).replace('{agent}', step.agent)}
+            data-m2s-go
+          >
+            <span class="m2s__name">{step.agent}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+
+    <div class="m2s__log" data-m2s-log>
+      <ol class="m2s__list" role="list" data-m2s-list>
+        {steps.map((step) => (
+          <li class="m2s__step" data-m2s-step>
+            <p class="m2s__message">{step.message}</p>
+            <div class="m2s__action">
+              <span class="text-label">{orchestrator}</span>
+              <p>{step.action}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupMessageToScreen } from '../scripts/message-to-screen';
+
+  document.querySelectorAll<HTMLElement>('[data-m2s]').forEach(setupMessageToScreen);
+</script>
+
+<style>
+  .m2s {
+    /* Scroll de cada etapa, com o bloco preso. */
+    --m2s-step: calc(var(--screen-height) * 0.5);
+    --m2s-ratio: 15 / 8;
+
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .m2s__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24) var(--grid-gap);
+  }
+
+  /* Preso no meio do espaço abaixo do header; a altura do bloco vem do script. */
+  .m2s[data-pinned] {
+    block-size: calc(var(--m2s-height) + var(--m2s-count) * var(--m2s-step));
+  }
+
+  .m2s[data-pinned] .m2s__stage {
+    position: sticky;
+    inset-block-start: max(
+      var(--header-height),
+      calc((var(--screen-height) - var(--m2s-height)) / 2)
+    );
+  }
+
+  .m2s__line,
+  .m2s__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* As telas, uma sobre a outra: a da etapa abre por cima das que já passaram. */
+  .m2s__screens {
+    position: relative;
+    inline-size: 100%;
+    aspect-ratio: var(--m2s-ratio);
+    /* Em telas baixas, a imagem perde o pé para o bloco inteiro caber preso. */
+    max-block-size: max(16rem, var(--screen-height) - var(--header-height) - 17rem);
+    overflow: clip;
+    border: var(--line-width) solid var(--color-line);
+    border-radius: var(--radius-small);
+    background: var(--color-bg);
+  }
+
+  .m2s__screen {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--duration-long) var(--ease-standard);
+  }
+
+  .m2s__screen[data-on] {
+    clip-path: inset(0);
+  }
+
+  .m2s__screen :global(picture),
+  .m2s__screen :global(.m2s__img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  /* Aparece no primeiro quadro, sobre a imagem (a mesma cena). */
+  .m2s__video {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .m2s__video[data-started] {
+    opacity: 1;
+  }
+
+  .m2s__video:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: calc(var(--focus-width) * -2);
+  }
+
+  /* A linha dos agentes, com um ponto por etapa. */
+  .m2s__line {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--m2s-count), minmax(0, 1fr));
+    column-gap: var(--space-8);
+    padding-block-end: var(--space-32);
+  }
+
+  .m2s__line::before,
+  .m2s__fill {
+    position: absolute;
+    inset-block-start: calc((var(--timeline-dot-size) - var(--line-width)) / 2);
+    inset-inline-start: calc(var(--timeline-dot-size) / 2);
+    inline-size: calc((100% + var(--space-8)) * (var(--m2s-count) - 1) / var(--m2s-count));
+    block-size: var(--line-width);
+    background: var(--color-line);
+    content: '';
+  }
+
+  .m2s__fill {
+    background: var(--color-text);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  .m2s__dot {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-tertiary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: color var(--duration-short) var(--ease-standard);
+  }
+
+  /* Área de toque: 44px de altura em volta do ponto. */
+  .m2s__dot::after {
+    position: absolute;
+    inset: calc((var(--timeline-dot-size) - 2.75rem) / 2) 0 auto;
+    block-size: 2.75rem;
+    content: '';
+  }
+
+  .m2s__dot::before {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    inline-size: var(--timeline-dot-size);
+    block-size: var(--timeline-dot-size);
+    border: var(--line-width) solid var(--color-text-tertiary);
+    border-radius: 50%;
+    background: var(--color-bg);
+    content: '';
+    transition:
+      transform var(--duration-medium) var(--ease-standard),
+      background-color var(--duration-medium) var(--ease-standard),
+      border-color var(--duration-short) var(--ease-standard);
+  }
+
+  .m2s__agent[data-reached] .m2s__dot::before {
+    border-color: var(--color-text-secondary);
+    background: var(--color-text);
+  }
+
+  .m2s__agent[data-current] .m2s__dot::before {
+    border-color: var(--color-text-secondary);
+    background: var(--color-accent);
+    transform: scale(1.5);
+  }
+
+  .m2s__agent[data-reached] .m2s__dot {
+    color: var(--color-text-secondary);
+  }
+
+  .m2s__agent[data-current] .m2s__dot {
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .m2s__dot:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .m2s__dot:focus-visible {
+    outline: none;
+  }
+
+  .m2s__dot:focus-visible::before {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* No celular só cabe o nome da etapa atual, que fica sob o ponto dela (os três
+   * últimos, alinhados à direita). */
+  .m2s__name {
+    position: absolute;
+    inset-block-start: calc(var(--timeline-dot-size) + var(--space-8));
+    inset-inline-start: 0;
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+
+  .m2s__agent:not([data-current]) .m2s__name {
+    opacity: 0;
+  }
+
+  .m2s__agent:nth-last-child(-n + 2) .m2s__name {
+    inset-inline: auto 0;
+  }
+
+  /* A conversa. */
+  .m2s__log {
+    min-inline-size: 0;
+  }
+
+  .m2s__list {
+    display: grid;
+    gap: var(--space-24);
+  }
+
+  .m2s__step {
+    display: grid;
+    gap: var(--space-8);
+    transition: opacity var(--duration-medium) var(--ease-standard);
+  }
+
+  .m2s__message,
+  .m2s__action {
+    padding: var(--space-12) var(--space-16);
+    border: var(--line-width) solid var(--color-text);
+    border-radius: var(--radius-small);
+    text-wrap: pretty;
+  }
+
+  /* A mensagem dele na cor inversa, como o idioma ativo do header; a do
+   * orquestrador só com o traço. */
+  .m2s__message {
+    margin-inline-start: var(--space-24);
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .m2s__action {
+    display: grid;
+    gap: var(--space-4);
+    margin-inline-end: var(--space-24);
+    border-color: var(--color-line);
+    background: var(--color-bg);
+    color: var(--color-text-secondary);
+  }
+
+  .m2s__action .text-label {
+    color: var(--color-text-tertiary);
+  }
+
+  /* Com o script: abaixo do desktop, só a etapa atual, na altura da maior. */
+  .m2s[data-ready] .m2s__list {
+    transition: transform var(--duration-long) var(--ease-standard);
+  }
+
+  .m2s[data-ready] .m2s__step {
+    opacity: 0;
+  }
+
+  .m2s[data-ready] .m2s__step[data-current] {
+    opacity: 1;
+  }
+
+  @media (max-width: 74.9375rem) {
+    .m2s[data-ready] .m2s__list {
+      gap: 0;
+    }
+
+    .m2s[data-ready] .m2s__step {
+      grid-area: 1 / 1;
+      align-content: start;
+    }
+
+    /* Só some da vista: o leitor de tela continua com a conversa inteira. */
+    .m2s[data-ready] .m2s__step:not([data-current]) {
+      pointer-events: none;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .m2s__agent:not([data-current]) .m2s__name {
+      opacity: 1;
+    }
+
+    .m2s__agent:nth-last-child(-n + 2) .m2s__name {
+      inset-inline: 0 auto;
+    }
+
+    .m2s__message,
+    .m2s__action {
+      max-inline-size: 32rem;
+    }
+
+    .m2s__message {
+      justify-self: end;
+    }
+
+    .m2s__action {
+      justify-self: start;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .m2s {
+      grid-column: 2 / -1;
+    }
+
+    .m2s__stage {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .m2s__screens,
+    .m2s__line {
+      grid-column: 2 / -1;
+    }
+
+    .m2s__line {
+      padding-block-end: var(--space-24);
+    }
+
+    /* A conversa na altura do conjunto, com a etapa atual no pé e as anteriores
+     * subindo até sumir. */
+    .m2s__log {
+      position: relative;
+      grid-area: 1 / 1 / span 2;
+    }
+
+    .m2s[data-ready] .m2s__log {
+      overflow: clip;
+      mask-image: linear-gradient(transparent, var(--color-bg) var(--space-64));
+    }
+
+    .m2s[data-ready] .m2s__list {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+    }
+
+    .m2s[data-ready] .m2s__step[data-past] {
+      opacity: 0.64;
+    }
+
+    .m2s__step[data-past] .m2s__action,
+    .m2s__step[data-past] .text-label {
+      color: var(--color-text);
+    }
+
+    .m2s__message {
+      margin-inline-start: var(--space-16);
+    }
+
+    .m2s__action {
+      margin-inline-end: var(--space-16);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m2s__screen,
+    .m2s__step,
+    .m2s__dot,
+    .m2s__dot::before,
+    .m2s[data-ready] .m2s__list {
+      transition: none;
+    }
+  }
+</style>
