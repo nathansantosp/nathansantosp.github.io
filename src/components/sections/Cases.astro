@@ -429,6 +429,7 @@ const count = caseItems.length;
     align-content: center;
     align-items: baseline;
     gap: 0 var(--space-12);
+    isolation: isolate; /* o fundo dos textos (abaixo) fica dentro da linha */
     color: var(--color-text);
     text-decoration: none;
     transition: color var(--duration-short) var(--ease-standard);
@@ -438,6 +439,23 @@ const count = caseItems.length;
   .timeline__row-link > *,
   .timeline__row-info > * {
     justify-self: start;
+  }
+
+  /* D316: aqui os textos ficam colados, e o fundo sólido de um (com os 4px a mais)
+   * cobria o pé das letras do texto de cima. Ele vai para trás de todos os textos
+   * da linha. */
+  .timeline__row-link .grid-bg-text {
+    position: relative;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .timeline__row-link .grid-bg-text::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--space-4) * -1);
+    z-index: -1;
+    background-color: var(--grid-bg-backdrop, var(--color-bg));
   }
 
   .timeline__row-years {
@@ -470,7 +488,6 @@ const count = caseItems.length;
   }
 
   .timeline__row-highlight :global(.tag) {
-    position: relative; /* por cima do fundo sólido da linha de baixo (D105) */
     margin-inline-start: var(--space-8);
   }
 
