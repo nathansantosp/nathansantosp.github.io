@@ -37,6 +37,10 @@ const { content, own, years, company, role } = makingOf[locale];
 const t = useTranslations(locale);
 const videoLabels = { playing: t('case.video.playing'), paused: t('case.video.paused') };
 const { conversation, plan, agents, hero, changes, styleguide: sg, kit } = own;
+// O vídeo da última etapa da conversa (17s), para os dados estruturados.
+const videos = conversation.steps.flatMap(({ video, src, alt }) =>
+  video ? [{ src: video, poster: src, label: alt, uploaded: '2026-12-23', seconds: 17 }] : [],
+);
 const entry: CaseEntry = {
   slug: 'como-este-portfolio-foi-feito',
   content: { pt: makingOf.pt.content, en: makingOf.en.content },
@@ -60,7 +64,7 @@ const stagger = (index: number) =>
   index ? `--reveal-delay: calc(var(--enter-stagger) * ${index})` : undefined;
 ---
 
-<Case {entry} {content} {locale} page={{ path: processPath, years, company, role }}>
+<Case {entry} {content} {locale} page={{ path: processPath, years, company, role, videos }}>
   <HomeStack slot="destaque" {locale} {...own.stack} />
 
   <MessageToScreen slot="depois-da-ficha" {...conversation} {videoLabels} />

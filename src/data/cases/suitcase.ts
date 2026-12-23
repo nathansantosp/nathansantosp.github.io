@@ -239,7 +239,8 @@ export const suitcase: CaseEntry = {
       ],
       meta: {
         title: 'Suitcase Design System, do Hurb · Nathan Santos',
-        description: 'Estruturamos o design system do Hurb, do inventário à primeira versão.',
+        description:
+          'Estruturamos o design system do Hurb do inventário à primeira versão, com uma só linguagem para os produtos em web, iOS e Android.',
         image: '/og/case-suitcase.jpg',
         imageAlt:
           'Prévia do case do Suitcase Design System, do Hurb: a home da documentação, com "Consistência. Qualidade. Rapidez.", ao lado do logo de Nathan Santos.',
@@ -437,7 +438,8 @@ export const suitcase: CaseEntry = {
       ],
       meta: {
         title: 'Suitcase Design System, by Hurb · Nathan Santos',
-        description: 'We structured Hurb’s design system, from the inventory to the first version.',
+        description:
+          'We structured Hurb’s design system from the inventory to the first version, with one language for its products on web, iOS and Android.',
         image: '/og/case-suitcase.jpg',
         imageAlt:
           'Preview of the Suitcase Design System case, by Hurb: the documentation home page, with "Consistência. Qualidade. Rapidez." (Consistency. Quality. Speed.), next to the Nathan Santos logo.',

@@ -1,0 +1,6 @@
+/** /llms.txt: o índice do site para ferramentas de IA (src/data/markdown.ts). */
+import type { APIRoute } from 'astro';
+import { llmsText } from '../data/markdown';
+
+export const GET: APIRoute = ({ site }) =>
+  new Response(llmsText(site), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

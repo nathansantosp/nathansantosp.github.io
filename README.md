@@ -66,5 +66,7 @@ Só existe no ambiente local: rode `npm run dev` e abra http://localhost:4321/st
 
 - O Astro coleta dados de uso anônimos. Para desligar nesta máquina: `npx astro telemetry disable`.
 - Publicação: GitHub Pages, pelo workflow `.github/workflows/deploy.yml` (o oficial do Astro). Cada envio para o `main` roda `npm run build` e publica o `dist/`. Em Settings > Pages, a origem fica em "GitHub Actions".
+- Segurança: `scripts/csp.mjs` escreve em cada HTML do `dist/` de onde a página pode carregar scripts, imagens e dados. Um serviço novo, de outro endereço, precisa entrar na lista desse arquivo, senão o navegador bloqueia.
+- IA e buscadores: `/llms.txt` e o `index.md` de cada página saem de `src/data/markdown.ts`, com os mesmos dados do site.
 - O repositório se chama `usuario.github.io`, então o site é servido na raiz, sem `base`. Para usar o domínio, entra o arquivo `public/CNAME` com `nathansantos.design` e o domínio em Settings > Pages.
 - Os endereços antigos do Framer sem `/case/` redirecionam para os cases (`redirects` em `astro.config.mjs`).

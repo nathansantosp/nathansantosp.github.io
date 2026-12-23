@@ -4,6 +4,7 @@
 // vira "Copiado!" por --copied-duration; um aviso em role="status" avisa o
 // leitor de tela. Os dois textos ficam na mesma célula do grid e só trocam a
 // opacidade, então a largura do link não muda.
+import { contactEmail } from '../data/home';
 import { getLocale, useTranslations, type Locale } from '../i18n/ui';
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 
 const {
   locale = getLocale(Astro.currentLocale),
-  address = 'nathanssantosp@gmail.com',
+  address = contactEmail,
   copied = false,
 } = Astro.props;
 const t = useTranslations(locale);
@@ -34,9 +35,7 @@ const t = useTranslations(locale);
     data-track-prevented="Copiar e-mail"
   >
     <span class="email-copy__text">{address}</span>
-    <span class="email-copy__copied" aria-hidden="true">
-      {t('email.copied')}
-    </span>
+    <span class="email-copy__copied" aria-hidden="true" data-text={t('email.copied')}></span>
   </a>
   <span class="email-copy__status" role="status"></span>
 </span>
@@ -112,6 +111,11 @@ const t = useTranslations(locale);
 
   .email-copy__copied {
     opacity: 0;
+  }
+
+  /* O aviso vem do atributo: o texto do link é só o endereço. */
+  .email-copy__copied::before {
+    content: attr(data-text);
   }
 
   .email-copy[data-state='copied'] .email-copy__text {

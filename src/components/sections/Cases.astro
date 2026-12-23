@@ -189,7 +189,6 @@ const count = caseItems.length;
                       widths={coverWidths}
                       sizes={coverSizes}
                       loading={index === 0 ? 'eager' : 'lazy'}
-                      fetchpriority={index === 0 ? 'high' : undefined}
                       decoding={index === 0 ? 'auto' : 'async'}
                     />
                   )}
@@ -310,7 +309,7 @@ const count = caseItems.length;
                 <a
                   class="timeline__row-link"
                   href={item.caseUrl}
-                  aria-label={`${t('cases.view')}: ${item.caseName}. ${item.years}, ${item.highlight}. ${item.company} · ${item.role}`}
+                  aria-label={`${item.years}, ${item.highlight}. ${item.company} · ${item.role}. ${item.description}. ${t('cases.view')}: ${item.caseName}`}
                   data-cursor="case"
                   data-cursor-label={t('cases.view')}
                   data-track="Abrir case"

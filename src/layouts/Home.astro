@@ -43,23 +43,28 @@ const image = {
   height: 630,
 };
 // 7a: dados estruturados. Sem telefone e sem e-mail (D7).
-const homeUrl = new URL(withBase(localePath(locale, '/')), Astro.site).href;
+// O mesmo @id em PT e EN: os buscadores juntam as duas páginas numa só pessoa e num só site.
+const siteUrl = new URL(withBase(localePath(defaultLocale, '/')), Astro.site).href;
+const personId = `${siteUrl}#person`;
 const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': personId,
     name: 'Nathan Santos',
     jobTitle: 'Senior Product Designer',
-    url: homeUrl,
+    url: siteUrl,
     address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
     sameAs: ['https://www.linkedin.com/in/nathansantosp/'],
   },
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${siteUrl}#website`,
     name: 'Nathan Santos',
-    url: homeUrl,
-    inLanguage: htmlLang[locale],
+    url: siteUrl,
+    inLanguage: Object.values(htmlLang),
+    publisher: { '@id': personId },
   },
 ];
 ---
@@ -70,6 +75,7 @@ const structuredData = [
   langRedirect={locale === defaultLocale}
   {image}
   {structuredData}
+  markdown
 >
   <SkipLink />
   <Header {locale} path="/" />
@@ -78,8 +84,8 @@ const structuredData = [
     <Chamada />
     <Cases />
     <About />
+    <ProcessBand />
   </main>
-  <ProcessBand />
   <Footer />
   <CursorLabel />
   <ResumeModal />

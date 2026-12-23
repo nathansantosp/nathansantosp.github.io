@@ -186,6 +186,8 @@ export const tc: CaseEntry = {
               type: 'video',
               src: '/media/tc-navegacao/prototipo.mp4',
               poster: prototypePoster,
+              uploaded: '2026-12-18',
+              seconds: 12,
               label:
                 'Gravação da página de documentação do padrão de navegação no design system, rolando do "Contexto" e dos esquemas das telas web e mobile até o global header, o local header, o "Quando não usar" e a tabela de "Estrutura", com os componentes de navegação.',
             },
@@ -197,8 +199,9 @@ export const tc: CaseEntry = {
         },
       ],
       meta: {
-        title: 'Navegação TC · Nathan Santos',
-        description: 'Liderei a pesquisa e o novo padrão de navegação web e mobile do TC.',
+        title: 'Padrão de navegação do TC · Nathan Santos',
+        description:
+          'Liderei a pesquisa e o novo padrão de navegação web e mobile do TC, que reuniu 8 produtos e foi adotado por mais de 15 squads.',
         image: '/og/case-tc-navegacao.jpg',
         imageAlt:
           'Prévia do case da Navegação TC: o novo menu no celular, com os grupos Investimentos, Educação e Veja mais, em fundo escuro, ao lado do logo de Nathan Santos.',
@@ -347,6 +350,8 @@ export const tc: CaseEntry = {
               type: 'video',
               src: '/media/tc-navegacao/prototipo.mp4',
               poster: prototypePoster,
+              uploaded: '2026-12-18',
+              seconds: 12,
               label:
                 'Recording of the navigation pattern documentation page in the design system, scrolling from "Contexto" (Context) and the web and mobile screen diagrams to the global header, the local header, "Quando não usar" (When not to use) and the "Estrutura" (Structure) table, with the navigation components.',
             },
@@ -358,8 +363,9 @@ export const tc: CaseEntry = {
         },
       ],
       meta: {
-        title: 'TC Navigation · Nathan Santos',
-        description: 'I led the research and the new web and mobile navigation pattern at TC.',
+        title: 'TC Navigation Pattern · Nathan Santos',
+        description:
+          'I led the research and the new web and mobile navigation pattern at TC, which brought together 8 products and was adopted by more than 15 squads.',
         image: '/og/case-tc-navegacao.jpg',
         imageAlt:
           'Preview of the TC Navigation case: the new menu on mobile, with the Investimentos (Investments), Educação (Education) and Veja mais (See more) groups, on a dark background, next to the Nathan Santos logo.',

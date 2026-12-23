@@ -226,7 +226,7 @@ export const kenoby: CaseEntry = {
       meta: {
         title: 'Testes psicométricos Kenoby · Nathan Santos',
         description:
-          'Evoluímos os testes psicométricos da Kenoby, criados do zero com especialistas.',
+          'Evoluímos os testes psicométricos da Kenoby, criados do zero com especialistas. O novo teste é mais claro e entrega uma devolutiva logo depois.',
         image: '/og/case-kenoby.jpg',
         imageAlt:
           'Prévia do case dos testes psicométricos da Kenoby: telas do teste situacional, com "Vamos começar?", "Reserve 25 minutinhos" e a escala de eficácia, ao lado do logo de Nathan Santos.',
@@ -407,7 +407,8 @@ export const kenoby: CaseEntry = {
       ],
       meta: {
         title: 'Kenoby Psychometric Tests · Nathan Santos',
-        description: 'We evolved Kenoby’s psychometric tests, built from scratch with specialists.',
+        description:
+          'We evolved Kenoby’s psychometric tests, built from scratch with specialists. The new test is clearer and gives applicants feedback right after.',
         image: '/og/case-kenoby.jpg',
         imageAlt:
           'Preview of the Kenoby psychometric tests case: screens of the situational test, with "Vamos começar?" (Shall we start?), "Reserve 25 minutinhos" (Set aside 25 minutes) and the effectiveness scale, next to the Nathan Santos logo.',

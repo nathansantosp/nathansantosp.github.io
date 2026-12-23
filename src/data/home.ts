@@ -141,6 +141,12 @@ export const processPath: Record<Locale, string> = {
   en: '/case/how-this-portfolio-was-made/',
 };
 
+/** O e-mail de contato: rodapé, página de privacidade e security.txt. */
+export const contactEmail = 'nathanssantosp@gmail.com';
+
+/** O endereço da página de privacidade, sem o prefixo do idioma. */
+export const privacyPath: Record<Locale, string> = { pt: '/privacidade/', en: '/privacy/' };
+
 export interface FooterText {
   /** Duas linhas, quebra depois da vírgula (D75). A palavra entre colchetes vira <em>. */
   statementLines: [string, string];

@@ -88,6 +88,7 @@ const pt = {
   'footer.contact': 'Contato',
   'footer.linkedin': 'LinkedIn',
   'footer.resume': 'Currículo',
+  'footer.privacy': 'Privacidade',
   'resume.title': 'Currículo de Nathan Santos',
   'resume.frame': 'Prévia do currículo em PDF',
   'resume.download': 'Baixar o currículo em PDF',
@@ -100,7 +101,7 @@ export type UIKey = keyof typeof pt;
 const en: Record<UIKey, string> = {
   'site.title': 'Nathan Santos · Senior Product Designer',
   'site.description':
-    'Senior Product Designer in São Paulo. For 10+ years I’ve been solving problems and turning complexity into clarity in fintech, traveltech, HR tech and ecommerce.',
+    'Senior Product Designer in São Paulo. For 10+ years I’ve solved problems and turned complexity into clarity in fintech, traveltech, HR tech and ecommerce.',
   'lang.label': 'Language',
   'lang.other': 'Português',
   'lang.pt': 'Português',
@@ -155,6 +156,7 @@ const en: Record<UIKey, string> = {
   'footer.contact': 'Contact',
   'footer.linkedin': 'LinkedIn',
   'footer.resume': 'Resume',
+  'footer.privacy': 'Privacy',
   'resume.title': 'Nathan Santos, resume',
   'resume.frame': 'Resume preview (PDF)',
   'resume.download': 'Download the resume as PDF',

@@ -5,8 +5,8 @@
 // JavaScript e leitor de PDF no navegador, abre a prévia (ResumeModal, D78).
 // D112: o rodapé é sólido, sem o fundo de grid; as linhas das seções de cima
 // terminam na divisa com ele.
-import { footer as footerText } from '../../data/home';
-import { getLocale, useTranslations, withBase } from '../../i18n/ui';
+import { footer as footerText, privacyPath } from '../../data/home';
+import { getLocale, localePath, useTranslations, withBase } from '../../i18n/ui';
 import EmailCopy from '../EmailCopy.astro';
 import TextLink from '../TextLink.astro';
 
@@ -61,6 +61,11 @@ const statementLines = footer.statementLines.map((line) => {
       </li>
       <li>
         <EmailCopy />
+      </li>
+      <li>
+        <TextLink href={withBase(localePath(locale, privacyPath[locale]))}>
+          {t('footer.privacy')}
+        </TextLink>
       </li>
     </ul>
   </div>

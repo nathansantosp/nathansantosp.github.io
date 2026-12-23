@@ -44,6 +44,8 @@ interface Props {
    * JavaScript, ou com o localStorage bloqueado, nada acontece.
    */
   langRedirect?: boolean;
+  /** A página tem uma versão em Markdown, em index.md no mesmo endereço (src/pages/[...page].md.ts). */
+  markdown?: boolean;
   /** Dados estruturados (JSON-LD), um objeto por <script>. Sem telefone nem e-mail. */
   structuredData?: readonly Record<string, unknown>[];
 }
@@ -58,6 +60,7 @@ const {
   ogType = 'website',
   langRedirect = false,
   structuredData = [],
+  markdown = false,
 } = Astro.props;
 const locale = getLocale(Astro.currentLocale);
 const path = stripLocale(withoutBase(Astro.url.pathname));
@@ -110,6 +113,9 @@ const redirectTarget = withBase(localePath('en', '/'));
       alternates.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={urlFor(l)} />)}
     {showAlternates && alternates.includes(defaultLocale) && (
       <link rel="alternate" hreflang="x-default" href={urlFor(defaultLocale)} />
+    )}
+    {markdown && (
+      <link rel="alternate" type="text/markdown" href={new URL('index.md', urlFor(locale))} />
     )}
     {!noindex && (
       <>

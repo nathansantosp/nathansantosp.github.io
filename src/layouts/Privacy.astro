@@ -1,0 +1,157 @@
+---
+// Página de privacidade, nos dois idiomas: src/pages/privacidade.astro (PT) e
+// src/pages/en/privacy.astro (EN). O link fica no rodapé. Os textos estão em
+// src/data/privacy.ts. Usa o grid e as colunas de texto dos cases (3 e 4 no
+// desktop, 2 e 3 no tablet), sem índice, mídia nem entrada.
+import GridBackground from '../components/GridBackground.astro';
+import Header from '../components/Header.astro';
+import ResumeModal from '../components/ResumeModal.astro';
+import SkipLink from '../components/SkipLink.astro';
+import Footer from '../components/sections/Footer.astro';
+import { privacyPath } from '../data/home';
+import { privacy } from '../data/privacy';
+import { anchorOf, getLocale } from '../i18n/ui';
+import Base from './Base.astro';
+
+const locale = getLocale(Astro.currentLocale);
+const text = privacy[locale];
+---
+
+<Base
+  title={text.meta.title}
+  description={text.meta.description}
+  image={{
+    src: '/og/home.jpg',
+    alt: 'nathan santos, Senior Product Designer',
+    width: 1200,
+    height: 630,
+  }}
+  paths={privacyPath}
+  markdown
+>
+  <SkipLink />
+  <Header {locale} path={privacyPath} />
+  <main id="conteudo" tabindex="-1">
+    <article class="privacy grid-bg-host">
+      <GridBackground />
+      <div class="grid privacy__grid">
+        <header class="privacy__head">
+          <h1 class="grid-bg-text" data-grid-edge>
+            {text.title}
+          </h1>
+          <p class="privacy__lead grid-bg-text" data-grid-edge>
+            {text.lead}
+          </p>
+        </header>
+        {text.sections.map((section) => (
+          <section
+            class="privacy__section case-prose grid-bg-text"
+            aria-labelledby={anchorOf(section.title)}
+            data-grid-edge
+          >
+            <h2 class="text-h4" id={anchorOf(section.title)}>
+              {section.title}
+            </h2>
+            {section.text.map((parts) => (
+              <p>
+                {parts.map((part) =>
+                  typeof part === 'string' ? part : <a href={part.href}>{part.text}</a>,
+                )}
+              </p>
+            ))}
+          </section>
+        ))}
+        <p class="privacy__updated text-small text-secondary grid-bg-text" data-grid-edge>
+          {text.updated}
+        </p>
+      </div>
+    </article>
+  </main>
+  <Footer />
+  <ResumeModal />
+</Base>
+
+<style>
+  .privacy {
+    background: var(--color-bg);
+  }
+
+  .privacy__grid {
+    row-gap: var(--space-64);
+    padding-block: calc(var(--header-height) + var(--space-48)) var(--space-96);
+  }
+
+  .privacy__head,
+  .privacy__section,
+  .privacy__updated {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .privacy__head,
+  .privacy__section {
+    display: grid;
+    row-gap: var(--space-24);
+  }
+
+  .privacy__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* "Privacidade" é uma palavra só: em telas de 320px, encolhe para caber na linha. */
+  .privacy__head h1 {
+    font-size: min(var(--text-h1-size), 15vw);
+  }
+
+  .privacy__lead {
+    font-size: var(--text-lead-size);
+    line-height: var(--text-lead-leading);
+  }
+
+  .privacy__section h2 {
+    scroll-margin-block-start: calc(var(--header-height) + var(--space-24));
+  }
+
+  .privacy__section a {
+    color: var(--color-text);
+    text-decoration-color: var(--color-text-secondary);
+    text-decoration-thickness: var(--line-width);
+    text-underline-offset: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+
+  .privacy__section a:hover {
+    text-decoration-color: var(--color-text);
+    text-decoration-thickness: var(--focus-width);
+  }
+
+  @media (min-width: 48rem) {
+    .privacy__grid {
+      padding-block-start: calc(var(--header-height) + var(--space-80));
+    }
+
+    .privacy__head {
+      grid-column: 2 / -1;
+    }
+
+    .privacy__section,
+    .privacy__updated {
+      grid-column: 2 / span 2;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .privacy__grid {
+      padding-block: calc(var(--header-height) + var(--space-128)) var(--space-160);
+    }
+
+    .privacy__head {
+      grid-column: 3 / -1;
+    }
+
+    .privacy__section,
+    .privacy__updated {
+      grid-column: 3 / span 2;
+    }
+  }
+</style>

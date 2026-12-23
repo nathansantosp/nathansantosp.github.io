@@ -82,6 +82,8 @@ export const klubi: CaseEntry = {
         type: 'video',
         src: '/media/klubi/capa-animada.mp4',
         poster: coverPoster,
+        uploaded: '2026-12-18',
+        seconds: 36,
         stillPoster: true,
         // Sem a barra de controles (decisão do Nathan): pausa no clique, ou
         // Enter e espaço com o foco no vídeo.
@@ -368,7 +370,8 @@ export const klubi: CaseEntry = {
       ],
       meta: {
         title: 'App nativo Klubi · Nathan Santos',
-        description: 'Liderei o design do novo app nativo do Klubi, do discovery ao lançamento.',
+        description:
+          'Liderei o design do novo app nativo do Klubi, do discovery ao lançamento. Com a aquisição dentro do app, a conversão foi de 2,5% para 8%.',
         image: '/og/case-klubi.jpg',
         imageAlt:
           'Prévia do case do app nativo do Klubi: a home do app sobre um fundo amarelo, com "Olá, Kris", o plano do celular e os atalhos de pagamentos, reuniões e produtos, ao lado do logo de Nathan Santos.',
@@ -382,6 +385,8 @@ export const klubi: CaseEntry = {
         type: 'video',
         src: '/media/klubi/capa-animada.mp4',
         poster: coverPoster,
+        uploaded: '2026-12-18',
+        seconds: 36,
         stillPoster: true,
         // Sem a barra de controles (decisão do Nathan): pausa no clique, ou
         // Enter e espaço com o foco no vídeo.
@@ -664,7 +669,8 @@ export const klubi: CaseEntry = {
       ],
       meta: {
         title: 'Klubi Native App · Nathan Santos',
-        description: 'I led the design of Klubi’s new native app, from discovery to launch.',
+        description:
+          'I led the design of Klubi’s new native app, from discovery to launch. With acquisition inside the app, conversion went from 2.5% to 8%.',
         image: '/og/case-klubi.jpg',
         imageAlt:
           'Preview of the Klubi native app case: the app’s home screen on a yellow background, with "Olá, Kris" (Hi, Kris), the phone plan and shortcuts to payments, meetings and products, next to the Nathan Santos logo.',

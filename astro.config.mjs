@@ -75,6 +75,10 @@ export default defineConfig({
   // quebras de linha entre elementos, o que cola palavras destacadas no texto).
   compressHTML: true,
 
+  // Estilos dentro do HTML: o GitHub Pages guarda a página por 10 minutos, e um deploy apaga
+  // o CSS antigo. Com o CSS em arquivo, quem tinha a página guardada via o site desmontado.
+  build: { inlineStylesheets: 'always' },
+
   // PT na raiz (/), EN em /en/.
   i18n: {
     locales: ['pt', 'en'],

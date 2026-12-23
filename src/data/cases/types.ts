@@ -75,6 +75,9 @@ export interface CaseVideo extends MediaPlacement {
   poster: ImageMetadata;
   /** Nome acessível do vídeo: o que ele mostra. */
   label: string;
+  /** Dia em que o vídeo entrou no ar (AAAA-MM-DD) e duração em segundos, para os buscadores (video-schema.ts). */
+  uploaded: string;
+  seconds: number;
   /**
    * O poster só com o vídeo parado (sugestão, 5c): com movimento reduzido e sem
    * JavaScript. Para o vídeo cujo primeiro quadro é outra cena (a capa animada

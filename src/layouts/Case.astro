@@ -44,8 +44,9 @@ import ResumeModal from '../components/ResumeModal.astro';
 import SkipLink from '../components/SkipLink.astro';
 import Footer from '../components/sections/Footer.astro';
 import { timelineItemOf } from '../data/cases';
+import { videoSchema, type VideoInfo } from '../data/video-schema';
 import type { CaseContent, CaseEntry } from '../data/cases/types';
-import { anchorOf, locales, useTranslations, type Locale } from '../i18n/ui';
+import { anchorOf, locales, useTranslations, withBase, type Locale } from '../i18n/ui';
 import Base from './Base.astro';
 import '../styles/reveal.css';
 
@@ -59,7 +60,14 @@ interface Props {
    * O conteúdo próprio de uma seção entra pelo slot com o
    * número dela (slot="secao-01"), e um destaque próprio, pelo slot="destaque". Os cases não usam.
    */
-  page?: { path: Record<Locale, string>; years: string; company: string; role: string };
+  page?: {
+    path: Record<Locale, string>;
+    years: string;
+    company: string;
+    role: string;
+    /** Os vídeos do conteúdo próprio da página, para os dados estruturados. */
+    videos?: VideoInfo[];
+  };
 }
 
 const { entry, content, locale, page } = Astro.props;
@@ -75,6 +83,21 @@ const t = useTranslations(locale);
 const item = page ?? timelineItemOf(entry.slug, locale);
 const path = page?.path ?? `/case/${entry.slug}/`;
 const alternates = locales.filter((l) => Boolean(entry.content[l]));
+
+/** Os vídeos da página como dados estruturados (VideoObject), para os buscadores. */
+const media = [
+  content.feature,
+  ...content.blocks.flatMap((block) => ('media' in block ? (block.media ?? []) : [])),
+];
+const videos: VideoInfo[] = [
+  ...media.flatMap((entry) =>
+    entry?.type === 'video' ? [{ ...entry, src: withBase(entry.src) }] : [],
+  ),
+  ...(page?.videos ?? []),
+];
+const structuredData = await Promise.all(
+  videos.map((video) => videoSchema(video, locale, Astro.site)),
+);
 
 /** Nome da view-timeline de uma âncora do índice (D175). */
 const timelineOf = (id: string) => `--case-index-${id}`;
@@ -143,6 +166,8 @@ const timelineScope = `timeline-scope: ${indexItems.map((item) => item.timeline)
   {alternates}
   paths={page?.path}
   ogType="article"
+  {structuredData}
+  markdown
   image={{ src: content.meta.image, alt: content.meta.imageAlt, width: 1200, height: 630 }}
 >
   <SkipLink />
