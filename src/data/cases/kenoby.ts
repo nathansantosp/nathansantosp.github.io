@@ -106,7 +106,7 @@ export const kenoby: CaseEntry = {
           indexLabel: 'Cenário',
           text: [
             'Na mesma época, as redes se enchiam de relatos de candidaturas longas, frias e sem retorno.',
-            'Uma pesquisa do chapter confirmou esse cenário, e a empresa decidiu olhar de verdade para a pessoa candidata.',
+            'Duas pesquisas do chapter, com cerca de 12 mil e 4 mil pessoas candidatas, confirmaram esse cenário. Para mais de 70% de quem respondeu à segunda, o que mais incomodava era não receber retorno, e a empresa decidiu olhar de verdade para a pessoa candidata.',
           ],
           media: [
             {
@@ -167,7 +167,7 @@ export const kenoby: CaseEntry = {
           title: 'Testar com quem estava perto',
           indexLabel: 'Validação',
           text: [
-            'Como o projeto era sigiloso, testamos os protótipos com pessoas próximas.',
+            'Como o projeto era sigiloso, testamos os protótipos com 13 pessoas próximas. Todas concluíram a etapa de instruções, e as 11 que avaliaram o fluxo de resposta deram nota média de 4,2 em 5.',
             'Os testes mostraram que precisávamos ajustar componentes, o visual e termos técnicos que confundiam.',
           ],
           media: [
@@ -288,7 +288,7 @@ export const kenoby: CaseEntry = {
           indexLabel: 'Scenario',
           text: [
             'Around the same time, social media filled up with stories of long, cold applications with no reply.',
-            'A survey by the chapter confirmed it, and the company decided to truly look at the applicant.',
+            'Two surveys by the chapter, with around 12,000 and 4,000 applicants, confirmed it. For more than 70% of respondents in the second one, what bothered them most was not hearing back, and the company decided to truly look at the applicant.',
           ],
           media: [
             {
@@ -349,7 +349,7 @@ export const kenoby: CaseEntry = {
           title: 'Testing with people close by',
           indexLabel: 'Validation',
           text: [
-            'Since the project was confidential, we tested the prototypes with people close to us.',
+            'Since the project was confidential, we tested the prototypes with 13 people close to us. All of them completed the instructions step, and the 11 who rated the answer flow gave it an average of 4.2 out of 5.',
             'The tests showed that we needed to adjust components, visuals and technical terms that were confusing.',
           ],
           media: [

@@ -190,6 +190,7 @@ export const klubi: CaseEntry = {
         {
           kind: 'text',
           text: [
+            'O app nativo já aparecia nas nossas conversas entre design, produto e tecnologia, mas outras demandas sempre vinham antes. A prioridade mudou por causa do push. O atendimento era todo pelo WhatsApp, que tinha custo por mensagem e pouco rastreamento, e para ter push precisávamos de um app nativo. Com esse argumento, convencemos a área de negócio.',
             'A área de negócio queria começar com um chat conversacional já na abertura do app. Mostrei que era alto o volume de usuários que recusavam um "atendimento por robô" e que as reclamações sobre os canais de atendimento ainda pesavam nas avaliações.',
             'Por isso combinamos que precisávamos aprender com as interfaces antes de decidir como abordar o chat e o conversacional.',
           ],
@@ -493,6 +494,7 @@ export const klubi: CaseEntry = {
         {
           kind: 'text',
           text: [
+            'The native app already came up in our conversations across design, product and tech, but other demands always came first. The priority changed because of push notifications. Support ran entirely on WhatsApp, which had a cost per message and little tracking, and we needed a native app to have push. With that argument, we convinced the business team.',
             'The business team wanted to start with a conversational chat from day one of the app. I showed that a high share of users turned down "robot support" and that complaints about support channels still weighed on our ratings.',
             'So we agreed that we needed to learn from the interfaces before deciding how to approach the chat and the conversational side.',
           ],

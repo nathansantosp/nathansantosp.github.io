@@ -204,7 +204,7 @@ export const suitcase: CaseEntry = {
           title: 'Escuta contínua',
           indexLabel: 'Acompanhamento',
           text: [
-            'Com a primeira versão no ar, as pesquisas com designers, PMs e devs serviram de termômetro e alimentaram um catálogo de insights.',
+            'Com a primeira versão no ar, as pesquisas com designers, PMs e devs serviram de termômetro e alimentaram um catálogo de insights. Numa delas, com 20 respostas, 95% já tinham acessado a documentação e 75% deram nota 4 ou 5 para a facilidade de encontrar o que procuravam.',
             'Foi desse catálogo que saiu o roadmap das próximas releases, que priorizamos em conjunto.',
           ],
           media: [
@@ -403,7 +403,7 @@ export const suitcase: CaseEntry = {
           title: 'Continuous listening',
           indexLabel: 'Follow-up',
           text: [
-            'With the first version live, surveys with designers, PMs and devs worked as our gauge and fed an insights catalog.',
+            'With the first version live, surveys with designers, PMs and devs worked as our gauge and fed an insights catalog. In one of them, with 20 responses, 95% had already visited the documentation and 75% gave a 4 or 5 to how easy it was to find what they were looking for.',
             'The roadmap for the next releases came out of that catalog, and we prioritized it together.',
           ],
           media: [
