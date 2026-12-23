@@ -193,7 +193,6 @@ export const makingOf: Record<Locale, MakingOf> = {
           indexLabel: 'Pasta',
           text: [
             'Juntei numa pasta o que eu já tinha, para a IA usar a minha marca e os meus textos como referência. O que saiu daquelas conversas entrou junto, com os textos e a história de cada case já aprovados.',
-            'Com o material no lugar, a primeira mensagem foi curta: “Leia o arquivo na pasta e comece a organizar o projeto.”',
           ],
         },
         {
@@ -231,7 +230,7 @@ export const makingOf: Record<Locale, MakingOf> = {
           indexLabel: 'Mudanças',
           text: [
             'Eu passava os direcionamentos, tomava as decisões e respondia pelo julgamento de todo o processo. A IA cocriava comigo, expandia as soluções e trazia mais temas para a conversa.',
-            'Por isso a timeline, a hero, o fundo de grid e o tema claro mudaram tanto até chegar aqui.',
+            'A hero passou por três versões. Começou com uma lente de vidro, depois teve uma lupa e hoje tem uma mancha de tinta que revela o contorno do nome, o grid e as especificações. O fundo perdeu quase todas as linhas e ficou com pontos nos cruzamentos do grid, e o tema claro foi refeito para funcionar como um espelho do escuro.',
           ],
         },
         {
@@ -241,6 +240,7 @@ export const makingOf: Record<Locale, MakingOf> = {
           text: [
             'O portfólio está no ar, em português e inglês, com os temas claro e escuro e quatro cases completos.',
             'Também ficaram o styleguide, que mantém o site consistente a cada mudança, e um kit para eu levar a mesma identidade para outros lugares.',
+            'Depois de publicar, passei o site por uma auditoria de performance, acessibilidade e SEO. A nota foi de 80 para 89 em 100 com os ajustes que fizemos.',
           ],
         },
         {
@@ -493,7 +493,6 @@ export const makingOf: Record<Locale, MakingOf> = {
           indexLabel: 'Folder',
           text: [
             'I gathered what I already had in one folder, so the AI could use my brand and my writing as a reference. What came out of those conversations went in too, with the copy and the story of each case already approved.',
-            'With the material in place, the first message was short: “Read the file in the folder and start organizing the project.”',
           ],
         },
         {
@@ -531,7 +530,7 @@ export const makingOf: Record<Locale, MakingOf> = {
           indexLabel: 'Changes',
           text: [
             'I gave the direction, made the decisions and was responsible for the judgment throughout the process. The AI co-created with me, expanded the solutions and brought more topics into the conversation.',
-            'That is why the timeline, the hero, the grid background and the light theme changed so much before getting here.',
+            'The hero went through three versions. It started with a glass lens, then had a magnifier, and now has an ink blot that reveals the outline of the name, the grid and the specs. The background lost almost all of its lines and kept dots where the grid crosses, and the light theme was redone to work as a mirror of the dark one.',
           ],
         },
         {
@@ -541,6 +540,7 @@ export const makingOf: Record<Locale, MakingOf> = {
           text: [
             'The portfolio is live, in Portuguese and English, with light and dark themes and four complete cases.',
             'There is also the styleguide, which keeps the site consistent with every change, and a kit so I can take the same identity to other places.',
+            'After launch, I ran the site through an audit covering performance, accessibility and SEO. The score went from 80 to 89 out of 100 with the adjustments we made.',
           ],
         },
         {
