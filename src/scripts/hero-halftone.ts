@@ -24,6 +24,7 @@
  */
 import { canvasContext, forEachDot, halftonePitch, lattice } from './halftone';
 import { toMs } from './units';
+import { idle } from './xray-analysis';
 
 /** Fileiras a 0,875 do passo (e não 0,866, exceção de geometria registrada no
  * styleguide): duas fileiras somam px inteiros (7px com o passo de 4px), e a
@@ -134,7 +135,7 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
   const draw = () => {
     const size = radius * 2;
     const canvas = document.createElement('canvas');
-    const context = canvasContext(canvas, size, size);
+    const context = canvasContext(canvas, size, size, true);
     if (!context) return;
     const max = pitch * MAX;
     context.fillStyle = style.color;
@@ -156,13 +157,25 @@ export function createHeroHalftone(section: HTMLElement): HeroHalftone | null {
     }, 'image/png');
   };
 
+  // O desenho espera um momento livre, para não travar a página ao abrir; os
+  // pedidos feitos nessa espera viram um só.
+  let queued = false;
+  const queueDraw = () => {
+    if (queued) return;
+    queued = true;
+    void idle().then(() => {
+      queued = false;
+      draw();
+    });
+  };
+
   // Só no resize: o raio da área.
   new ResizeObserver(() => {
     const next = Math.round(spot.offsetWidth / 2);
     if (next && next !== radius) {
       radius = next;
       lastWritten = '';
-      draw();
+      queueDraw();
       write();
     }
     if (reduce.matches) rest();

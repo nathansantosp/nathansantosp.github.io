@@ -6,7 +6,9 @@
  * Carregamento (D248): quando o vídeo chega perto da tela (uma tela de
  * distância), o script espera o poster decodificar (a imagem de capa:
  * .case-media__still no stillPoster, o poster do <video> nos outros) e só então
- * põe o src. Assim o poster aparece primeiro e o vídeo baixa depois. Com
+ * põe o src. Assim o poster aparece primeiro e o vídeo baixa depois. Na
+ * abertura, espera também a página carregar e o poster ser pintado: sem isso, o
+ * primeiro quadro do vídeo às vezes aparecia antes da capa e atrasava o LCP. Com
  * movimento reduzido (D60), o src entra com preload="none" (só baixa se a
  * pessoa der play) e, sem controles, nem isso: o vídeo não toca.
  *
@@ -16,11 +18,12 @@
  * (stillPoster) some com um fade quando o vídeo começa a tocar (data-playing).
  *
  * data-label-playing / data-label-paused (controls: false): sem a barra de
- * controles, o clique (ou toque) pausa e retoma; o vídeo entra na ordem do Tab
- * (tabindex 0), com role="button", e Enter ou espaço fazem o mesmo. O nome
- * acessível (aria-label) é o nome curto do vídeo + o estado atual e a ação
- * ("Tocando. Clique… para pausar" / "Pausado… para reproduzir"), e muda ao
- * tocar e pausar. A descrição longa fica em aria-describedby. Sem JavaScript,
+ * controles, um <button> transparente por cima do vídeo (.case-media__toggle)
+ * pausa e retoma com o clique, o toque, Enter ou espaço. O nome acessível dele
+ * é o nome curto do vídeo + o estado atual e a ação ("Tocando. Clique… para
+ * pausar" / "Pausado… para reproduzir"), e muda ao tocar e pausar. A descrição
+ * longa fica em aria-describedby, também no botão, e o vídeo sai da leitura
+ * (aria-hidden) para não ser anunciado duas vezes. Sem JavaScript,
  * nada disso: só o poster (e, com barra, a cópia do <noscript>).
  *
  * data-still-poster (5c, stillPoster): o poster só com movimento reduzido, posto
@@ -44,6 +47,15 @@ function decodePoster(video: HTMLVideoElement): Promise<void> {
   const decoded = image.decode().catch(() => undefined);
   const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, POSTER_TIMEOUT));
   return Promise.race([decoded, timeout]);
+}
+
+/** A página carregada e o que já está nela pintado (dois quadros). */
+function pagePainted(): Promise<void> {
+  return new Promise((resolve) => {
+    const frames = () => requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    if (document.readyState === 'complete') frames();
+    else window.addEventListener('load', frames, { once: true });
+  });
 }
 
 export function setupCaseVideos(root: ParentNode = document): void {
@@ -99,7 +111,7 @@ export function setupCaseVideos(root: ParentNode = document): void {
         near.unobserve(video);
         const s = state.get(video);
         if (!s) continue;
-        void decodePoster(video).then(() => {
+        void Promise.all([decodePoster(video), pagePainted()]).then(() => {
           s.ready = true;
           // Sem movimento reduzido: o src entra já (o vídeo começa quando estiver na tela).
           // Com movimento reduzido: só com controles (a pessoa pode dar play), sem baixar.
@@ -140,10 +152,11 @@ export function setupCaseVideos(root: ParentNode = document): void {
     const labelPaused = video.dataset.labelPaused;
     const toggleMode = Boolean(labelPlaying && labelPaused);
 
-    /** Nome acessível do vídeo sem barra: nome curto + estado e ação. */
+    const button = toggleMode ? document.createElement('button') : null;
+
+    /** Nome acessível do botão do vídeo sem barra: nome curto + estado e ação. */
     const syncLabel = () => {
-      if (!toggleMode) return;
-      video.setAttribute(
+      button?.setAttribute(
         'aria-label',
         `${shortLabel}. ${video.paused ? labelPaused : labelPlaying}`,
       );
@@ -164,24 +177,19 @@ export function setupCaseVideos(root: ParentNode = document): void {
     near.observe(video);
     observer.observe(video);
 
-    if (toggleMode) {
-      video.setAttribute('data-case-video-toggle', '');
-      video.tabIndex = 0;
-      // Sem controles nativos, o vídeo não se anuncia como interativo: o papel
-      // de botão diz ao leitor de tela que ele pausa e retoma.
-      video.setAttribute('role', 'button');
+    if (button) {
+      button.type = 'button';
+      button.className = 'case-media__toggle';
+      const description = video.getAttribute('aria-describedby');
+      if (description) button.setAttribute('aria-describedby', description);
+      video.setAttribute('aria-hidden', 'true');
       syncLabel();
-      const toggle = () => {
+      plate?.append(button);
+      button.addEventListener('click', () => {
         if (video.paused) {
           attach(video, 'auto'); // ainda sem src (movimento reduzido, ou antes do poster)
           video.play().catch(() => undefined);
         } else video.pause();
-      };
-      video.addEventListener('click', toggle);
-      video.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        toggle();
       });
     }
   }

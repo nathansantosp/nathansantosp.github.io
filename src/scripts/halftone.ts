@@ -49,17 +49,19 @@ export function forEachDot(
 
 /**
  * Prepara o canvas para desenhar em px CSS, na densidade da tela (até 2x), e o
- * limpa. Devolve o contexto.
+ * limpa. Devolve o contexto. Com readBack, o canvas fica fora da placa de vídeo:
+ * para o que é desenhado uma vez e lido de volta (toBlob), é bem mais rápido.
  */
 export function canvasContext(
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
+  readBack = false,
 ): CanvasRenderingContext2D | null {
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { willReadFrequently: readBack });
   if (!context) return null;
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);

@@ -38,8 +38,8 @@
 // decodifica primeiro e só então o vídeo ganha o src e baixa; toca só na tela e
 // para fora dela; com movimento reduzido, não toca sozinho. Controles nativos
 // (dá para pausar), a não ser com controls: false (5c, a capa do Klubi,
-// decisão do Nathan): aí o clique ou toque no vídeo pausa e retoma, e, com
-// JavaScript, ele entra na ordem do Tab (Enter ou espaço), com role="button".
+// decisão do Nathan): aí o script põe um botão transparente por cima do vídeo,
+// que pausa e retoma com clique, toque, Enter ou espaço.
 // Acessibilidade (7a): aria-label curto (o começo da descrição, até o
 // primeiro ":" ou ",") e a descrição longa em aria-describedby (texto
 // visualmente oculto); sem barra, o rótulo traz o estado (tocando/pausado) e
@@ -350,11 +350,21 @@ const resolved = await Promise.all(
     opacity: 0;
   }
 
-  /* Sem a barra de controles: o clique pausa e retoma (com o script). */
-  @media (scripting: enabled) {
-    .case-media__video :global([data-case-video-toggle]) {
-      cursor: pointer;
-    }
+  /* Sem a barra de controles: o botão transparente que o script põe por cima do
+   * vídeo, no lugar e com os cantos dele, para pausar e retomar. */
+  .case-media__video :global(.case-media__toggle) {
+    position: absolute;
+    inset: var(--case-media-inset);
+    padding: 0;
+    border: 0;
+    border-radius: max(0px, var(--radius-small) - var(--case-media-inset));
+    background: none;
+    cursor: pointer;
+  }
+
+  .case-media__item--bare :global(.case-media__toggle) {
+    border-radius: var(--radius-small);
+    inset: 0;
   }
 
   /* Sem JavaScript o vídeo não ganha src: com barra, a cópia dentro do
